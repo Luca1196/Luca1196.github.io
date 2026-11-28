@@ -524,6 +524,7 @@ q("sistema", "¿Qué le pasará al Sol dentro de unos 5000 millones de años?", 
 // ═════════ Completado según el Manual de astronomía (Santillana, Biblioteca País) ═════════
 // El libro se usó como estándar de completitud de cada tema; el texto es propio.
 const LIBRO = "Manual de astronomía (Santillana), disponible en Biblioteca País (Ceibal)";
+const LIBRO_URL = "https://bibliotecapais.ceibal.edu.uy/info/00015408"; // ficha del libro (pide iniciar sesión con usuario Ceibal)
 const LIBRO_PAGS = {
   cielo: "cap. 2 «El cielo», págs. 26–41; medidas y magnitudes, pág. 15; zodíaco, págs. 88–89; Vía Láctea, págs. 144–145",
   diurno: "cap. 2, «La bóveda celeste» (pág. 26) y «Las coordenadas celestes» (pág. 28)",

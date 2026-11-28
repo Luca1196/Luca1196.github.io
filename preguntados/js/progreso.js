@@ -198,12 +198,14 @@ function mostrarFichaNodo(n) {
     <h3></h3>
     <p class="ficha-estado">${estTxt} · ${cant} preguntas</p>
     ${faltan.length ? `<p class="ficha-previas">Antes conviene terminar: <span></span></p>` : ""}
+    ${n.tipo === "concepto" ? `<button class="btn chico" id="ficha-teorico">📖 Leer en el teórico</button>` : ""}
     <button class="btn primario" id="ficha-jugar">${est === "bloqueado" ? "Practicar igual" : estaTerminado(n.id) ? "Practicar de nuevo" : "Practicar"}</button>`;
   f.querySelector("h3").textContent = n.titulo;
   if (faltan.length) f.querySelector(".ficha-previas span").textContent = faltan.join(" · ");
   f.hidden = false;
   $("ficha-cerrar").onclick = () => { f.hidden = true; };
   $("ficha-jugar").onclick = () => { f.hidden = true; iniciarBloque(n); };
+  if (n.tipo === "concepto") $("ficha-teorico").onclick = () => { f.hidden = true; abrirTeorico(n.tema, n.seccion); };
 }
 
 // ───── Jugar un bloque ─────

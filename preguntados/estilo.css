@@ -208,3 +208,8 @@ h3 { font-size: 22px; margin: 24px 0 10px; }
 
 .separador { text-align: center; color: var(--tenue); font-weight: 800; margin: 22px 0 10px; display: flex; align-items: center; gap: 10px; }
 .separador::before, .separador::after { content: ""; flex: 1; height: 2px; background: var(--borde); }
+.teo-libro a { color: #8ec5ff; }
+.teo-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.teo-estado { font-size: 13px; font-weight: 800; color: var(--tenue); }
+.teo-practicar { width: auto; font-size: 13px; padding: 7px 10px; }
+#ficha-teorico { margin-top: 10px; }

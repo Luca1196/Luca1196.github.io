@@ -263,6 +263,8 @@ function responder(iOriginal) {
   const seg = Math.min(SEGUNDOS_POR_PREGUNTA, (performance.now() - estado.inicioPregunta) / 1000);
   estado.tiempo += seg;
   const ok = iOriginal === 0;
+  // Las respuestas de Solo y VS también cuentan en el modo Progreso: lo fallado acá aparece en «Repasar errores».
+  if (typeof anotarRespuesta === "function") { anotarRespuesta(p.id, ok); guardarProgreso(); }
   estado.historial.push({ pregunta: p, elegida: iOriginal, ok });
   document.querySelectorAll(".opcion").forEach(b => {
     b.disabled = true;
@@ -357,6 +359,11 @@ function pintarRepaso(fallos) {
     d.querySelector(".rp-p").textContent = `${t.icono} ${f.pregunta.p}`;
     d.querySelector(".rp-r span").textContent = f.pregunta.ops[0];
     d.appendChild(botonTeorico(f.pregunta));
+    const pr = document.createElement("button");
+    pr.className = "btn teorico-ref";
+    pr.textContent = "🌳 Practicar este concepto en el árbol";
+    pr.onclick = () => iniciarBloque(ARBOL.porId[`c:${f.pregunta.tema}:${f.pregunta.ref}`]);
+    d.appendChild(pr);
     cont.appendChild(d);
   });
 }
@@ -382,16 +389,32 @@ $("otra").onclick = () => {
 };
 
 // ───── Teórico ─────
+// El teórico y el árbol del modo Progreso están vinculados (pedido de Luca, 28/11): cada sección muestra el estado de su
+// nodo de concepto y un botón para practicarlo; desde el árbol, cada concepto abre su sección. Se repinta al abrirse,
+// para que el estado esté al día.
+const libroLink = () => `<a href="${LIBRO_URL}" target="_blank" rel="noopener"><i>${LIBRO}</i></a>`;
 function pintarTeorico() {
+  const conArbol = typeof ARBOL !== "undefined";
+  const marca = { dominado: "⭐ Dominado", terminado: "✔ Practicado", empezado: "Empezado", disponible: "Sin practicar", bloqueado: "🔒 Sin practicar" };
   $("teorico").innerHTML = TEMAS.map(t => `
     <article class="teo-tema" id="t-${t.id}" style="--c:${t.color}">
       <h3>${t.icono} ${t.nombre}</h3>
-      ${LIBRO_PAGS[t.id] ? `<p class="teo-libro">📚 Para profundizar: <i>${LIBRO}</i>, ${LIBRO_PAGS[t.id]}.</p>` : ""}
-      ${t.teoria.map(s => `<section class="teo-sec" id="t-${t.id}-${s.id}"><h4>${s.titulo}</h4><p>${s.texto}</p></section>`).join("")}
+      ${LIBRO_PAGS[t.id] ? `<p class="teo-libro">📚 Para profundizar: ${libroLink()}, ${LIBRO_PAGS[t.id]}.</p>` : ""}
+      ${t.teoria.map(s => {
+        const nodo = conArbol && ARBOL.porId[`c:${t.id}:${s.id}`];
+        const pie = nodo ? `<div class="teo-pie"><span class="teo-estado">${marca[estadoNodo(nodo)]}</span>
+          <button class="btn chico teo-practicar" data-practicar="${nodo.id}">🌳 Practicar este concepto</button></div>` : "";
+        return `<section class="teo-sec" id="t-${t.id}-${s.id}"><h4>${s.titulo}</h4><p>${s.texto}</p>${pie}</section>`;
+      }).join("")}
     </article>`).join("") +
-    `<p class="teo-libro">Referencia: <i>${LIBRO}</i>. Los textos de este teórico son propios; el libro se usó como estándar de los contenidos.</p>`;
+    `<p class="teo-libro">Referencia: ${libroLink()}. Los textos de este teórico son propios; el libro se usó como estándar de los contenidos.</p>`;
 }
+$("teorico").addEventListener("click", e => {
+  const b = e.target.closest("[data-practicar]");
+  if (b) iniciarBloque(ARBOL.porId[b.dataset.practicar]);
+});
 function abrirTeorico(tema, sec) {
+  pintarTeorico();
   const volverA = pantallaActual;
   irA("teorico");
   pantallaPrevia = volverA === "teorico" ? pantallaPrevia : volverA;
