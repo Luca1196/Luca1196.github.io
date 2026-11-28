@@ -40,6 +40,7 @@ function prepararConfig(modo) {
   modoConfig = modo;
   $("config-titulo").textContent = modo === "solo" ? "Partida Solo" : "Nuevo desafío VS";
   $("config-vs").hidden = modo !== "vs";
+  $("config-volver").dataset.ir = modo === "vs" ? "unirse" : "inicio";
   $("config-aviso").textContent = "";
   $("solo-pruebas").checked = soloPruebas;
   pintarTemasElegir();

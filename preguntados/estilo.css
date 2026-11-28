@@ -205,3 +205,6 @@ h3 { font-size: 22px; margin: 24px 0 10px; }
 .feedback .concepto { margin: 10px 0; }
 .btn.nose { width: auto; margin: 0 14px 16px; font-size: 15px; padding: 9px 14px; background: transparent; }
 .resumen-bloque { padding: 10px 16px 18px; text-align: center; }
+
+.separador { text-align: center; color: var(--tenue); font-weight: 800; margin: 22px 0 10px; display: flex; align-items: center; gap: 10px; }
+.separador::before, .separador::after { content: ""; flex: 1; height: 2px; background: var(--borde); }
