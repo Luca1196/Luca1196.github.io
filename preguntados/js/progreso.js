@@ -1,0 +1,343 @@
+// ═════════ MODO PROGRESO: árbol de progreso tipo Duolingo con preguntas en formato Preguntados ═════════
+// Depende de preguntas.js (TEMAS, PREGUNTAS, ORDEN_TEORIA, RETIRADAS, esDePrueba) y de juego.js (irA, guardado, temaPorId, abrirTeorico).
+//
+// DECISIONES DIDÁCTICAS (pedido de Luca, 28/11, siguiendo el skill «práctica tipo Duolingo»):
+// - Un único banco de preguntas (PREGUNTAS), el mismo de la ruleta. Cada pregunta está atada a una sección del teórico (p.ref).
+// - Un solo árbol para toda la materia; los temas se distinguen por color y se pueden filtrar, pero las aristas entre temas
+//   se ven siempre.
+// - Tres niveles por tema, cada uno previa del siguiente:
+//   1. CONCEPTO (un nodo por sección del teórico, en el orden de ORDEN_TEORIA): la explicación de la sección arriba, abierta,
+//      y abajo todas las preguntas de esa sección.
+//   2. REPASO DEL TEMA: 10 preguntas del tema, sin teoría a la vista. Prioriza las pendientes (falladas) y las menos vistas.
+//   3. PRUEBA DEL TEMA, estilo OUA: las preguntas reales de pruebas OUA del tema, completadas hasta 8 con otras del tema,
+//      sin teoría.
+//   Al final, un SIMULACRO de la 1ª etapa que mezcla todos los temas (15 preguntas, primero las reales).
+// - Previas entre temas: un tema empieza cuando terminaste los conceptos de los temas que necesita (PREVIAS_TEMA).
+// - Una previa se cumple con el bloque TERMINADO, con o sin errores. Sin errores = dominado (⭐).
+// - Al fallar (o con «No sé»), la pregunta no se repite enseguida: vuelve al final del bloque. Queda pendiente hasta acertarla
+//   dos veces seguidas, y alimenta «Repasar errores».
+// - «No sé» cuenta como error y muestra la teoría de esa pregunta en la misma tarjeta.
+// - Sin reloj: es para aprender. El reloj queda para la ruleta.
+//
+// DECISIONES TÉCNICAS:
+// - Una sola fuente de verdad por concepto de estado: registroBloque, estaTerminado, estaDominado, previasCumplidas,
+//   estadoNodo y preguntaPendiente. Todo el código las llama; nadie lee el estado guardado por su cuenta.
+// - Los id son fijos: un nodo de concepto es "c:<tema>:<sección>" (no depende de textos); una pregunta, su id del banco.
+//   No renombrar ids de secciones ni reordenar el banco (ver el aviso en preguntas.js).
+// - Estado en localStorage, clave «ruletaOUA.progreso».
+
+const PREVIAS_TEMA = {
+  orientacion: ["diurno"], estaciones: ["diurno"], luna: ["diurno"],
+  eclipses: ["luna"], calendario: ["estaciones", "luna"], sistema: ["distancias"]
+};
+const N_REPASO = 10, N_PRUEBA = 8, N_SIMULACRO = 15;
+
+const preguntasActivas = () => PREGUNTAS.filter(p => !RETIRADAS.has(p.id));
+const preguntaPorId = id => PREGUNTAS.find(p => p.id === id);
+
+// ───── El árbol (se calcula de los datos: al sumar secciones o temas se actualiza solo) ─────
+function construirArbol() {
+  const nodos = [];
+  const ultimoConcepto = {};
+  for (const t of TEMAS) {
+    t.teoria.forEach((s, i) => {
+      const id = `c:${t.id}:${s.id}`;
+      const previas = i > 0 ? [`c:${t.id}:${t.teoria[i - 1].id}`]
+        : (PREVIAS_TEMA[t.id] || []).map(pt => `c:${pt}:${temaPorId(pt).teoria.at(-1).id}`);
+      nodos.push({ id, tipo: "concepto", tema: t.id, seccion: s.id, titulo: s.titulo, previas });
+      ultimoConcepto[t.id] = id;
+    });
+  }
+  for (const t of TEMAS) {
+    nodos.push({ id: `r:${t.id}`, tipo: "repaso", tema: t.id, titulo: `Repaso: ${t.nombre}`, previas: [ultimoConcepto[t.id]] });
+    nodos.push({ id: `p:${t.id}`, tipo: "prueba", tema: t.id, titulo: `Prueba OUA: ${t.nombre}`, previas: [`r:${t.id}`] });
+  }
+  nodos.push({ id: "s:final", tipo: "simulacro", tema: null, titulo: "Simulacro de la 1ª etapa", previas: TEMAS.map(t => `p:${t.id}`) });
+  const porId = Object.fromEntries(nodos.map(n => [n.id, n]));
+  const prof = id => porId[id].prof ??= Math.max(-1, ...porId[id].previas.map(prof)) + 1;
+  nodos.forEach(n => prof(n.id));
+  return { nodos, porId };
+}
+const ARBOL = construirArbol();
+
+// ───── Estado guardado y funciones de estado (única fuente de verdad) ─────
+let progreso = guardado.leer("progreso", { b: {}, q: {} });
+function guardarProgreso() { guardado.escribir("progreso", progreso); }
+
+/** Registro de un bloque: { visto: fecha, fin: terminado, ok: terminado sin errores alguna vez }. */
+function registroBloque(id) { return progreso.b[id] || {}; }
+/** Terminado = se respondieron todas sus preguntas (con o sin errores). Es lo que cumple las previas. */
+function estaTerminado(id) { return !!registroBloque(id).fin; }
+/** Dominado = alguna vez se terminó sin ningún error. */
+function estaDominado(id) { return !!registroBloque(id).ok; }
+function previasCumplidas(nodo) { return nodo.previas.every(estaTerminado); }
+/** "dominado" | "terminado" | "empezado" | "disponible" | "bloqueado" */
+function estadoNodo(nodo) {
+  if (estaDominado(nodo.id)) return "dominado";
+  if (estaTerminado(nodo.id)) return "terminado";
+  if (!previasCumplidas(nodo)) return "bloqueado";
+  return registroBloque(nodo.id).visto ? "empezado" : "disponible";
+}
+/** Registro de una pregunta: { s: aciertos seguidos, f: fallos totales, v: última vez vista }. */
+function registroPregunta(id) { return progreso.q[id] || { s: 0, f: 0, v: 0 }; }
+/** Pendiente = se falló alguna vez y todavía no se acertó dos veces seguidas. */
+function preguntaPendiente(id) { const r = registroPregunta(id); return r.f > 0 && r.s < 2; }
+function anotarRespuesta(id, ok) {
+  const r = { ...registroPregunta(id) };
+  if (ok) r.s++; else { r.s = 0; r.f++; }
+  r.v = Date.now();
+  progreso.q[id] = r;
+}
+
+// ───── Qué preguntas tiene cada bloque ─────
+const mezclarAzar = l => l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+// Prioridad para elegir: pendientes, después nunca vistas, después las vistas hace más tiempo.
+function priorizar(lista) {
+  return mezclarAzar(lista).sort((a, b) => {
+    const pa = preguntaPendiente(a.id) ? 0 : registroPregunta(a.id).v ? 2 : 1;
+    const pb = preguntaPendiente(b.id) ? 0 : registroPregunta(b.id).v ? 2 : 1;
+    return pa - pb || (pa === 2 ? registroPregunta(a.id).v - registroPregunta(b.id).v : 0);
+  });
+}
+function preguntasDelBloque(nodo) {
+  const act = preguntasActivas();
+  if (nodo.tipo === "concepto") return mezclarAzar(act.filter(p => p.tema === nodo.tema && p.ref === nodo.seccion));
+  if (nodo.tipo === "repaso") return priorizar(act.filter(p => p.tema === nodo.tema)).slice(0, N_REPASO);
+  if (nodo.tipo === "prueba") {
+    const reales = act.filter(p => p.tema === nodo.tema && esDePrueba(p));
+    const otras = priorizar(act.filter(p => p.tema === nodo.tema && !esDePrueba(p)));
+    return mezclarAzar([...mezclarAzar(reales), ...otras].slice(0, N_PRUEBA));
+  }
+  const reales = mezclarAzar(act.filter(esDePrueba));
+  return mezclarAzar([...reales, ...priorizar(act)].filter((p, i, l) => l.indexOf(p) === i).slice(0, N_SIMULACRO));
+}
+
+// ───── Pantalla del árbol ─────
+let filtroTema = "todos", nodoSeleccionado = null;
+
+function abrirArbol() {
+  irA("arbol");
+  pintarArbol();
+}
+
+function pintarArbol() {
+  const total = ARBOL.nodos.length;
+  const term = ARBOL.nodos.filter(n => estaTerminado(n.id)).length;
+  const dom = ARBOL.nodos.filter(n => estaDominado(n.id)).length;
+  $("arbol-resumen").textContent = `Terminados ${term}/${total} · ⭐ Dominados ${dom}`;
+  const pend = preguntasActivas().filter(p => preguntaPendiente(p.id)).length;
+  $("repasar-errores").hidden = pend === 0;
+  $("repasar-errores").textContent = `🔁 Repasar errores (${pend})`;
+  $("arbol-filtros").innerHTML = `<button class="chip-f${filtroTema === "todos" ? " sel" : ""}" data-f="todos">Todos</button>` +
+    TEMAS.map(t => `<button class="chip-f${filtroTema === t.id ? " sel" : ""}" data-f="${t.id}" style="--c:${t.color}">${t.icono}</button>`).join("");
+
+  const filas = [];
+  for (const n of ARBOL.nodos) (filas[n.prof] ||= []).push(n);
+  const ordenTema = id => id ? TEMAS.findIndex(t => t.id === id) : 99;
+  filas.forEach(f => f.sort((a, b) => ordenTema(a.tema) - ordenTema(b.tema)));
+  const cont = $("arbol");
+  cont.innerHTML = `<svg class="aristas" id="aristas"></svg>` + filas.map(f => `<div class="fila">${f.map(n => {
+    const t = n.tema ? temaPorId(n.tema) : null;
+    const est = estadoNodo(n);
+    const ico = est === "bloqueado" ? "🔒" : n.tipo === "concepto" ? t.icono : n.tipo === "repaso" ? "🔁" : n.tipo === "prueba" ? "📝" : "🏆";
+    const atenuado = filtroTema !== "todos" && n.tema !== filtroTema ? " atenuado" : "";
+    return `<button class="nodo ${est} t-${n.tipo}${atenuado}" data-n="${n.id}" style="--c:${t ? t.color : "#ffc83d"}" title="${n.titulo}">
+      <span class="burbuja">${ico}</span><span class="etiqueta">${n.titulo}</span></button>`;
+  }).join("")}</div>`).join("");
+  requestAnimationFrame(dibujarAristas);
+  if (filtroTema !== "todos") {
+    const primero = cont.querySelector(`.nodo:not(.atenuado):not(.bloqueado):not(.dominado)`) || cont.querySelector(`.nodo:not(.atenuado)`);
+    if (primero) primero.scrollIntoView({ block: "center", inline: "center" });
+  }
+}
+
+function dibujarAristas() {
+  const cont = $("arbol"), svg = $("aristas");
+  if (!svg) return;
+  const base = cont.getBoundingClientRect();
+  svg.setAttribute("width", cont.scrollWidth);
+  svg.setAttribute("height", cont.scrollHeight);
+  const centro = id => {
+    const r = cont.querySelector(`[data-n="${CSS.escape(id)}"] .burbuja`).getBoundingClientRect();
+    return [r.left - base.left + cont.scrollLeft + r.width / 2, r.top - base.top + cont.scrollTop + r.height / 2];
+  };
+  let s = "";
+  for (const n of ARBOL.nodos) for (const pid of n.previas) {
+    const [x1, y1] = centro(pid), [x2, y2] = centro(n.id);
+    const hecha = estaTerminado(pid) ? " hecha" : "";
+    const cruza = ARBOL.porId[pid].tema !== n.tema ? " cruza" : "";
+    s += `<path class="arista${hecha}${cruza}" d="M${x1} ${y1} C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}"/>`;
+  }
+  svg.innerHTML = s;
+}
+
+$("arbol-filtros").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]");
+  if (!b) return;
+  filtroTema = b.dataset.f;
+  pintarArbol();
+});
+$("arbol").addEventListener("click", e => {
+  const b = e.target.closest("[data-n]");
+  if (b) mostrarFichaNodo(ARBOL.porId[b.dataset.n]);
+});
+window.addEventListener("resize", () => { if (pantallaActual === "arbol") dibujarAristas(); });
+
+function mostrarFichaNodo(n) {
+  nodoSeleccionado = n;
+  const est = estadoNodo(n);
+  const t = n.tema ? temaPorId(n.tema) : null;
+  const tipo = { concepto: "Concepto", repaso: "Repaso del tema", prueba: "Prueba estilo OUA", simulacro: "Simulacro" }[n.tipo];
+  const cant = n.tipo === "concepto" ? preguntasDelBloque(n).length : n.tipo === "repaso" ? N_REPASO : n.tipo === "prueba" ? N_PRUEBA : N_SIMULACRO;
+  const estTxt = { dominado: "⭐ Dominado", terminado: "✔ Terminado (con errores)", empezado: "Empezado", disponible: "Disponible", bloqueado: "🔒 Bloqueado" }[est];
+  const faltan = n.previas.filter(p => !estaTerminado(p)).map(p => ARBOL.porId[p].titulo);
+  const f = $("ficha-nodo");
+  f.style.setProperty("--c", t ? t.color : "#ffc83d");
+  f.innerHTML = `<button class="cerrar" id="ficha-cerrar" aria-label="Cerrar">✕</button>
+    <p class="ficha-tipo">${t ? t.icono + " " + t.nombre + " · " : ""}${tipo}</p>
+    <h3></h3>
+    <p class="ficha-estado">${estTxt} · ${cant} preguntas</p>
+    ${faltan.length ? `<p class="ficha-previas">Antes conviene terminar: <span></span></p>` : ""}
+    <button class="btn primario" id="ficha-jugar">${est === "bloqueado" ? "Practicar igual" : estaTerminado(n.id) ? "Practicar de nuevo" : "Practicar"}</button>`;
+  f.querySelector("h3").textContent = n.titulo;
+  if (faltan.length) f.querySelector(".ficha-previas span").textContent = faltan.join(" · ");
+  f.hidden = false;
+  $("ficha-cerrar").onclick = () => { f.hidden = true; };
+  $("ficha-jugar").onclick = () => { f.hidden = true; iniciarBloque(n); };
+}
+
+// ───── Jugar un bloque ─────
+let sesion = null;
+
+function iniciarBloque(nodo) {
+  const preguntas = preguntasDelBloque(nodo);
+  if (!preguntas.length) return;
+  progreso.b[nodo.id] = { ...registroBloque(nodo.id), visto: Date.now() };
+  guardarProgreso();
+  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [] };
+  irA("bloque");
+  siguienteTarjeta();
+}
+
+function iniciarRepasoErrores() {
+  const pend = priorizar(preguntasActivas().filter(p => preguntaPendiente(p.id))).slice(0, N_REPASO);
+  if (!pend.length) return;
+  sesion = { nodo: { id: null, tipo: "errores", titulo: "Repasar errores" }, cola: pend, total: pend.length, hechas: 0, errores: 0, fallidas: [] };
+  irA("bloque");
+  siguienteTarjeta();
+}
+$("repasar-errores").onclick = iniciarRepasoErrores;
+
+function siguienteTarjeta() {
+  if (!sesion.cola.length) return terminarBloque();
+  const p = sesion.cola.shift();
+  sesion.actual = p;
+  sesion.respondida = false;
+  const t = temaPorId(p.tema);
+  const sec = t.teoria.find(s => s.id === p.ref);
+  $("bloque-titulo").textContent = sesion.nodo.titulo;
+  $("bloque-barra").style.width = (sesion.hechas / sesion.total * 100) + "%";
+  const tar = $("bloque-tarjeta");
+  tar.style.setProperty("--c", t.color);
+  // Concepto + pregunta: en los nodos de concepto la explicación de la sección va arriba, abierta.
+  const concepto = sesion.nodo.tipo === "concepto"
+    ? `<details class="concepto" open><summary>📖 ${sec.titulo}</summary><p>${sec.texto}</p></details>` : "";
+  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${concepto}
+    <p class="pregunta"></p><div class="opciones"></div>
+    <button class="btn nose">🤷 No sé</button><div class="feedback" hidden></div>`;
+  tar.querySelector(".pregunta").textContent = p.p;
+  const op = tar.querySelector(".opciones");
+  mezclarAzar(p.ops.map((_, i) => i)).forEach((iOriginal, pos) => {
+    const b = document.createElement("button");
+    b.className = "opcion";
+    b.dataset.original = iOriginal;
+    b.innerHTML = `<span class="letra">${"ABCD"[pos]}</span><span></span>`;
+    b.lastChild.textContent = p.ops[iOriginal];
+    b.onclick = () => responderBloque(iOriginal);
+    op.appendChild(b);
+  });
+  tar.querySelector(".nose").onclick = () => responderBloque(null, true);
+  window.scrollTo(0, 0);
+}
+
+function responderBloque(iOriginal, noSe) {
+  if (!sesion || sesion.respondida) return;
+  sesion.respondida = true;
+  const p = sesion.actual, ok = iOriginal === 0;
+  anotarRespuesta(p.id, ok);
+  if (ok) sesion.hechas++;
+  else {
+    sesion.errores++;
+    if (!sesion.fallidas.includes(p)) sesion.fallidas.push(p);
+    sesion.cola.push(p); // vuelve al final del bloque, no enseguida
+  }
+  guardarProgreso();
+  const tar = $("bloque-tarjeta");
+  tar.querySelectorAll(".opcion").forEach(b => {
+    b.disabled = true;
+    const o = +b.dataset.original;
+    if (o === 0) b.classList.add("correcta");
+    else if (o === iOriginal) b.classList.add("incorrecta");
+  });
+  tar.querySelector(".nose").hidden = true;
+  const fb = tar.querySelector(".feedback");
+  fb.className = "feedback " + (ok ? "bien" : "mal");
+  fb.innerHTML = `<p class="fb-titulo">${ok ? "✅ ¡Correcto!" : noSe ? "📖 Repasemos" : "❌ Incorrecto"}</p><p class="fb-exp"></p>`;
+  fb.querySelector(".fb-exp").textContent = p.exp;
+  if (!ok) {
+    const t = temaPorId(p.tema), sec = t.teoria.find(s => s.id === p.ref);
+    // «No sé» y los errores muestran la teoría de esa pregunta en la misma tarjeta (si no estaba ya arriba).
+    if (sesion.nodo.tipo !== "concepto") {
+      const d = document.createElement("details");
+      d.className = "concepto";
+      d.open = !!noSe;
+      d.innerHTML = `<summary>📖 ${sec.titulo}</summary><p>${sec.texto}</p>`;
+      fb.appendChild(d);
+    }
+    const v = document.createElement("p");
+    v.className = "fuente";
+    v.textContent = "Esta pregunta vuelve al final del bloque.";
+    fb.appendChild(v);
+  }
+  if (p.fuente) { const f = document.createElement("p"); f.className = "fuente"; f.textContent = "Fuente: " + p.fuente; fb.appendChild(f); }
+  const sig = document.createElement("button");
+  sig.className = "btn primario";
+  sig.textContent = sesion.cola.length ? "Continuar" : "Terminar";
+  sig.onclick = siguienteTarjeta;
+  fb.appendChild(sig);
+  fb.hidden = false;
+  $("bloque-barra").style.width = (sesion.hechas / sesion.total * 100) + "%";
+  fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function terminarBloque() {
+  const s = sesion, n = s.nodo;
+  if (n.id) {
+    const r = registroBloque(n.id);
+    progreso.b[n.id] = { ...r, fin: true, ok: r.ok || s.errores === 0, visto: Date.now() };
+    guardarProgreso();
+  }
+  $("bloque-barra").style.width = "100%";
+  const tar = $("bloque-tarjeta");
+  tar.style.setProperty("--c", n.tema ? temaPorId(n.tema).color : "#ffc83d");
+  const desbloqueados = n.id ? ARBOL.nodos.filter(x => x.previas.includes(n.id) && previasCumplidas(x)) : [];
+  tar.innerHTML = `<div class="cabeza-tema">${s.errores === 0 ? "⭐ ¡Sin errores!" : "✔ Bloque terminado"}</div>
+    <div class="resumen-bloque">
+      <p class="puntaje">${s.total - s.fallidas.length}/${s.total}</p>
+      <p class="detalle">preguntas bien al primer intento</p>
+      <p class="detalle">${s.errores === 0 ? "Respondiste todo bien al primer intento." : `Tuviste ${s.errores} ${s.errores === 1 ? "error" : "errores"}. Las preguntas falladas quedan en «Repasar errores» hasta que las aciertes dos veces seguidas.`}</p>
+      ${desbloqueados.length ? `<p class="detalle">🔓 Se habilitó: <b></b></p>` : ""}
+      <button class="btn primario" id="volver-arbol">Volver al árbol</button>
+    </div>`;
+  if (desbloqueados.length) tar.querySelector(".resumen-bloque b").textContent = desbloqueados.map(x => x.titulo).join(" · ");
+  $("volver-arbol").onclick = abrirArbol;
+  sesion = null;
+}
+
+$("bloque-salir").onclick = () => {
+  if (sesion && sesion.hechas < sesion.total && !confirm("¿Salir del bloque? Lo que respondiste queda guardado, pero el bloque no cuenta como terminado.")) return;
+  sesion = null;
+  abrirArbol();
+};
+$("abrir-arbol").onclick = abrirArbol;
+$("arbol-volver").onclick = () => irA("inicio");

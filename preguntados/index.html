@@ -7,7 +7,7 @@
 <meta name="description" content="Juego de preguntas con ruleta de temas para preparar la primera etapa de la Olimpíada Uruguaya de Astronomía.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -18,6 +18,7 @@
     <h1>Ruleta <span>OUA</span></h1>
     <p class="sub">Preguntas para la 1ª etapa de la Olimpíada Uruguaya de Astronomía</p>
     <div class="botonera">
+      <button class="btn grande progreso" id="abrir-arbol">🌳 Progreso<small>Árbol de temas: aprende paso a paso</small></button>
       <button class="btn grande solo" data-ir="config" data-modo="solo">🔥 Solo<small>Hasta fallar: suma aciertos seguidos</small></button>
       <button class="btn grande vs" data-ir="config" data-modo="vs">⚔️ VS: crear desafío<small>Mismas preguntas para los dos</small></button>
       <button class="btn grande unir" data-ir="unirse">🔑 VS: tengo un código<small>Jugar el desafío de un rival</small></button>
@@ -112,6 +113,26 @@
     </div>
   </section>
 
+  <!-- Modo Progreso: árbol -->
+  <section class="pantalla" id="p-arbol">
+    <button class="volver" id="arbol-volver">← Menú</button>
+    <h2>Progreso</h2>
+    <p class="sub" id="arbol-resumen"></p>
+    <div class="arbol-filtros" id="arbol-filtros"></div>
+    <button class="btn chico" id="repasar-errores" hidden></button>
+    <div class="arbol" id="arbol"></div>
+    <div class="ficha-nodo" id="ficha-nodo" hidden></div>
+  </section>
+
+  <!-- Modo Progreso: un bloque -->
+  <section class="pantalla" id="p-bloque">
+    <header class="marcador">
+      <button class="volver" id="bloque-salir">✕</button>
+      <div class="bloque-cab"><span id="bloque-titulo"></span><div class="reloj"><div class="reloj-barra" id="bloque-barra"></div></div></div>
+    </header>
+    <div class="tarjeta" id="bloque-tarjeta"></div>
+  </section>
+
   <!-- Teórico -->
   <section class="pantalla" id="p-teorico">
     <button class="volver" id="teorico-volver">← Volver</button>
@@ -121,8 +142,9 @@
   </section>
 
 </div>
-<script src="js/preguntas.js?v=4"></script>
-<script src="js/azar.js?v=2"></script>
-<script src="js/juego.js?v=3"></script>
+<script src="js/preguntas.js?v=5"></script>
+<script src="js/azar.js?v=3"></script>
+<script src="js/juego.js?v=4"></script>
+<script src="js/progreso.js?v=1"></script>
 </body>
 </html>

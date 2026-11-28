@@ -27,7 +27,7 @@ function crearMazo(temasElegidos, semilla, soloPruebas) {
   const rng = crearRng(semilla ^ (VERSION_BANCO * 0x9E3779B1));
   const temas = TEMAS.map(t => t.id).filter(id => temasElegidos.includes(id)); // orden canónico
   const colas = {};
-  const rellenar = id => { colas[id] = mezclar(PREGUNTAS.filter(p => p.tema === id && (!soloPruebas || esDePrueba(p))), rng); };
+  const rellenar = id => { colas[id] = mezclar(PREGUNTAS.filter(p => p.tema === id && !RETIRADAS.has(p.id) && (!soloPruebas || esDePrueba(p))), rng); };
   temas.forEach(rellenar);
   let bolsa = [];
   return {

@@ -6,7 +6,7 @@
 // IMPORTANTE para el modo VS: agrega preguntas nuevas AL FINAL de cada tema, así los códigos ya compartidos siguen funcionando
 // (cambiar el banco cambia las preguntas que genera un código; ver VERSION_BANCO).
 
-const VERSION_BANCO = 4;
+const VERSION_BANCO = 5;
 
 const TEMAS = [
   { id: "cielo", nombre: "Cielo y telescopios", icono: "🔭", color: "#e8475f",
@@ -606,3 +606,126 @@ q("sistema", "¿Por qué las manchas solares se ven oscuras?", ["Porque son zona
 q("sistema", "La cantidad de manchas solares varía en un ciclo de unos:", ["11 años", "11 días", "76 años", "365 días"], "En el máximo del ciclo hay más fulguraciones y auroras.", "actividad");
 q("sistema", "Las auroras polares se producen cuando:", ["Partículas del viento solar chocan con la atmósfera cerca de los polos", "La Luna refleja luz hacia los polos", "Hay erupciones volcánicas", "La Tierra pasa por la cola de un cometa"], "El campo magnético terrestre canaliza las partículas hacia los polos.", "actividad");
 q("sistema", "¿Qué es el viento solar?", ["Un flujo continuo de partículas cargadas que emite el Sol", "El viento que sopla en la Tierra de día", "La luz del Sol", "Una tormenta en Júpiter"], "Llega hasta más allá de Neptuno.", "actividad");
+
+// ═════════ Refuerzo para el modo Progreso (28/11): cada sección del teórico con al menos 4 preguntas ═════════
+// Regla (pedido de Luca): un único banco, estilo olimpiada, que siga el teórico y evalúe el entendimiento completo de cada sección.
+// IMPORTANTE: los id de pregunta salen del orden dentro de su tema. Agregar SIEMPRE al final; nunca borrar ni reordenar
+// (el progreso del modo Progreso se guarda por id de pregunta). Para retirar una pregunta, marcarla en RETIRADAS (más abajo).
+
+// Cielo
+q("cielo", "¿Desde dónde se ven a simple vista las Nubes de Magallanes?", ["Desde el hemisferio sur", "Desde el hemisferio norte", "Solo con telescopio", "Desde cualquier lugar de la Tierra"], "Están cerca del polo sur celeste: desde latitudes boreales medias nunca salen.", "objetos");
+q("cielo", "Las Pléyades son:", ["Un cúmulo abierto de estrellas jóvenes", "Una galaxia vecina", "Una nebulosa oscura", "Una constelación del zodíaco"], "Están en la constelación de Tauro; sus estrellas nacieron juntas hace unos 100 millones de años.", "objetos");
+q("cielo", "¿Qué planetas se ven a simple vista?", ["Mercurio, Venus, Marte, Júpiter y Saturno", "Los ocho planetas", "Solo Venus y Marte", "Mercurio, Venus, Marte, Júpiter, Saturno, Urano y Neptuno"], "Son los «planetas clásicos», conocidos desde la Antigüedad.", "planetas");
+q("cielo", "Mercurio solo puede verse:", ["Bajo en el horizonte, poco después del atardecer o poco antes del amanecer", "Alto en el cielo a medianoche", "Con un telescopio grande", "Nunca desde el hemisferio sur"], "Es el planeta interior más cercano al Sol y se aleja poco de él en el cielo.", "planetas");
+q("cielo", "Betelgeuse se ve rojiza y Rigel azulada. ¿Cuál tiene la superficie más caliente?", ["Rigel", "Betelgeuse", "Las dos están a la misma temperatura", "El color no tiene relación con la temperatura"], "Las estrellas azuladas son las más calientes y las rojizas las más frías.", "estrellas");
+q("cielo", "El Sol tiene magnitud −26,7 y la Luna llena −12,7. ¿Cuál se ve más brillante?", ["El Sol", "La Luna llena", "Se ven igual", "Depende de la estación"], "Menor magnitud, mayor brillo: el Sol se ve unas 400 000 veces más brillante que la Luna llena.", "estrellas");
+q("cielo", "Una noche despejada pero húmeda y con polvo en el aire tiene mala:", ["Transparencia", "Declinación", "Latitud", "Magnitud"], "La transparencia depende de cuánto absorbe y dispersa el aire la luz de las estrellas.", "calidad");
+q("cielo", "¿Por qué los observatorios profesionales se construyen en montañas altas?", ["Porque quedan por encima de buena parte de la atmósfera, con aire más seco y estable", "Porque así están más cerca de las estrellas", "Porque el frío mejora los espejos", "Por tradición"], "Unos kilómetros no acercan a las estrellas, pero sí dejan abajo la humedad, la turbulencia y las luces.", "calidad");
+q("cielo", "La franja zodiacal fue dividida por los astrónomos antiguos en:", ["12 partes de 30°", "12 partes de 15°", "13 partes de 30°", "24 partes de 15°"], "360° ÷ 12 = 30°, una parte por cada mes del año.", "zodiaco");
+q("cielo", "Con binoculares se ven estrellas hasta magnitud aproximadamente:", ["9 o 10", "6", "30", "1"], "A simple vista se llega a 6; los binoculares juntan más luz y permiten ver estrellas más débiles.", "historiamag");
+q("cielo", "Que el telescopio Hubble llegue a magnitud 30 significa que:", ["Detecta objetos muchísimo más débiles que los que ve el ojo", "Solo ve estrellas muy brillantes", "Tiene 30 aumentos", "Ve hasta 30 años luz"], "Cuanto mayor es la magnitud límite, más débiles son los objetos que se pueden detectar.", "historiamag");
+
+// Movimiento diurno
+q("diurno", "Desde el polo sur terrestre, ¿qué parte del cielo no se ve nunca?", ["Todo el hemisferio celeste norte", "Solo la estrella Polar", "Ninguna: a lo largo del año se ve todo el cielo", "Todo el hemisferio celeste sur"], "Con el polo sur celeste en el cenit, el ecuador celeste coincide con el horizonte.", "latitud");
+q("diurno", "¿Desde dónde se pueden ver, a lo largo del año, todas las estrellas del cielo?", ["Desde el ecuador terrestre", "Desde los polos", "Desde Montevideo", "Desde ningún lugar de la Tierra"], "En el ecuador los dos polos celestes están sobre el horizonte y todas las estrellas salen y se ponen.", "latitud");
+q("diurno", "¿Por qué las constelaciones que se ven al anochecer cambian a lo largo del año?", ["Porque la Tierra avanza en su órbita y el Sol va cambiando de posición entre las estrellas", "Porque las estrellas se mueven rápido", "Porque cambia la inclinación del eje terrestre", "Porque la Luna tapa distintas constelaciones"], "Las constelaciones que están del lado del Sol quedan ocultas por el día; las opuestas se ven toda la noche.", "sidereo");
+
+// Orientación
+q("orientacion", "¿Qué es un gnomon?", ["Un palo vertical cuya sombra sirve para orientarse y medir el tiempo", "Un tipo de telescopio", "Una carta celeste", "Una brújula antigua"], "Es la pieza básica de un reloj de sol.", "gnomon");
+q("orientacion", "A lo largo de un día, la sombra de un gnomon en Uruguay:", ["Es larga a la mañana, mínima al mediodía solar y vuelve a alargarse a la tarde", "Tiene siempre el mismo largo", "Es más larga al mediodía", "Apunta siempre al norte"], "Cuanto más alto está el Sol, más corta es la sombra.", "gnomon");
+q("orientacion", "La declinación magnética es:", ["El ángulo entre el norte magnético y el norte geográfico", "La declinación de una estrella", "La inclinación del eje terrestre", "El ángulo de la sombra al mediodía"], "Hay que conocerla para corregir lo que marca la brújula.", "brujula");
+q("orientacion", "La declinación magnética:", ["Depende del lugar y cambia con los años", "Es la misma en todo el planeta", "Solo existe en los polos", "Es siempre cero en Uruguay"], "El campo magnético terrestre no está alineado con el eje de rotación y además se mueve lentamente.", "brujula");
+q("orientacion", "Un planisferio celeste hecho para Montevideo, ¿sirve igual en Madrid?", ["No: se hace para una latitud determinada", "Sí, sirve en todo el mundo", "Solo en verano", "Solo de día"], "La parte del cielo que queda sobre el horizonte depende de la latitud.", "cartas");
+
+// Distancias
+q("distancias", "¿Para qué distancias se usa la unidad astronómica?", ["Dentro del Sistema Solar", "Entre galaxias", "Dentro de una ciudad", "Entre estrellas lejanas"], "Para estrellas y galaxias se usa el año luz.", "ua");
+q("distancias", "La unidad astronómica se define a partir de:", ["La distancia media entre la Tierra y el Sol", "El diámetro del Sol", "La distancia Tierra–Luna", "La distancia que recorre la luz en un segundo"], "Vale unos 150 millones de km.", "ua");
+q("distancias", "Si hoy dejara de brillar una estrella situada a 500 años luz, la seguiríamos viendo durante:", ["Unos 500 años", "8 minutos", "Ningún momento: dejaríamos de verla al instante", "Para siempre"], "Su última luz todavía tiene que recorrer los 500 años luz que nos separan.", "tiempo");
+
+// Estaciones
+q("estaciones", "En el solsticio de diciembre, en el hemisferio sur:", ["Es el día más largo del año", "Es el día más corto del año", "El día y la noche duran lo mismo", "El Sol no sale"], "Es el comienzo del verano austral.", "fechas");
+q("estaciones", "¿Alrededor de qué fecha comienza la primavera en el hemisferio sur?", ["22 de setiembre", "21 de marzo", "21 de junio", "21 de diciembre"], "Es el equinoccio de setiembre.", "fechas");
+q("estaciones", "¿Cuánto está inclinada la eclíptica respecto del ecuador celeste?", ["Unos 23,4°", "Unos 5°", "0°", "90°"], "Es la misma inclinación que la del eje terrestre (se llama oblicuidad de la eclíptica).", "ecliptica");
+q("estaciones", "Los puntos donde la eclíptica cruza el ecuador celeste corresponden a:", ["Los equinoccios", "Los solsticios", "El perihelio y el afelio", "Los nodos de la órbita lunar"], "En los equinoccios el Sol está sobre el ecuador celeste.", "ecliptica");
+
+// Luna
+q("luna", "En Luna llena, vista desde la Tierra, la Luna está:", ["En dirección opuesta al Sol", "Entre la Tierra y el Sol", "A 90° del Sol", "Detrás del Sol"], "Por eso vemos completa su mitad iluminada.", "causa");
+q("luna", "¿La Luna tiene luz propia?", ["No, refleja la luz del Sol", "Sí, siempre", "Solo en Luna llena", "Sí, en su cara oculta"], "Por eso se ve iluminado solo el lado que mira al Sol.", "causa");
+q("luna", "Vista desde el hemisferio sur, la Luna menguante tiene el lado iluminado hacia:", ["La derecha, como una D", "La izquierda, como una C", "Arriba", "No se ve"], "En el sur la creciente es una C y la menguante una D; en el norte es al revés.", "forma");
+q("luna", "¿Por qué en el hemisferio norte dicen que la Luna es «mentirosa»?", ["Porque allí la creciente tiene forma de D y la menguante de C", "Porque cambia de tamaño", "Porque a veces se ve de día", "Porque su cara oculta no se ve"], "En el hemisferio sur la letra coincide: C de creciente.", "forma");
+q("luna", "Si la Luna no rotara sobre sí misma, desde la Tierra:", ["Veríamos distintas caras de la Luna a lo largo del mes", "Veríamos siempre la misma cara", "No la veríamos", "No tendría fases"], "Para mostrarnos siempre la misma cara tiene que rotar una vez por cada vuelta alrededor de la Tierra.", "cara");
+q("luna", "¿Cuánto tarda la Luna en rotar una vez sobre su eje?", ["Lo mismo que en dar una vuelta a la Tierra, unos 27 días", "24 horas", "Un año", "No rota"], "Es la rotación sincrónica.", "cara");
+
+// Eclipses
+q("eclipses", "En un eclipse de Luna, ¿la sombra de qué astro cae sobre la Luna?", ["La de la Tierra", "La del Sol", "La de la propia Luna", "La de Venus"], "La Tierra queda entre el Sol y la Luna.", "tipos");
+q("eclipses", "Los nodos de la órbita lunar son:", ["Los dos puntos donde la órbita de la Luna cruza la eclíptica", "El perigeo y el apogeo", "Las posiciones de Luna llena", "Los polos de la Luna"], "Solo hay eclipse si la Luna nueva o llena ocurre cerca de un nodo.", "nodos");
+q("eclipses", "Las temporadas de eclipses se repiten aproximadamente cada:", ["6 meses", "Mes", "18 años", "11 años"], "Es el tiempo que tarda el Sol en pasar de un nodo al otro.", "nodos");
+q("eclipses", "Para mirar un eclipse de Luna:", ["No hace falta ninguna protección", "Hacen falta filtros solares", "Hay que usar telescopio", "Solo se puede mirar la totalidad"], "La Luna eclipsada es todavía más oscura que la Luna llena.", "lunar");
+q("eclipses", "La fase total de un eclipse de Luna puede durar:", ["Más de una hora", "Unos segundos", "Como mucho 7 minutos", "Un día entero"], "La sombra de la Tierra es mucho más grande que la Luna.", "lunar");
+q("eclipses", "¿Sirven los lentes de sol comunes para mirar un eclipse parcial de Sol?", ["No, no protegen la vista", "Sí, siempre", "Sí, si son bien oscuros", "Sí, si se usan dos pares juntos"], "Hacen falta filtros certificados para observación solar.", "seguridad");
+q("eclipses", "El método de proyección para observar el Sol consiste en:", ["Proyectar la imagen del Sol sobre una pantalla y mirar la pantalla, no el Sol", "Mirar el Sol a través de un vidrio ahumado", "Mirar el reflejo del Sol en un balde de agua", "Mirar el Sol con un ojo cerrado"], "Se puede hacer con un telescopio, binoculares o un simple agujerito (cámara oscura).", "seguridad");
+q("eclipses", "Durante un tránsito de Venus, Venus se ve:", ["Como un pequeño punto negro que cruza el disco del Sol", "Tapando todo el Sol", "Más brillante que nunca", "De color rojo"], "Es mucho más chico en el cielo que el Sol: no lo puede tapar.", "ocultaciones");
+
+// Calendario
+q("calendario", "¿Por qué el calendario juliano se fue desfasando de las estaciones?", ["Porque su año medio (365,25 días) es algo más largo que el año trópico", "Porque su año era más corto que el trópico", "Porque no tenía años bisiestos", "Porque seguía a la Luna"], "Sobraban unos 11 minutos por año: un día cada unos 128 años.", "juliano");
+q("calendario", "¿Quién impuso el calendario juliano?", ["Julio César", "El papa Gregorio XIII", "Augusto", "Ptolomeo"], "Fue en el año 46 a. C.", "juliano");
+q("calendario", "¿Por qué las fiestas del calendario islámico van cambiando de estación con los años?", ["Porque su año, de 12 meses lunares, es unos 11 días más corto que el año solar", "Porque usan un año más largo", "Porque siguen a las estrellas", "Porque cambian por decisión cada año"], "En unos 33 años una fiesta recorre todas las estaciones.", "lunares");
+q("calendario", "Un calendario lunisolar, como el hebreo o el chino:", ["Usa meses lunares y agrega un mes cada tanto para seguir el año solar", "Sigue solo a la Luna", "Sigue solo al Sol", "Sigue a las estrellas"], "Así sus fiestas caen siempre en la misma estación.", "lunares");
+q("calendario", "La hora oficial de Uruguay (UTC−3) corresponde a la hora solar del meridiano:", ["45° oeste", "56° oeste", "0° (Greenwich)", "180°"], "3 horas × 15° por hora = 45°.", "hora");
+q("calendario", "Cuando en Montevideo es mediodía solar, en un lugar 15° más al este, la hora solar es:", ["La 1 de la tarde", "Las 11 de la mañana", "También mediodía", "Medianoche"], "Hacia el este el Sol pasa antes por el meridiano: 15° equivalen a una hora.", "hora");
+q("calendario", "¿Cuánto tarda el eje de la Tierra en completar una vuelta de precesión?", ["Unos 26 000 años", "Un año", "Unos 2000 años", "Unos 18 años"], "Es un movimiento muy lento, como el de un trompo.", "precesion");
+
+// Sistema Solar
+q("sistema", "¿Qué tres condiciones pide la UAI para que un cuerpo sea planeta?", ["Girar alrededor del Sol, ser casi esférico y haber limpiado su órbita", "Ser rocoso, tener atmósfera y lunas", "Ser más grande que la Luna, tener anillos y girar alrededor del Sol", "Girar alrededor del Sol y nada más"], "Si cumple las dos primeras pero no la tercera, es un planeta enano.", "planeta");
+q("sistema", "La Luna no es un planeta ni un planeta enano porque:", ["Gira alrededor de la Tierra: es un satélite", "Es demasiado chica", "No es esférica", "No tiene atmósfera"], "Las definiciones de planeta y planeta enano piden orbitar al Sol directamente.", "planeta");
+q("sistema", "Según la primera ley de Kepler, el Sol está:", ["En uno de los focos de la órbita elíptica", "En el centro de la órbita", "Fuera de la órbita", "En el perihelio"], "Por eso hay un punto más cercano (perihelio) y uno más lejano (afelio).", "kepler");
+q("sistema", "¿En qué punto de su órbita un planeta se mueve más despacio?", ["En el afelio, el más lejano al Sol", "En el perihelio", "Siempre va a la misma velocidad", "En los equinoccios"], "Segunda ley de Kepler.", "kepler");
+q("sistema", "¿Qué es un meteoroide?", ["Un fragmento pequeño que viaja por el espacio antes de entrar en la atmósfera", "El rastro luminoso en el cielo", "Una roca que llegó al suelo", "Un satélite artificial"], "Meteoroide en el espacio, meteoro en la atmósfera, meteorito en el suelo.", "menores");
+q("sistema", "El núcleo de un cometa está formado por:", ["Hielo y polvo", "Hierro", "Gas caliente", "Lava"], "Al acercarse al Sol el hielo se evapora y forma la coma y las colas.", "menores");
+q("sistema", "¿A partir de qué se formó el Sistema Solar?", ["De una nube de gas y polvo que colapsó", "De la explosión del Sol", "De pedazos de la Vía Láctea", "De una estrella que se apagó"], "El colapso formó el Sol en el centro y un disco a su alrededor.", "origen");
+q("sistema", "¿Por qué Júpiter y Saturno pudieron crecer tanto?", ["Porque más allá de la línea de hielo había hielo y mucho gas para juntar", "Porque estaban más cerca del Sol", "Porque chocaron con otros planetas", "Porque se formaron antes que el Sol"], "Cerca del Sol solo había rocas y metales.", "origen");
+q("sistema", "¿Qué le pasó a Marte que lo volvió poco habitable?", ["Perdió casi toda su atmósfera", "Se acercó demasiado al Sol", "Se cubrió de océanos", "Ganó un campo magnético muy fuerte"], "Sin atmósfera densa, el agua no se mantiene líquida en la superficie.", "habitable");
+
+q("luna", "Al atardecer, una Luna creciente vista desde Uruguay tiene iluminado el lado que mira hacia:", ["El oeste, donde se acaba de poner el Sol", "El este", "El sur", "Arriba, siempre"], "El lado iluminado apunta siempre hacia el Sol.", "forma");
+q("eclipses", "¿Qué daño puede causar mirar el Sol sin protección durante un eclipse parcial?", ["Una lesión permanente en la retina", "Ninguno, porque el Sol está tapado en parte", "Solo molestia pasajera", "Daño únicamente si se mira más de una hora"], "La parte del Sol que queda descubierta sigue siendo intensísima, y la retina no duele al quemarse.", "seguridad");
+q("sistema", "Plutón, Ceres y Eris son planetas enanos porque:", ["Giran alrededor del Sol y son casi esféricos, pero no limpiaron su órbita", "Son más chicos que la Luna", "No giran alrededor del Sol", "No tienen forma esférica"], "La tercera condición de la definición de planeta es la que no cumplen.", "planeta");
+
+// Preguntas retiradas (por id): no salen en ningún modo, pero conservan su id para no mover el progreso guardado.
+const RETIRADAS = new Set([]);
+
+// Ampliaciones del teórico (28/11): cada pregunta tiene que poder responderse con su sección (pedido de Luca).
+function ampliar(tema, sec, extra) { const s = TEMAS.find(t => t.id === tema).teoria.find(x => x.id === sec); s.texto += " " + extra; }
+ampliar("cielo", "constelaciones", "Algunas estrellas y su constelación: en <b>Orión</b> están Betelgeuse (rojiza), Rigel (azulada) y las Tres Marías (Alnitak, Alnilam y Mintaka); <b>Sirio</b> es del Can Mayor; <b>Antares</b>, la estrella roja del «corazón», es del <b>Escorpión</b>; Acrux y Gacrux son de la Cruz del Sur.");
+ampliar("cielo", "zodiaco", "La Luna y los planetas siempre se ven en esa franja porque sus órbitas están <b>casi en el mismo plano</b> que la órbita de la Tierra.");
+ampliar("cielo", "pseudociencia", "Los planetas están tan lejos que su atracción sobre la Tierra es muchísimo menor que la de la Luna, incluso si se «alinean».");
+ampliar("diurno", "rotacion", "Como la posición de una estrella en la esfera celeste prácticamente no cambia, cada estrella sale <b>siempre por el mismo punto</b> del horizonte; el Sol y la Luna, que se mueven entre las estrellas, no.");
+ampliar("estaciones", "causa", "Si el eje no estuviera inclinado, el Sol estaría siempre sobre el ecuador celeste y prácticamente no habría estaciones.");
+ampliar("estaciones", "ecliptica", "La eclíptica está inclinada unos <b>23,4°</b> respecto del ecuador celeste (la misma inclinación que el eje terrestre); por eso el Sol pasa medio año al norte y medio año al sur del ecuador celeste.");
+ampliar("estaciones", "dia", "En verano los días son más largos porque el Sol recorre en el cielo un <b>arco más largo</b> sobre el horizonte (sale más al sur y se pone más al sur).");
+ampliar("luna", "ciclo", "Los «cuartos» se llaman así porque la Luna recorrió <b>un cuarto</b> (o tres cuartos) de su órbita desde la Luna nueva, aunque se vea iluminada la mitad del disco.");
+ampliar("luna", "horarios", "La Luna creciente está poco al este del Sol: al atardecer se ve <b>hacia el oeste</b>, cerca de donde se puso el Sol, y se pone poco después.");
+ampliar("luna", "forma", "En cualquier hemisferio, el lado iluminado <b>apunta hacia el Sol</b>: al atardecer la creciente tiene iluminado el lado del oeste.");
+ampliar("eclipses", "lunar", "La totalidad de un eclipse de Luna puede durar <b>más de una hora</b>, porque la sombra de la Tierra es mucho más grande que la Luna.");
+ampliar("eclipses", "seguridad", "En la <b>proyección</b> se forma la imagen del Sol sobre una pantalla y se mira la pantalla, nunca el Sol. Mirar el Sol sin protección puede causar una <b>lesión permanente en la retina</b>, que además no duele al producirse.");
+ampliar("calendario", "lunares", "Un calendario <b>lunisolar</b> usa meses lunares y <b>agrega un mes</b> cada algunos años para no separarse del año solar.");
+ampliar("calendario", "hora", "Hacia el <b>este</b> el Sol pasa antes por el meridiano: un lugar 15° más al este tiene la hora solar <b>una hora adelantada</b>.");
+ampliar("sistema", "kepler", "El punto de la órbita más cercano al Sol es el <b>perihelio</b> (donde el planeta va más rápido) y el más lejano el <b>afelio</b> (donde va más despacio).");
+ampliar("sistema", "geologia", "Las sondas y los rovers encontraron en Marte <b>cauces secos</b> y <b>minerales que solo se forman en agua</b>: pruebas de que en el pasado tuvo agua líquida.");
+
+// Orden del teórico (28/11): las secciones de cada tema en el orden en que se aprenden. Lo usan el teórico y el árbol
+// del modo Progreso (cada sección es un nodo, en este orden). Toda sección nueva tiene que figurar acá.
+const ORDEN_TEORIA = {
+  cielo: ["constelaciones", "cultural", "zodiaco", "magnitud", "historiamag", "estrellas", "planetas", "satelites", "objetos", "galaxia", "profundo", "calidad", "contaminacion", "telescopios", "espaciales", "pseudociencia"],
+  diurno: ["rotacion", "esfera", "coordenadas", "circumpolares", "latitud", "sidereo"],
+  orientacion: ["sol", "gnomon", "reloj", "cruz", "brujula", "cartas"],
+  distancias: ["ua", "al", "tiempo", "escala"],
+  estaciones: ["causa", "orbita", "fechas", "ecliptica", "altura", "dia"],
+  luna: ["causa", "ciclo", "horarios", "movimiento", "forma", "cara"],
+  eclipses: ["tipos", "ocultaciones", "nodos", "solar", "lunar", "visibilidad", "seguridad", "cultural"],
+  calendario: ["unidades", "juliano", "gregoriano", "precesion", "lunares", "hora", "historia"],
+  sistema: ["historia", "estructura", "sol", "actividad", "planeta", "kepler", "comparada", "geologia", "datos", "lunas", "menores", "cometas", "origen", "formacion", "exploracion", "habitable"]
+};
+TEMAS.forEach(t => {
+  const orden = ORDEN_TEORIA[t.id];
+  t.teoria.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+});
