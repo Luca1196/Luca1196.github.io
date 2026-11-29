@@ -75,7 +75,7 @@ function tp(e){const m={},c=t=>{m[pt(t)]=t;if(t.k=="fn")t.a.forEach(c)},w=f=>{if
 
 const BR=["I∧","E∧","I→","E→","I¬","E¬","E⊥","RAA","I∨","E∨","I↔","hip"],QR=["I∀","E∀","I∃","E∃"],CAN=["I→","I¬","RAA","E∨","E∃"];
 const KD={"I∀":"fv","E∀":"libre","I∃":"libre","E∃":"fvE"};
-const KT={libre:"t libre para la variable en la fórmula",fv:"variable no libre en las hipótesis abiertas",fvE:"variable no libre en la conclusión ni en las hipótesis abiertas (salvo la que se cancela)",none:"ninguna condición"};
+const KT={libre:"t libre para la variable en la fórmula",fv:"x ∉ FV(hipótesis abiertas)",fvE:"x ∉ FV(conclusión) y x ∉ FV(hipótesis abiertas, salvo la que se cancela)",none:"ninguna condición"};
 const KS={libre:"t libre para x en φ",fv:"x ∉ FV(hip. abiertas)",fvE:"x ∉ FV(concl. y otras hip.)",none:"ninguna"};
 const SN={"E∧":"Conjunción","E→":"Antecedente","E¬":"Fórmula φ (quedan ¬φ y φ)","E∨":"Disyunción","E∀":"Premisa ∀","I∃":"Premisa φ(t)","E∃":"Premisa ∃","I∨":"Disyunto que probás"};
 const CT={"I→":"el antecedente de la conclusión (o nada)","I¬":"la φ de ¬φ","RAA":"la negación de la conclusión","E∨":"cada disyunto, en su rama","E∃":"la φ(x) de la premisa ∃"};
