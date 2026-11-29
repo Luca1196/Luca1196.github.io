@@ -748,7 +748,7 @@ des("calendario", "historia", `
 <h5>La ecuación del tiempo</h5>
 <p>El mediodía solar no cae todos los días a la misma hora del reloj: se adelanta o atrasa hasta unos <b>16 minutos</b> según la época del año. Se debe a dos causas: la órbita elíptica (la Tierra va más rápido en enero) y la inclinación del eje. Los relojes usan un «Sol medio» que avanza siempre igual; la diferencia con el Sol verdadero es la ecuación del tiempo.</p>
 <h5>La línea de cambio de fecha</h5>
-<p>Si se da la vuelta al mundo hacia el este, se adelanta el reloj una hora por huso, y al volver se habría ganado un día. Para evitarlo existe la <b>línea internacional de cambio de fecha</b>, cerca del meridiano 180°, en el Pacífico: al cruzarla se suma o se resta un día del calendario.</p>
+<p>Si se da la vuelta al mundo hacia el este, se adelanta el reloj una hora por huso, y al volver se habría ganado un día. Para evitarlo existe la <b>línea internacional de cambio de fecha</b>, cerca del meridiano 180°, en el Pacífico: al cruzarla viajando hacia el <b>este</b> se <b>resta</b> un día (se repite la fecha) y viajando hacia el <b>oeste</b> se <b>suma</b> uno.</p>
 <p class="clave">💡 Herencias: año egipcio (Sirio y el Nilo), meses romanos, julio y agosto por César y Augusto. Ecuación del tiempo: hasta ±16 min. Línea de cambio de fecha: meridiano 180°.</p>`);
 
 // ═════════════════════ SISTEMA SOLAR ═════════════════════
