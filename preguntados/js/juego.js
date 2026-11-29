@@ -17,6 +17,7 @@ function irA(nombre) {
   pantallaActual = nombre;
   window.scrollTo(0, 0);
   if (nombre === "inicio") mostrarRecord();
+  if ((nombre === "inicio" || nombre === "arbol") && typeof mostrarRacha === "function") mostrarRacha();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ir]");

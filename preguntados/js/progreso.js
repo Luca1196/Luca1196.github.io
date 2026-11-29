@@ -82,11 +82,15 @@ function estadoNodo(nodo) {
 function registroPregunta(id) { return progreso.q[id] || { s: 0, f: 0, v: 0 }; }
 /** Pendiente = se falló alguna vez y todavía no se acertó dos veces seguidas. */
 function preguntaPendiente(id) { const r = registroPregunta(id); return r.f > 0 && r.s < 2; }
+/** Acertada = se respondió bien al menos una vez (campo a; s > 0 cubre lo guardado antes de existir a). Es el «avance» de la racha. */
+function preguntaAcertada(id) { const r = registroPregunta(id); return (r.a || 0) > 0 || r.s > 0; }
 function anotarRespuesta(id, ok) {
+  const nueva = ok && !preguntaAcertada(id);
   const r = { ...registroPregunta(id) };
-  if (ok) r.s++; else { r.s = 0; r.f++; }
+  if (ok) { r.s++; r.a = (r.a || 0) + 1; } else { r.s = 0; r.f++; }
   r.v = Date.now();
   progreso.q[id] = r;
+  if (ok && typeof registrarAvance === "function") registrarAvance(nueva);
 }
 
 // ───── Qué preguntas tiene cada bloque ─────

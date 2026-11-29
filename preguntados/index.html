@@ -7,7 +7,7 @@
 <meta name="description" content="Juego de preguntas con ruleta de temas para preparar la primera etapa de la Olimpíada Uruguaya de Astronomía.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=9">
 </head>
 <body>
 <div class="app">
@@ -23,6 +23,7 @@
       <button class="btn grande vs" data-ir="unirse">⚔️ Multijugador VS<small>Crea un desafío o únete con un código</small></button>
       <button class="btn chico" data-ir="teorico">📖 Teórico</button>
     </div>
+    <div class="racha-card"></div>
     <p class="record" id="record"></p>
   </section>
 
@@ -119,6 +120,7 @@
     <button class="volver" id="arbol-volver">← Menú</button>
     <h2>Progreso</h2>
     <p class="sub" id="arbol-resumen"></p>
+    <div class="racha-card"></div>
     <div class="arbol-filtros" id="arbol-filtros"></div>
     <button class="btn chico" id="repasar-errores" hidden></button>
     <div class="arbol" id="arbol"></div>
@@ -146,7 +148,8 @@
 <script src="js/preguntas.js?v=7"></script>
 <script src="js/teorico.js?v=2"></script>
 <script src="js/azar.js?v=3"></script>
-<script src="js/juego.js?v=7"></script>
-<script src="js/progreso.js?v=5"></script>
+<script src="js/juego.js?v=8"></script>
+<script src="js/progreso.js?v=6"></script>
+<script src="js/racha.js?v=1"></script>
 </body>
 </html>
