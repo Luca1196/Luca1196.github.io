@@ -39,7 +39,8 @@ const FLC=[
  {id:"f30",c:"Lectura",f:"(∀x)φ vs (∃x)φ en una estructura",b:"∀: para CADA elemento; se refuta con un contraejemplo. ∃: para ALGUNO; se prueba con un testigo.",n:"Confusión repetida: leer un ∀ como ∃ («alguna valuación» cuando era «toda»)."},
  {id:"f31",c:"Lectura",f:"β ⊨ φ, leído en una valuación v",b:"Si v(β) = 1, entonces v(φ) = 1.",n:"No es al revés, y no es igualdad: si v(β) = 0, v(φ) puede ser cualquiera."},
  {id:"f32",c:"Lectura",f:"α eq β",b:"v(α) = v(β) para TODA valuación v.",n:"Para probar una igualdad de valuaciones se miran todos los casos, también los que dan 0."},
- {id:"f33",c:"Lectura",f:"¿Qué afirma «si … entonces ψ es una contingencia»?",b:"Lo que va después del «entonces» es lo que la afirmación PROMETE; se compara con lo que se deduce.",n:"Feb26 Ej. 2b: se deduce que ψ es tautología, y b promete contingencia: falsa."},
+ /* f33 reescrita 29/11 (Luca: «horrible tarjeta teórica»): era un caso de un examen, no un concepto. Ahora es el MÉTODO general para decidir un «si H entonces C». */
+ {id:"f33",c:"Lectura",f:"¿Cómo se decide si «si H, entonces C» es verdadera o falsa?",b:"Se supone H, se deduce lo que sale, y se compara con C. Si lo deducido obliga a C → verdadera (se prueba para un caso arbitrario). Si lo deducido contradice C → falsa (se da un contraejemplo: un caso con H y sin C).",n:"C es lo que la afirmación promete; no es un dato. Para «para toda» verdadero: caso arbitrario; para refutarlo: un solo contraejemplo."},
  /* tableaux */
  {id:"f40",c:"Tableaux",f:"¿Qué es una rama?",b:"Un camino desde la raíz hacia abajo: todas sus fórmulas valen A LA VEZ, en una misma valuación.",n:"T.X = X vale 1; F.X = X vale 0."},
  {id:"f41",c:"Tableaux",f:"¿Cuándo se cierra una rama (×)?",b:"Cuando tiene T.X y F.X de la misma fórmula: esa posibilidad es imposible.",n:"Cerrarla es anotar que esa valuación no existe."},
@@ -78,4 +79,6 @@ function flRate(k){if(!FLA)return;const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(
 document.addEventListener("click",e=>{if(TAB!=10)return;const b=e.target.closest("[data-fl]");if(!b)return;const w=b.dataset.fl;if(w=="flip"){if(FLA&&!FLV){FLV=true;flDraw()}}else flRate(w)});
 document.addEventListener("keydown",e=>{if(TAB!=10||e.target.tagName=="SELECT"||e.target.tagName=="TEXTAREA"||e.target.tagName=="INPUT")return;if(e.code=="Space"){e.preventDefault();if(FLA&&!FLV){FLV=true;flDraw()}}else if(FLV){const m={"1":"otra","2":"dificil","3":"bien","4":"facil"}[e.key];if(m)flRate(m)}});
 {const _tab=tab;tab=function(i){const b=$("t10");if(b)b.className="btn tab"+(i==10?" on":"");if(i!=10)return _tab(i);_tab(5);TAB=10;["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9"].forEach(j=>{const x=$(j);if(x)x.className="btn tab"});flOpen()};
- const b=$("t10");if(b)b.onclick=()=>tab(10)}/* _tab(5) limpia el estado de la pestaña anterior (timers, audio) y después se dibuja encima */
+ const b=$("t10");if(b)b.onclick=()=>tab(10)}/* Botón 📋 en Flashcards (29/11: salía «[undefined]»): inicio.js no conoce la pestaña 10; acá se atiende antes, en captura. */
+document.addEventListener("click",e=>{if(TAB!=10||!e.target.closest("#cpc"))return;e.stopImmediatePropagation();e.preventDefault();const t=`[Flashcards · ${FLA?FLA.id+" · "+FLA.c:"sin tarjeta"}]\n`+V.innerText;const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
+/* _tab(5) limpia el estado de la pestaña anterior (timers, audio) y después se dibuja encima */
