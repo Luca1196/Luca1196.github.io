@@ -60,6 +60,10 @@ const FLC=[
  {id:"f60",c:"Tipo de similaridad",f:"⟨ ; ; ⟩: ¿qué dice cada bloque?",b:"Predicados (aridades) ; funciones (aridades) ; constantes (CANTIDAD).",n:"⟨−; 1, 2; 1⟩: sin predicados, f de 1 y g de 2 argumentos, una constante. Van separados por ; (no por comas)."},
  {id:"f61",c:"Tipo de similaridad",f:"Estructura para ⟨1; 1; 1⟩",b:"M = ⟨U, P, F, c⟩ con P ⊆ U, F: U → U, c ∈ U.",n:"El tipo dice cuántos y de cuántos lugares; la estructura, qué es cada uno."}];
 const FLPOS={otra:1,dificil:2,bien:5,facil:Infinity};
+/* META Y RACHA (29/11, Luca: «que las flashcards cuenten para la racha y la meta; se consideran aprendidas cuando elijo "Fácil"»). Cada flashcard es una
+   tarjeta más de Lógica en mtCards (nucleo.js); «Fácil» la marca terminada con la MISMA marca que el resto (S2.cf, y la fecha de hoy en S2.mt.fd).
+   Una vez aprendida no se desmarca. */
+const FLOBJ=FLC.map(x=>({id:"fl:"+x.id,s:"lg",tm:"Lógica · flashcards",g:"Flashcards · "+x.f,steps:[{}]})),flCards=()=>FLOBJ,flOk=id=>!!(S2.cf||{})["fl:"+id];
 let FLS=(()=>{let c=[];try{c=(JSON.parse(localStorage.getItem("fl1")||"{}").cola)||[]}catch(e){}const ids=FLC.map(x=>x.id);c=c.filter(i=>ids.includes(i));
  const fal=ids.filter(i=>!c.includes(i));for(let i=fal.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fal[i],fal[j]]=[fal[j],fal[i]]}return{cola:c.concat(fal)}})(),
  FLCAT="todas",FLA=null,FLV=false,FLN=0;
@@ -67,7 +71,7 @@ const flSave=()=>{try{localStorage.setItem("fl1",JSON.stringify(FLS))}catch(e){}
  flPos=n=>n===Infinity?"al final":"en "+n+(n==1?" lugar":" lugares");
 function flOpen(){FLA=flBy(FLS.cola.find(flIn)||"")||null;FLV=false;flDraw()}
 function flDraw(){const cats=[...new Set(FLC.map(x=>x.c))],n=FLS.cola.filter(flIn).length,c=FLA;
- let h=`<div class="row" style="gap:8px;flex-wrap:wrap"><select id="flcat" style="font-size:16px;padding:6px">${["todas"].concat(cats).map(k=>`<option value="${esc(k)}"${k==FLCAT?" selected":""}>${k=="todas"?"Todas las categorías":esc(k)}</option>`).join("")}</select><span class="mut">En cola: ${n} · Repasadas: ${FLN}</span></div>`;
+ let h=`<div class="row" style="gap:8px;flex-wrap:wrap"><select id="flcat" style="font-size:16px;padding:6px">${["todas"].concat(cats).map(k=>`<option value="${esc(k)}"${k==FLCAT?" selected":""}>${k=="todas"?"Todas las categorías":esc(k)}</option>`).join("")}</select><span class="mut">En cola: ${n} · Repasadas: ${FLN} · Aprendidas (Fácil): ${FLC.filter(x=>flOk(x.id)).length}/${FLC.length}</span></div>`;
  if(c){h+=`<div class="card" data-fl="flip" style="cursor:pointer"><div class="lbl">${esc(c.c)}</div><div class="qt">${esc(c.f)}</div>`+
   (FLV?`<hr style="border:0;border-top:1px solid var(--bd)"><div class="qt" style="color:var(--ac)">${esc(c.b)}</div>${c.n?`<div class="lt mut">${esc(c.n)}</div>`:""}`:`<div class="mut" style="text-align:center">Tocá para ver el dorso</div>`)+`</div>`;
   h+=FLV?`<div class="rate" style="margin-top:12px">${[["otra","Otra vez","r0"],["dificil","Difícil","r1"],["bien","Bien","r2"],["facil","Fácil","r3"]].map(([k,t,cl])=>`<button class="btn ${cl}" data-fl="${k}">${t}<span>${flPos(FLPOS[k])}</span></button>`).join("")}</div>`
@@ -75,10 +79,12 @@ function flDraw(){const cats=[...new Set(FLC.map(x=>x.c))],n=FLS.cola.filter(flI
  h+=`<div class="mut" style="font-size:13px;margin-top:10px">Espacio = dar vuelta · 1 Otra vez · 2 Difícil · 3 Bien · 4 Fácil</div>`;
  V.innerHTML=h;const s=$("flcat");if(s)s.onchange=()=>{FLCAT=s.value;flOpen()}}
 function flRate(k){if(!FLA)return;const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(id),1);const ix=[];q.forEach((x,i)=>{if(flIn(x))ix.push(i)});
- const n=FLPOS[k],d=n>=ix.length?q.length:ix[n];q.splice(d,0,id);FLN++;flSave();flOpen()}
+ const n=FLPOS[k],d=n>=ix.length?q.length:ix[n];q.splice(d,0,id);FLN++;flSave();
+ if(k=="facil"&&!flOk(id)){/* S2 tiene que ser el estado de Principal (Básico usa otro) */(S2.cf=S2.cf||{})["fl:"+id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD["fl:"+id])FD["fl:"+id]=TD();SV2();mtHoy()/* registra la racha del día aunque hoy no se abra Principal */}
+ flOpen()}
 document.addEventListener("click",e=>{if(TAB!=10)return;const b=e.target.closest("[data-fl]");if(!b)return;const w=b.dataset.fl;if(w=="flip"){if(FLA&&!FLV){FLV=true;flDraw()}}else flRate(w)});
 document.addEventListener("keydown",e=>{if(TAB!=10||e.target.tagName=="SELECT"||e.target.tagName=="TEXTAREA"||e.target.tagName=="INPUT")return;if(e.code=="Space"){e.preventDefault();if(FLA&&!FLV){FLV=true;flDraw()}}else if(FLV){const m={"1":"otra","2":"dificil","3":"bien","4":"facil"}[e.key];if(m)flRate(m)}});
-{const _tab=tab;tab=function(i){const b=$("t10");if(b)b.className="btn tab"+(i==10?" on":"");if(i!=10)return _tab(i);_tab(5);TAB=10;["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9"].forEach(j=>{const x=$(j);if(x)x.className="btn tab"});flOpen()};
+{const _tab=tab;tab=function(i){const b=$("t10");if(b)b.className="btn tab"+(i==10?" on":"");if(i!=10)return _tab(i);_tab(5);if(SWM!=3)swMode(3);/* las flashcards usan el estado de Principal (meta, racha) */TAB=10;["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9"].forEach(j=>{const x=$(j);if(x)x.className="btn tab"});flOpen()};
  const b=$("t10");if(b)b.onclick=()=>tab(10)}/* Botón 📋 en Flashcards (29/11: salía «[undefined]»): inicio.js no conoce la pestaña 10; acá se atiende antes, en captura. */
 document.addEventListener("click",e=>{if(TAB!=10||!e.target.closest("#cpc"))return;e.stopImmediatePropagation();e.preventDefault();const t=`[Flashcards · ${FLA?FLA.id+" · "+FLA.c:"sin tarjeta"}]\n`+V.innerText;const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
 /* _tab(5) limpia el estado de la pestaña anterior (timers, audio) y después se dibuja encima */

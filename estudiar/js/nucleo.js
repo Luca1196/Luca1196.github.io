@@ -371,7 +371,7 @@ let MTCEL=0;
    contadores cuentan TARJETAS de Principal (cada tarjeta de un paquete, cada serie, cada árbol), no bloques. Tarjeta terminada = S2.cf[id] (se marca al
    terminarla, con o sin errores). Lo de antes del 22/11 se deduce: acertada (kok), todos sus pasos acertados alguna vez, o respondida dentro de un
    paquete que ya tiene estado. El código de progreso sigue siendo por bloque (para que sea corto) y al importarlo marca todas las tarjetas del bloque. */
-const mtCards=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com");return SWC.filter(c=>!c.hid&&(!c.ln||c.pk)&&!bas(c))};/* los miembros de un paquete llevan ln y pk: cuentan */
+const mtCards=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com");return SWC.filter(c=>!c.hid&&(!c.ln||c.pk)&&!bas(c)).concat(typeof flCards=="function"?flCards():[])};/* los miembros de un paquete llevan ln y pk: cuentan. 29/11 (Luca: «que las flashcards cuenten para la racha y la meta»): se suman las flashcards (flash.js), que cuentan como terminadas al elegir «Fácil» (S2.cf["fl:id"]) */
 const mtFinC=c=>{if((S2.cf||{})[c.id]||(S2.kok||{})[c.id])return true;const B=BST(),own=c.pk||c,st=B[own.id]||(own.then&&B[own.then.id]);
  if(c.steps.every((_,i)=>swBox(c,i)>0))return!!(S2.seen||{})[c.id];return!!st&&!!(S2.seen||{})[c.id]&&c.steps.every((_,i)=>(c.id+":"+i) in S2.box)};
 const pcCardsOf=c=>{const r=[c].concat(c.pack||[]);let t=c.then;while(t&&!r.includes(t)){r.push(t);t=t.then}return r};
