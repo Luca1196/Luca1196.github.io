@@ -230,3 +230,16 @@ h3 { font-size: 22px; margin: 24px 0 10px; }
 .teo-resumen summary { cursor: pointer; font-weight: 800; font-size: 14px; }
 .lectura { padding: 6px 16px 18px; }
 .lectura h3 { margin: 10px 0 8px; }
+
+/* ───── Página propia del teórico ───── */
+.sub a { color: #8ec5ff; }
+.teorico-pagina h1 { font-size: clamp(40px, 11vw, 56px); }
+.indice { display: grid; gap: 6px; margin: 0 0 20px; }
+.indice-tema { background: var(--tarjeta); border: 2px solid var(--borde); border-left: 5px solid var(--c); border-radius: 12px; padding: 8px 12px; }
+.indice-tema summary { cursor: pointer; font-weight: 800; }
+.indice-tema a { color: #fff; text-decoration: none; }
+.indice-tema ol { margin: 6px 0 2px; padding-left: 22px; line-height: 1.7; }
+.indice-tema ol a { color: #c9d0ff; font-weight: 700; }
+.teo-sec .ancla { color: var(--tenue); text-decoration: none; opacity: .6; }
+a.btn.teo-practicar { display: inline-block; text-decoration: none; text-align: center; }
+.teorico-pagina .teo-pie { justify-content: flex-end; }

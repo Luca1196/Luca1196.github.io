@@ -345,3 +345,9 @@ $("bloque-salir").onclick = () => {
 };
 $("abrir-arbol").onclick = abrirArbol;
 $("arbol-volver").onclick = () => irA("inicio");
+
+// Enlace ?practicar=c:<tema>:<sección> (desde la página del teórico): abre ese bloque directamente.
+(function practicarDesdeEnlace() {
+  const id = new URLSearchParams(location.search).get("practicar");
+  if (id && ARBOL.porId[id]) iniciarBloque(ARBOL.porId[id]);
+})();
