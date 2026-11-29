@@ -22,3 +22,13 @@
    if(X.box)Object.keys(X.box).forEach(k=>{const i=k.lastIndexOf(":");if(k.slice(0,i)==o)mv(X.box,k,n+k.slice(i))})});X.idv=2;return true};
  if(mig(S2))SV2();try{const r=localStorage.getItem("sw1b");if(r){const X=JSON.parse(r);if(mig(X))localStorage.setItem("sw1b",JSON.stringify(X))}}catch(e){}})();
 {const hm={repaso:0,prog4:1,logica:6,deslizar:3,musica:4,errores:5,bloques:6,basico:7,codigo:8,arbol:9},hh=location.hash.slice(1);tab(hh in hm?hm[hh]:3)}
+/* BOTÓN «⟳ Actualizar» (29/11, pedido de Luca: «necesito un botón de recargar página que fuerce la última versión»; GitHub Pages tardaba o fallaba
+   en publicar y no se sabía si la versión vista era la última). Al tocarlo: baja index.html saltando la caché, compara su versión (el ?v= más
+   nuevo de los scripts) con la cargada, y recarga con una URL nueva (?r=…) para que el navegador no reuse la copia guardada. Si las versiones
+   coinciden, avisa que ya es la última PUBLICADA (si falta un cambio, es que GitHub todavía no lo publicó). */
+{const vmax=t=>(String(t).match(/\?v=(\d{12})/g)||[]).map(x=>x.slice(3)).sort().pop()||"",cur=vmax([...document.scripts].map(s=>s.src).join(" ")),
+  h=document.querySelector("header.top");if(h){const b=document.createElement("button");b.className="btn";b.style.cssText="font-size:13px;padding:4px 10px";b.textContent="⟳ Actualizar";
+  b.title="Bajar la última versión publicada";const fmt=v=>v?v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12):"?";
+  b.onclick=async()=>{b.disabled=true;b.textContent="Buscando…";let nv="";try{const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"reload"});nv=vmax(await r.text())}catch(e){}
+   if(nv&&nv<=cur){b.textContent="Ya es la última publicada ("+fmt(cur)+")";setTimeout(()=>{b.disabled=false;b.textContent="⟳ Actualizar"},4000);return}
+   location.replace(location.pathname+"?r="+Date.now()+location.hash)};h.appendChild(b)}}
