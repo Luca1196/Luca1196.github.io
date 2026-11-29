@@ -1,3 +1,5 @@
+/* CARGA: este archivo va ANTES de inicio.js (29/11, bug de Luca: la meta mostraba 16/30 al recargar y 27/38 al volver de Flashcards: el primer
+   dibujo de Principal se hacía antes de que existiera flCards, y la meta no contaba las flashcards). */
 /* FLASHCARDS DE TEORÍA (29/11, pedido de Luca: «necesito una sección de flashcards con el teórico de modelos, valuaciones y demás dudas que se repiten;
    reciclá el código de las flashcards de la sección Memorizar de astrofísica»).
    - Reciclado de astrofisica/app.js (MODO MEMORIZAR): una COLA de ids; al calificar, la tarjeta vuelve a entrar n lugares más adelante
