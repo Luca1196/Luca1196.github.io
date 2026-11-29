@@ -404,7 +404,9 @@ function pintarTeorico() {
         const nodo = conArbol && ARBOL.porId[`c:${t.id}:${s.id}`];
         const pie = nodo ? `<div class="teo-pie"><span class="teo-estado">${marca[estadoNodo(nodo)]}</span>
           <button class="btn chico teo-practicar" data-practicar="${nodo.id}">🌳 Practicar este concepto</button></div>` : "";
-        return `<section class="teo-sec" id="t-${t.id}-${s.id}"><h4>${s.titulo}</h4><p>${s.texto}</p>${pie}</section>`;
+        // Desarrollo nivel libro de texto (teorico.js) y, al final, el resumen corto que usan las tarjetas.
+        const cuerpo = s.desarrollo ? `<div class="teo-desarrollo">${s.desarrollo}</div><details class="teo-resumen"><summary>En pocas palabras</summary><p>${s.texto}</p></details>` : `<p>${s.texto}</p>`;
+        return `<section class="teo-sec" id="t-${t.id}-${s.id}"><h4>${s.titulo}</h4>${cuerpo}${pie}</section>`;
       }).join("")}
     </article>`).join("") +
     `<p class="teo-libro">Referencia: ${libroLink()}. Los textos de este teórico son propios; el libro se usó como estándar de los contenidos.</p>`;

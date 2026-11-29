@@ -216,7 +216,8 @@ function iniciarBloque(nodo) {
   if (!preguntas.length) return;
   progreso.b[nodo.id] = { ...registroBloque(nodo.id), visto: Date.now() };
   guardarProgreso();
-  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [] };
+  // Los conceptos empiezan con una tarjeta de lectura: el desarrollo completo de la sección (pedido de Luca, 28/11).
+  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [], lectura: nodo.tipo === "concepto" };
   irA("bloque");
   siguienteTarjeta();
 }
@@ -231,6 +232,7 @@ function iniciarRepasoErrores() {
 $("repasar-errores").onclick = iniciarRepasoErrores;
 
 function siguienteTarjeta() {
+  if (sesion.lectura) return mostrarLectura();
   if (!sesion.cola.length) return terminarBloque();
   const p = sesion.cola.shift();
   sesion.actual = p;
@@ -243,7 +245,7 @@ function siguienteTarjeta() {
   tar.style.setProperty("--c", t.color);
   // Concepto + pregunta: en los nodos de concepto la explicación de la sección va arriba, abierta.
   const concepto = sesion.nodo.tipo === "concepto"
-    ? `<details class="concepto" open><summary>📖 ${sec.titulo}</summary><p>${sec.texto}</p></details>` : "";
+    ? `<details class="concepto" open><summary>📖 ${sec.titulo} · en pocas palabras</summary><p>${sec.texto}</p></details>` : "";
   tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${concepto}
     <p class="pregunta"></p><div class="opciones"></div>
     <button class="btn nose">🤷 No sé</button><div class="feedback" hidden></div>`;
@@ -259,6 +261,20 @@ function siguienteTarjeta() {
     op.appendChild(b);
   });
   tar.querySelector(".nose").onclick = () => responderBloque(null, true);
+  window.scrollTo(0, 0);
+}
+
+function mostrarLectura() {
+  const n = sesion.nodo, t = temaPorId(n.tema), sec = t.teoria.find(s => s.id === n.seccion);
+  $("bloque-titulo").textContent = n.titulo;
+  $("bloque-barra").style.width = "0%";
+  const tar = $("bloque-tarjeta");
+  tar.style.setProperty("--c", t.color);
+  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>
+    <div class="lectura"><h3>📖 ${sec.titulo}</h3><div class="teo-desarrollo">${sec.desarrollo || `<p>${sec.texto}</p>`}</div>
+    <p class="detalle">Después vienen ${sesion.total} preguntas. Arriba de cada una vas a tener el resumen.</p>
+    <button class="btn primario" id="empezar-preguntas">Empezar las preguntas</button></div>`;
+  $("empezar-preguntas").onclick = () => { sesion.lectura = false; siguienteTarjeta(); };
   window.scrollTo(0, 0);
 }
 

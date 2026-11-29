@@ -213,3 +213,20 @@ h3 { font-size: 22px; margin: 24px 0 10px; }
 .teo-estado { font-size: 13px; font-weight: 800; color: var(--tenue); }
 .teo-practicar { width: auto; font-size: 13px; padding: 7px 10px; }
 #ficha-teorico { margin-top: 10px; }
+
+/* ───── Teórico desarrollado ───── */
+.teo-desarrollo h5 { font-size: 16px; margin: 14px 0 4px; color: #fff; }
+.teo-desarrollo p { margin: 0 0 10px; line-height: 1.6; color: #dfe3ff; }
+.teo-tabla { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 13.5px; line-height: 1.4; display: block; overflow-x: auto; }
+.teo-tabla th, .teo-tabla td { border: 1px solid #343e80; padding: 6px 8px; text-align: left; vertical-align: top; color: #dfe3ff; }
+.teo-tabla th { background: color-mix(in srgb, var(--c, #5361c9) 28%, #10164a); color: #fff; font-weight: 800; }
+.teo-tabla tr:nth-child(even) td { background: rgba(255,255,255,.03); }
+.teo-fig { margin: 10px 0 14px; text-align: center; }
+.teo-fig svg { width: 100%; max-width: 420px; height: auto; background: #0e1438; border-radius: 12px; padding: 6px; }
+.teo-fig figcaption { font-size: 12.5px; color: var(--tenue); margin-top: 4px; }
+.teo-desarrollo .clave { background: color-mix(in srgb, var(--c, #ffc83d) 16%, #10164a); border-left: 4px solid var(--oro); border-radius: 8px; padding: 8px 10px; color: #fff; }
+.teo-desarrollo .uy { background: rgba(142,197,255,.1); border-left: 4px solid #8ec5ff; border-radius: 8px; padding: 8px 10px; }
+.teo-resumen { margin: 6px 0 10px; color: var(--tenue); }
+.teo-resumen summary { cursor: pointer; font-weight: 800; font-size: 14px; }
+.lectura { padding: 6px 16px 18px; }
+.lectura h3 { margin: 10px 0 8px; }
