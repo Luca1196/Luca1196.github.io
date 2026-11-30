@@ -19,7 +19,9 @@
  function graph(){const B=mtBlq(),prov={};B.forEach(b=>pcCardsOf(b).forEach(c=>{(c.toks||[]).concat([c.g],c.bqx?[c.bqx]:[]).forEach(t=>prov[t]=b)}));
   const par=new Map();B.forEach(b=>{const s=new Set();pcCardsOf(b).forEach(c=>reqOf(c).forEach(t=>{const p=prov[t];if(p&&p!==b)s.add(p)}));par.set(b,[...s])});return{B,par}}
  function info(b,par){const C=pcCardsOf(b),done=C.filter(mtFinC).length,B=BST(),bs=B[b.id]||(b.then&&B[b.then.id]),miss=reqOf(b).filter(t=>!okT(t)),lk=miss.length>0;
-  const s=bs==1?"dom":bs==2?"err":done?"prog":lk?"lock":"disp";return{C,done,s,lk,ps:par.get(b)}}
+  const fin=blkFin(b),s=fin&&bs==1?"dom":fin?"err":done?"prog":lk?"lock":"disp";return{C,done,s,lk,ps:par.get(b)}}/* 29/11 (Luca: «me confunde que haya el mismo símbolo para completado con errores y para sin completar»). Antes se leía BST directo, y BST = 2 queda
+   también en bloques NO terminados (p. ej. al marcar una tarjeta para repasar): salían 🟡 sin estar completos. Ahora «terminado» es blkFin (la misma
+   función que usan las previas y el elegidor): 🟡 solo si está terminado y no aprobado sin errores; si no, % de tarjetas hechas. */
  const ICO={dom:"⭐",err:"🟡",prog:"",disp:"✨",lock:"🔒"},TXT={dom:"Dominado (terminado sin errores)",err:"Terminado con errores: vuelve como repaso",prog:"En progreso",disp:"Disponible",lock:"Bloqueado: le faltan previas"};
  window.arOpen=function(){if(SWM!=3)swMode(3);const{B,par}=graph(),T=[...new Set(B.map(tema))],ord=["com","md","dss","dcd","p3","lg1","lg2","lg3","lg4","lg5"];T.sort((a,b)=>(ord.indexOf(a)+99)%99-(ord.indexOf(b)+99)%99);
   if(!ARF||!T.includes(ARF))ARF=T.find(t=>B.some(b=>tema(b)==t&&info(b,par).s=="disp"))||T[0];
