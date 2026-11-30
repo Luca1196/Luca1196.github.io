@@ -26,16 +26,11 @@
  window.arOpen=function(){if(SWM!=3)swMode(3);const{B,par}=graph(),T=[...new Set(B.map(tema))],ord=["com","md","dss","dcd","p3","lg1","lg2","lg3","lg4","lg5"];T.sort((a,b)=>(ord.indexOf(a)+99)%99-(ord.indexOf(b)+99)%99);
   if(!ARF||!T.includes(ARF))ARF=T.find(t=>B.some(b=>tema(b)==t&&info(b,par).s=="disp"))||T[0];
   const L=B.filter(b=>tema(b)==ARF),inT=new Set(L),dep=new Map(),D=b=>{if(dep.has(b))return dep.get(b);dep.set(b,0);const v=Math.max(-1,...par.get(b).filter(p=>inT.has(p)).map(D))+1;dep.set(b,v);return v};L.forEach(D);
-  /* 30/11 (Luca: «acomodá el árbol de modelos, que quedó horizontal»). Muchos bloques de modelos no tienen previas: caían todos en el mismo nivel, en
-     una sola fila muy ancha. Ahora cada nivel se parte en filas de K nodos (los que entran en el ancho de la pantalla, mínimo 3), una debajo de la
-     otra: el árbol crece hacia abajo, como se lee en el celular. El orden dentro del nivel sigue siendo el promedio de la posición x de sus previas. */
-  const lv=[];L.forEach(b=>(lv[dep.get(b)]=lv[dep.get(b)]||[]).push(b));const W=86,H=112,K=Math.max(3,Math.floor(((V.clientWidth||360)-8)/W)),PS=new Map(),rows=[];
-  const mx=Math.min(K,Math.max(...lv.map(r=>r.length))),wid=Math.max(mx*W,320);
-  lv.forEach((row,d)=>{if(d)row.sort((a,b)=>{const m=n=>{const p=par.get(n).filter(x=>PS.has(x));return p.length?p.reduce((s,x)=>s+PS.get(x).x,0)/p.length:1e6};return m(a)-m(b)});
-   for(let i=0;i<row.length;i+=K){const r=row.slice(i,i+K),y=rows.length*H+28;rows.push(r);r.forEach((b,j)=>PS.set(b,{x:(j+.5)*wid/r.length,y}))}});
-  const pos=b=>PS.get(b);
+  const lv=[];L.forEach(b=>(lv[dep.get(b)]=lv[dep.get(b)]||[]).push(b));const X=new Map(),W=86,H=112;
+  lv.forEach((row,d)=>{if(d)row.sort((a,b)=>{const m=n=>{const p=par.get(n).filter(x=>X.has(x));return p.length?p.reduce((s,x)=>s+X.get(x),0)/p.length:1e3};return m(a)-m(b)});row.forEach((b,i)=>X.set(b,i))});
+  const mx=Math.max(...lv.map(r=>r.length)),wid=Math.max(mx*W,320),pos=b=>{const r=lv[dep.get(b)];return{x:(X.get(b)+.5)*wid/r.length,y:dep.get(b)*H+28}};
   const I=new Map(L.map(b=>[b,info(b,par)])),tot=L.reduce((a,b)=>a+I.get(b).C.length,0),dn=L.reduce((a,b)=>a+I.get(b).done,0),dom=L.filter(b=>I.get(b).s=="dom").length;
-  let svg=`<svg width="${wid}" height="${rows.length*H}" style="position:absolute;left:0;top:0;pointer-events:none">`;
+  let svg=`<svg width="${wid}" height="${lv.length*H}" style="position:absolute;left:0;top:0;pointer-events:none">`;
   L.forEach(b=>par.get(b).filter(p=>inT.has(p)).forEach(p=>{const a=pos(p),c=pos(b),on=["dom","err"].includes(I.get(p).s);svg+=`<path d="M${a.x} ${a.y+25} C${a.x} ${a.y+70},${c.x} ${c.y-45},${c.x} ${c.y-25}" fill="none" stroke="${on?"var(--ac)":"var(--bd)"}" stroke-width="${on?3:2}"${on?"":' stroke-dasharray="4 4"'}/>`}));svg+="</svg>";
   const nodes=L.map(b=>{const q=I.get(b),p=pos(b),pc=Math.round(q.done/q.C.length*100),col=q.s=="dom"?"var(--ok)":q.s=="err"?"#d9a400":"var(--ac)";
    return`<button class="arn ${q.s}${ARS===b.id?" sel":""}" data-ar="n" data-v="${esc(b.id)}" style="left:${p.x-39}px;top:${p.y-25}px"><div class="o" style="background:conic-gradient(${col} ${q.s=="dom"||q.s=="err"?100:pc}%,var(--bd) 0)"><i>${ICO[q.s]||(pc+"%")}</i></div><div class="l">${esc(short(b.g))}</div></button>`}).join("");
@@ -45,7 +40,7 @@
     <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri big" data-ar="go">${q.lk?"Practicar igual":"Practicar"}</button></div>${q.lk?'<p class="mut" style="margin:6px 0 0">Te faltan previas: vas a ver cosas que esas tarjetas enseñan antes.</p>':""}</div>`}
   V.innerHTML=`<div class="row" style="flex-wrap:wrap;gap:6px">${T.map(t=>`<button class="btn chip${t==ARF?" sel":""}" data-ar="t" data-v="${t}">${esc(TMN[t]||t)}</button>`).join("")}</div>
    <div class="card"><div class="row between"><b>${esc(TMN[ARF]||ARF)}</b><span class="mut">${dom}/${L.length} dominados · ${dn}/${tot} tarjetas</span></div><div class="row" style="gap:6px;margin-top:6px">${ARF=="lg4"?`<button class="btn ghost" data-ar="teo" data-v="estructuras" style="font-size:13px">📖 Teórico: estructuras</button><button class="btn ghost" data-ar="teo" data-v="consistencia" style="font-size:13px">📖 Teórico: consistencia</button>`:`<button class="btn ghost" data-ar="teo" data-v="" style="font-size:13px">📖 Teórico del tema</button>`}</div><div class="pb" style="margin-top:6px"><i style="width:${tot?dn/tot*100:0}%"></i></div>
-   <div class="arw"><div class="arc" style="width:${wid}px;height:${rows.length*H}px">${svg}${nodes}</div></div><p class="mut" style="margin:0;font-size:12px">🔒 bloqueado · ✨ disponible · % tarjetas hechas · 🟡 con errores · ⭐ dominado</p></div>${pan}`;
+   <div class="arw"><div class="arc" style="width:${wid}px;height:${lv.length*H}px">${svg}${nodes}</div></div><p class="mut" style="margin:0;font-size:12px">🔒 bloqueado · ✨ disponible · % tarjetas hechas · 🟡 con errores · ⭐ dominado</p></div>${pan}`;
   if(sb){const el=V.querySelector(".card:last-child");el&&el.scrollIntoView&&el.scrollIntoView({block:"nearest"})}};
  V.addEventListener("click",ev=>{if(TAB!=9)return;const b=ev.target.closest("[data-ar]");if(!b)return;const a=b.dataset.ar;
   if(a=="teo"&&window.TEO){if(b.dataset.v)TEO.openDoc(b.dataset.v,"");else TEO.openTema(ARF)}else if(a=="t"){ARF=b.dataset.v;ARS=null;arOpen()}else if(a=="n"){ARS=ARS===b.dataset.v?null:b.dataset.v;arOpen()}
