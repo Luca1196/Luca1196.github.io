@@ -226,6 +226,7 @@ function mostrarPregunta(item) {
   $("zona-pregunta").hidden = false;
   $("tarjeta").style.setProperty("--c", t.color);
   $("cabeza-tema").textContent = `${t.icono} ${t.nombre}`;
+  $("avance-preg").innerHTML = typeof etiquetaAvance === "function" ? etiquetaAvance(p.id) : "";
   $("pregunta").textContent = p.p;
   const op = $("opciones");
   op.innerHTML = "";

@@ -84,6 +84,13 @@ function registroPregunta(id) { return progreso.q[id] || { s: 0, f: 0, v: 0 }; }
 function preguntaPendiente(id) { const r = registroPregunta(id); return r.f > 0 && r.s < 2; }
 /** Acertada = se respondió bien al menos una vez (campo a; s > 0 cubre lo guardado antes de existir a). Es el «avance» de la racha. */
 function preguntaAcertada(id) { const r = registroPregunta(id); return (r.a || 0) > 0 || r.s > 0; }
+/** Indicador visible en cada pregunta (pedido de Luca, 30/11): si es nueva, si ya se vio sin acertar o si ya se acertó,
+ *  para que quede claro qué suma a la racha (solo suman las que todavía no se acertaron). Se calcula al mostrarla. */
+function etiquetaAvance(id) {
+  if (preguntaAcertada(id)) return `<p class="avance-preg acertada">✔ Ya la acertaste antes · no suma a la racha</p>`;
+  if (registroPregunta(id).v) return `<p class="avance-preg pendiente">↩️ Ya la viste, pero todavía no la acertaste · si la aciertas, suma a la racha</p>`;
+  return `<p class="avance-preg nueva">🆕 Pregunta nueva · si la aciertas, suma a la racha</p>`;
+}
 function anotarRespuesta(id, ok) {
   const nueva = ok && !preguntaAcertada(id);
   const r = { ...registroPregunta(id) };
@@ -250,7 +257,7 @@ function siguienteTarjeta() {
   // Concepto + pregunta: en los nodos de concepto la explicación de la sección va arriba, abierta.
   const concepto = sesion.nodo.tipo === "concepto"
     ? `<details class="concepto" open><summary>📖 ${sec.titulo} · en pocas palabras</summary><p>${sec.texto}</p></details>` : "";
-  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${concepto}
+  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${etiquetaAvance(p.id)}${concepto}
     <p class="pregunta"></p><div class="opciones"></div>
     <button class="btn nose">🤷 No sé</button><div class="feedback" hidden></div>`;
   tar.querySelector(".pregunta").textContent = p.p;
