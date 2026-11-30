@@ -352,7 +352,9 @@ const cpCount=(cp,ok)=>{const C=E1.cp||(E1.cp={}),v=C[cp]||(C[cp]=[0,0]);v[1]++;
  const D=E1.cpd||(E1.cpd={}),x=D[DYK()]||(D[DYK()]={}),w=x[cp]||(x[cp]=[0,0]);w[1]++;if(ok)w[0]++};
 function crRec(c,clean,ms){const D=E1.crd||(E1.crd={}),x=D[DYK()]||(D[DYK()]={});x[c.id]=[clean?1:0,Math.round(Math.max(0,ms||0)/1000)];SVE()}
 function bldWhy(e,t){const x=t.t,r=e.t;
- if(e.sl)return t.sl&&t.sl!=e.sl?"Todavía no: ahora va "+e.sn+".":t.why||("No es eso. "+(e.w||""));
+ /* 30/11 (Luca: «cuando puse x en lugar de c, la corrección fue "c", en vez de por qué es c y cómo recordarlo»). En los casilleros, el error muestra
+    por qué no va lo elegido Y por qué va lo correcto (su razón, e.w), como pide el skill: la regla, por qué no va y qué correspondía. */
+ if(e.sl)return t.sl&&t.sl!=e.sl?"Todavía no: ahora va "+e.sn+".":(t.why||"No es eso.")+(e.w?" Va «"+e.t+"»: "+e.w:"");
  if(e.fr){if(t.why)return t.why;const b=SW.bs,X=SW.c.bld.exp,y=X.find((y,q)=>q>b.p&&y.fr&&y.t==x),v=y&&frChk(y,b.pl,X);
   if(v&&v.d)return"Todavía no: antes hace falta «"+v.d.t+"»"+(({ob:" (ese objetivo usa lo que se consigue ahí).",rt:" (ese salto sale de un objeto al que todavía no llegaste).",ds:" (ese mensaje cuelga de él o usa su resultado)."})[e.k]||".");
   if(v&&v.q)return"Todavía no: «"+v.q.t+"» sigue abierto; primero van los mensajes que cuelgan de él.";
