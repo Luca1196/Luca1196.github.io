@@ -382,7 +382,7 @@ const mtFin=c=>{const B=BST();if(B[c.id]||(c.then&&B[c.then.id]))return true;ret
    La versión es un hash de la lista de bloques: si los dos dispositivos tienen versiones distintas del sitio, no se mezcla (se pide recargar).
    Los bloques que llegan por código cuentan en «Total» pero no en «Hoy» (fd = "importado"). Solo lleva qué bloques están terminados: los repasos
    finos, los errores y las notas viajan con la sincronización por GitHub. */
-const PCB=()=>mtBlq().slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),PCV=L=>hs(L.map(c=>c.id).join(",")).slice(0,4);
+const PCB=()=>mtBlq().concat(typeof flBlq=="function"?flBlq():[]).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),PCV=L=>hs(L.map(c=>c.id).join(",")).slice(0,4);/* 29/11 (Luca: «¿las flashcards se pasan por código? necesito que se pasen, separadas en grupos por tema que oficien como paquetes»): el código lleva también los grupos de flashcards (flBlq en flash.js), un bit por grupo. No van en mtBlq para no aparecer en el Árbol. Cambia la versión del código: los dos dispositivos tienen que recargar. */
 const pcVal=c=>{const B=BST(),b=B[c.id]||(c.then&&B[c.then.id]);return b==1?3:b||mtFin(c)?1:0};
 /* CÓDIGO CORTO (pedido de Luca, 22/11: «un código más corto que podamos copiar a mano, usando letras»): base32 Crockford (0-9 y letras sin I, L, O, U;
    sin distinguir mayúsculas), 1 BIT por bloque (terminado o no: 105 bloques = 21 caracteres) + 2 de versión + 1 de control (detecta una letra mal
