@@ -18,6 +18,13 @@
 //   dos veces seguidas, y alimenta «Repasar errores».
 // - «No sé» cuenta como error y muestra la teoría de esa pregunta en la misma tarjeta.
 // - Sin reloj: es para aprender. El reloj queda para la ruleta.
+// - El modo se llama «Aprendizaje» en la interfaz (pedido de Luca, 30/11); en el código sigue siendo «progreso».
+// - REPETICIÓN ESPACIADA dentro de los bloques de concepto (pedido de Luca, 30/11): cada (n − 1) preguntas del bloque,
+//   con n = meta diaria de la racha (mínimo 1), se intercala una pregunta vieja marcada «🔁 Para repasar», así quien entra
+//   solo a cumplir la meta tiene al menos un repaso. Se elige la pregunta más «vencida» según su intervalo de repaso
+//   (INTERVALOS_REPASO, por aciertos seguidos: fallada → ya; 1 → 1 día; 2 → 3; 3 → 7; 4 → 16; 5 o más → 35 días).
+//   Si no hay ninguna vencida, no se intercala nada (repasar antes de tiempo rinde menos). Los repasos no cuentan para
+//   terminar ni para dominar el bloque, pero sí actualizan su intervalo (anotarRespuesta).
 //
 // DECISIONES TÉCNICAS:
 // - Una sola fuente de verdad por concepto de estado: registroBloque, estaTerminado, estaDominado, previasCumplidas,
@@ -84,6 +91,33 @@ function registroPregunta(id) { return progreso.q[id] || { s: 0, f: 0, v: 0 }; }
 function preguntaPendiente(id) { const r = registroPregunta(id); return r.f > 0 && r.s < 2; }
 /** Acertada = se respondió bien al menos una vez (campo a; s > 0 cubre lo guardado antes de existir a). Es el «avance» de la racha. */
 function preguntaAcertada(id) { const r = registroPregunta(id); return (r.a || 0) > 0 || r.s > 0; }
+// ───── Repetición espaciada ─────
+const INTERVALOS_REPASO = [0, 1, 3, 7, 16, 35]; // días, según aciertos seguidos (s)
+const DIA_MS = 864e5;
+/** Cuán vencida está una pregunta para repasar: ≥ 1 = vencida (más alto = más urgente); 0 = nunca vista. */
+function vencimiento(id) {
+  const r = registroPregunta(id);
+  if (!r.v) return 0;
+  const intervalo = INTERVALOS_REPASO[Math.min(r.s, INTERVALOS_REPASO.length - 1)] * DIA_MS;
+  if (intervalo === 0) return Date.now() - r.v > 60e3 ? 100 : 0; // fallada: vencida (salvo que se acabe de ver)
+  return (Date.now() - r.v) / intervalo;
+}
+/** La pregunta más vencida, fuera de las que se excluyen (las del bloque y las ya repasadas en esta sesión). */
+function elegirRepaso(excluir) {
+  let mejor = null, max = 1;
+  for (const p of preguntasActivas()) {
+    if (excluir.has(p.id)) continue;
+    const v = vencimiento(p.id);
+    if (v >= max) { mejor = p; max = v; }
+  }
+  return mejor;
+}
+/** Cada cuántas preguntas del bloque se intercala un repaso: meta diaria − 1 (mínimo 1). */
+function cadaCuantasRepaso() {
+  const n = typeof racha !== "undefined" ? racha.metaHoy : 5;
+  return Math.max(1, n - 1);
+}
+
 /** Indicador visible en cada pregunta (pedido de Luca, 30/11): si es nueva, si ya se vio sin acertar o si ya se acertó,
  *  para que quede claro qué suma a la racha (solo suman las que todavía no se acertaron). Se calcula al mostrarla. */
 function etiquetaAvance(id) {
@@ -229,7 +263,8 @@ function iniciarBloque(nodo) {
   guardarProgreso();
   // Sin tarjeta de lectura al empezar (pedido de Luca, 28/11): el desarrollo completo se lee con «📖 Leer en el teórico»
   // de la ficha del nodo, para que se familiaricen con el teórico; en cada pregunta queda el resumen corto arriba.
-  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [] };
+  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [],
+    desdeRepaso: 0, repasadas: new Set(preguntas.map(p => p.id)) };
   irA("bloque");
   siguienteTarjeta();
 }
@@ -245,7 +280,15 @@ $("repasar-errores").onclick = iniciarRepasoErrores;
 
 function siguienteTarjeta() {
   if (!sesion.cola.length) return terminarBloque();
-  const p = sesion.cola.shift();
+  // Repaso intercalado (solo en bloques de concepto, entre medio: nunca después de la última pregunta).
+  let p = null;
+  sesion.esRepaso = false;
+  if (sesion.nodo.tipo === "concepto" && sesion.desdeRepaso >= cadaCuantasRepaso()) {
+    p = elegirRepaso(sesion.repasadas);
+    sesion.desdeRepaso = 0;
+    if (p) { sesion.esRepaso = true; sesion.repasadas.add(p.id); }
+  }
+  if (!p) p = sesion.cola.shift();
   sesion.actual = p;
   sesion.respondida = false;
   const t = temaPorId(p.tema);
@@ -255,9 +298,9 @@ function siguienteTarjeta() {
   const tar = $("bloque-tarjeta");
   tar.style.setProperty("--c", t.color);
   // Concepto + pregunta: en los nodos de concepto la explicación de la sección va arriba, abierta.
-  const concepto = sesion.nodo.tipo === "concepto"
+  const concepto = sesion.nodo.tipo === "concepto" && !sesion.esRepaso
     ? `<details class="concepto" open><summary>📖 ${sec.titulo} · en pocas palabras</summary><p>${sec.texto}</p></details>` : "";
-  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${etiquetaAvance(p.id)}${concepto}
+  tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${sesion.esRepaso ? `<p class="avance-preg repaso">🔁 Para repasar · una pregunta que ya viste antes</p>` : etiquetaAvance(p.id)}${concepto}
     <p class="pregunta"></p><div class="opciones"></div>
     <button class="btn nose">🤷 No sé</button><div class="feedback" hidden></div>`;
   tar.querySelector(".pregunta").textContent = p.p;
@@ -280,8 +323,10 @@ function responderBloque(iOriginal, noSe) {
   sesion.respondida = true;
   const p = sesion.actual, ok = iOriginal === 0;
   anotarRespuesta(p.id, ok);
-  if (ok) sesion.hechas++;
+  if (sesion.esRepaso) { /* el repaso no cuenta para el bloque */ }
+  else if (ok) { sesion.hechas++; sesion.desdeRepaso++; }
   else {
+    sesion.desdeRepaso++;
     sesion.errores++;
     if (!sesion.fallidas.includes(p)) sesion.fallidas.push(p);
     sesion.cola.push(p); // vuelve al final del bloque, no enseguida
@@ -302,7 +347,7 @@ function responderBloque(iOriginal, noSe) {
   if (!ok) {
     const t = temaPorId(p.tema), sec = t.teoria.find(s => s.id === p.ref);
     // «No sé» y los errores muestran la teoría de esa pregunta en la misma tarjeta (si no estaba ya arriba).
-    if (sesion.nodo.tipo !== "concepto") {
+    if (sesion.nodo.tipo !== "concepto" || sesion.esRepaso) {
       const d = document.createElement("details");
       d.className = "concepto";
       d.open = !!noSe;
@@ -311,7 +356,7 @@ function responderBloque(iOriginal, noSe) {
     }
     const v = document.createElement("p");
     v.className = "fuente";
-    v.textContent = "Esta pregunta vuelve al final del bloque.";
+    v.textContent = sesion.esRepaso ? "Va a volver a aparecer pronto para repasar." : "Esta pregunta vuelve al final del bloque.";
     fb.appendChild(v);
   }
   if (p.fuente) { const f = document.createElement("p"); f.className = "fuente"; f.textContent = "Fuente: " + p.fuente; fb.appendChild(f); }

@@ -268,3 +268,4 @@ a.btn.teo-practicar { display: inline-block; text-decoration: none; text-align: 
 .avance-preg.nueva { background: rgba(255,179,71,.14); color: #ffb347; }
 .avance-preg.pendiente { background: rgba(142,197,255,.12); color: #8ec5ff; }
 .avance-preg.acertada { background: rgba(255,255,255,.05); color: var(--tenue); }
+.avance-preg.repaso { background: rgba(111,208,140,.15); color: #6fd08c; }

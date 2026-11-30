@@ -608,10 +608,10 @@ q("sistema", "La cantidad de manchas solares varía en un ciclo de unos:", ["11 
 q("sistema", "Las auroras polares se producen cuando:", ["Partículas del viento solar chocan con la atmósfera cerca de los polos", "La Luna refleja luz hacia los polos", "Hay erupciones volcánicas", "La Tierra pasa por la cola de un cometa"], "El campo magnético terrestre canaliza las partículas hacia los polos.", "actividad");
 q("sistema", "¿Qué es el viento solar?", ["Un flujo continuo de partículas cargadas que emite el Sol", "El viento que sopla en la Tierra de día", "La luz del Sol", "Una tormenta en Júpiter"], "Llega hasta más allá de Neptuno.", "actividad");
 
-// ═════════ Refuerzo para el modo Progreso (28/11): cada sección del teórico con al menos 4 preguntas ═════════
+// ═════════ Refuerzo para el modo Aprendizaje (28/11): cada sección del teórico con al menos 4 preguntas ═════════
 // Regla (pedido de Luca): un único banco, estilo olimpiada, que siga el teórico y evalúe el entendimiento completo de cada sección.
 // IMPORTANTE: los id de pregunta salen del orden dentro de su tema. Agregar SIEMPRE al final; nunca borrar ni reordenar
-// (el progreso del modo Progreso se guarda por id de pregunta). Para retirar una pregunta, marcarla en RETIRADAS (más abajo).
+// (el progreso del modo Aprendizaje se guarda por id de pregunta). Para retirar una pregunta, marcarla en RETIRADAS (más abajo).
 
 // Cielo
 q("cielo", "¿Desde dónde se ven a simple vista las Nubes de Magallanes?", ["Desde el hemisferio sur", "Desde el hemisferio norte", "Solo con telescopio", "Desde cualquier lugar de la Tierra"], "Están cerca del polo sur celeste: desde latitudes boreales medias nunca salen.", "objetos");
@@ -841,7 +841,7 @@ ampliar("sistema", "kepler", "El punto de la órbita más cercano al Sol es el <
 ampliar("sistema", "geologia", "Las sondas y los rovers encontraron en Marte <b>cauces secos</b> y <b>minerales que solo se forman en agua</b>: pruebas de que en el pasado tuvo agua líquida.");
 
 // Orden del teórico (28/11): las secciones de cada tema en el orden en que se aprenden. Lo usan el teórico y el árbol
-// del modo Progreso (cada sección es un nodo, en este orden). Toda sección nueva tiene que figurar acá.
+// del modo Aprendizaje (cada sección es un nodo, en este orden). Toda sección nueva tiene que figurar acá.
 const ORDEN_TEORIA = {
   cielo: ["constelaciones", "cultural", "zodiaco", "magnitud", "historiamag", "estrellas", "planetas", "satelites", "objetos", "galaxia", "profundo", "calidad", "contaminacion", "telescopios", "espaciales", "pseudociencia"],
   diurno: ["rotacion", "esfera", "coordenadas", "circumpolares", "latitud", "sidereo"],

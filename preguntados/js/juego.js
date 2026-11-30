@@ -265,7 +265,7 @@ function responder(iOriginal) {
   const seg = Math.min(SEGUNDOS_POR_PREGUNTA, (performance.now() - estado.inicioPregunta) / 1000);
   estado.tiempo += seg;
   const ok = iOriginal === 0;
-  // Las respuestas de Solo y VS también cuentan en el modo Progreso: lo fallado acá aparece en «Repasar errores».
+  // Las respuestas de Solo y VS también cuentan en el modo Aprendizaje: lo fallado acá aparece en «Repasar errores».
   if (typeof anotarRespuesta === "function") { anotarRespuesta(p.id, ok); guardarProgreso(); }
   estado.historial.push({ pregunta: p, elegida: iOriginal, ok });
   document.querySelectorAll(".opcion").forEach(b => {
@@ -391,7 +391,7 @@ $("otra").onclick = () => {
 };
 
 // ───── Teórico ─────
-// El teórico y el árbol del modo Progreso están vinculados (pedido de Luca, 28/11): cada sección muestra el estado de su
+// El teórico y el árbol del modo Aprendizaje están vinculados (pedido de Luca, 28/11): cada sección muestra el estado de su
 // nodo de concepto y un botón para practicarlo; desde el árbol, cada concepto abre su sección. Se repinta al abrirse,
 // para que el estado esté al día.
 const libroLink = () => `<a href="${LIBRO_URL}" target="_blank" rel="noopener"><i>${LIBRO}</i></a>`;
