@@ -15,6 +15,9 @@ const FECHA_LIMITE = "2027-07-31";
 const DIAS_POR_SEMANA = 5;
 const DIAS_LLAMA_COLOR = 3;
 const META_TRAS_LIMITE = 5; // pasada la fecha límite (hasta que se actualice), meta fija
+// Mínimo 1 por día (pedido de Luca, 30/11): aunque falten pocas preguntas, la división se redondee a 0 o ya se hayan
+// acertado todas. Si no quedan preguntas nuevas, cualquier acierto cuenta (ver registrarAvance).
+const META_MINIMA = 1;
 
 function fechaLocal(desfase = 0) {
   const d = new Date(); d.setDate(d.getDate() + desfase);
@@ -33,9 +36,9 @@ function calcularMetaHoy(hechasHoy) {
   const faltan = preguntasSinAcertar() + hechasHoy;
   const diasRestantes = diasEntre(fechaLocal(), FECHA_LIMITE) + 1;
   if (diasRestantes <= 0) return META_TRAS_LIMITE;
-  if (faltan === 0) return 1;
+  if (faltan === 0) return META_MINIMA;
   const diasEstudio = Math.max(1, Math.ceil(diasRestantes * DIAS_POR_SEMANA / 7));
-  return Math.max(1, Math.ceil(faltan / diasEstudio));
+  return Math.max(META_MINIMA, Math.ceil(faltan / diasEstudio));
 }
 
 function cargarRacha() {
