@@ -145,5 +145,10 @@ const acTxt=()=>{if(!E1.crd&&!E1.cpd&&!E1.fgd)return"";const t=new Date(),d3=new
  if(cc.length){o+="\n## Conceptos que cambiaron (fichas bien: antes → últimos 3 días; primero los que empeoraron)\n";cc.forEach(([k,p,q,a,b])=>o+=`- ${k}: ${pc(a[0],a[1])} (${a[1]}) → ${pc(b[0],b[1])} (${b[1]})\n`)}
  const G={};Object.entries(E1.fgd||{}).forEach(([d,x])=>{if(d<d3)return;Object.entries(x).forEach(([k,v])=>{const g=G[k]||(G[k]=[0,0,0,0]);v.forEach((n,i)=>g[i]+=n)})});
  if(Object.keys(G).length){o+="\n## Flashcards, últimos 3 días (Otra vez / Difícil / Bien / Fácil; Fácil = lo puedo explicar)\n";Object.entries(G).forEach(([k,g])=>o+=`- ${k}: ${g.join(" / ")} · ${pc(g[3],g.reduce((a,b)=>a+b,0))} Fácil\n`)}
+ /* 30/11 noche: tiempo de estudio por día = segundos de las tarjetas terminadas (E1.crd; tope 300 s por tarjeta, más es pantalla abierta) +
+    segundos de las flashcards calificadas (E1.ftd, flash.js). Es tiempo frente a la tarjeta, no a la app. */
+ const TT={};Object.entries(E1.crd||{}).forEach(([d,x])=>{const z=TT[d]||(TT[d]=[0,0,0,0]);Object.values(x).forEach(([cl,sg])=>{z[0]++;z[1]+=Math.min(300,sg||0)})});
+ Object.entries(E1.ftd||{}).forEach(([d,[n,sg]])=>{const z=TT[d]||(TT[d]=[0,0,0,0]);z[2]+=n;z[3]+=sg});
+ const dd=Object.keys(TT).sort().slice(-7);if(dd.length){o+="\n## Tiempo de estudio por día (frente a las tarjetas; registro desde el 30/11)\n";dd.forEach(d=>{const[a,b,c,e]=TT[d];o+=`- ${d}: ${Math.round((b+e)/60)} min · ${a} tarjetas (${Math.round(b/60)} min) · ${c} flashcards (${Math.round(e/60)} min)\n`})}
  return o};
 {const _t=erTxt;erTxt=all=>{const o=_t(all),i=o.indexOf("\n## Conceptos flojos");return i<0?o+acTxt():o.slice(0,i)+acTxt()+o.slice(i)}}

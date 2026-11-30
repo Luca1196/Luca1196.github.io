@@ -136,7 +136,11 @@ let FLS=(()=>{let c=[];try{c=(JSON.parse(localStorage.getItem("fl1")||"{}").cola
  FLCAT="todas",FLA=null,FLV=false,FLN=0;
 const flSave=()=>{try{localStorage.setItem("fl1",JSON.stringify(FLS))}catch(e){}},flBy=id=>FLC.find(x=>x.id==id),flIn=id=>FLCAT=="todas"||flBy(id).c==FLCAT,
  flPos=n=>n===Infinity?"al final":"en "+n+(n==1?" lugar":" lugares");
-function flOpen(){flGSync();FLA=flBy(FLS.cola.find(flIn)||"")||null;FLV=false;flDraw()}
+/* TIEMPO DE LAS FLASHCARDS (30/11 noche, Luca: «necesitamos contar el tiempo de las flashcards también»). FLT0 = cuándo apareció la flashcard
+   actual; al calificarla se suma a E1.ftd[día] = [flashcards calificadas, segundos]. Tope de FLTMAX s por flashcard: más que eso es la pantalla
+   abierta sin usar, no estudio. Lo lee la exportación («Tiempo de estudio por día», errores.js). */
+let FLT0=Date.now();const FLTMAX=180;
+function flOpen(){flGSync();FLA=flBy(FLS.cola.find(flIn)||"")||null;FLV=false;FLT0=Date.now();flDraw()}
 function flDraw(){const cats=[...new Set(FLC.map(x=>x.c))],n=FLS.cola.filter(flIn).length,c=FLA;
  let h=`<div class="row" style="gap:8px;flex-wrap:wrap"><select id="flcat" style="font-size:16px;padding:6px">${["todas"].concat(cats).map(k=>{const L=FLC.filter(x=>k=="todas"||x.c==k),a=L.filter(x=>flOk(x.id)).length;return`<option value="${esc(k)}"${k==FLCAT?" selected":""}>${k=="todas"?"Todas las categorías":esc(k)} (${a}/${L.length}${a==L.length?" ✓":""})</option>`}).join("")}</select><span class="mut">En cola: ${n} · Repasadas: ${FLN} · Aprendidas (Fácil): ${FLC.filter(x=>flOk(x.id)).length}/${FLC.length}</span></div>`;
  if(c){h+=`<div class="card" data-fl="flip" style="cursor:pointer"><div class="lbl">${esc(c.c)}</div><div class="qt">${esc(c.f)}</div>`+
@@ -145,7 +149,7 @@ function flDraw(){const cats=[...new Set(FLC.map(x=>x.c))],n=FLS.cola.filter(flI
    :`<button class="btn pri big" data-fl="flip">Mostrar dorso</button>`}
  h+=`<div class="mut" style="font-size:13px;margin-top:10px">Espacio = dar vuelta · 1 Otra vez · 2 Difícil · 3 Bien · 4 Fácil</div>`;
  V.innerHTML=h;const s=$("flcat");if(s)s.onchange=()=>{FLCAT=s.value;flOpen()}}
-function flRate(k){if(!FLA)return;{const D=E1.fgd||(E1.fgd={}),dy=new Date().toLocaleDateString("en-CA"),x=D[dy]||(D[dy]={}),v=x[FLA.c]||(x[FLA.c]=[0,0,0,0]);v[["otra","dificil","bien","facil"].indexOf(k)]++;SVE()}/* 30/11: calificación fechada (ver E1.fgd en nucleo.js) */const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(id),1);const ix=[];q.forEach((x,i)=>{if(flIn(x))ix.push(i)});
+function flRate(k){if(!FLA)return;{const D=E1.ftd||(E1.ftd={}),dy=new Date().toLocaleDateString("en-CA"),v=D[dy]||(D[dy]=[0,0]);v[0]++;v[1]+=Math.min(FLTMAX,Math.round((Date.now()-FLT0)/1000));FLT0=Date.now()}{const D=E1.fgd||(E1.fgd={}),dy=new Date().toLocaleDateString("en-CA"),x=D[dy]||(D[dy]={}),v=x[FLA.c]||(x[FLA.c]=[0,0,0,0]);v[["otra","dificil","bien","facil"].indexOf(k)]++;SVE()}/* 30/11: calificación fechada (ver E1.fgd en nucleo.js) */const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(id),1);const ix=[];q.forEach((x,i)=>{if(flIn(x))ix.push(i)});
  const n=FLPOS[k],d=n>=ix.length?q.length:ix[n];q.splice(d,0,id);FLN++;flSave();
  if(k=="facil"&&!flOk(id)){/* S2 tiene que ser el estado de Principal (Básico usa otro) */(S2.cf=S2.cf||{})["fl:"+id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD["fl:"+id])FD["fl:"+id]=TD();flGSync();SV2();mtHoy()/* registra la racha del día aunque hoy no se abra Principal */}
  flOpen()}

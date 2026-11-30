@@ -359,7 +359,7 @@ const cpOf=(c,e,g)=>{const T=TMN[tema(c)]||tema(c),k=g||(isSlot(c)?slotOf(c.bld.
 const DYK=()=>new Date().toLocaleDateString("en-CA");
 const cpCount=(cp,ok)=>{const C=E1.cp||(E1.cp={}),v=C[cp]||(C[cp]=[0,0]);v[1]++;if(ok)v[0]++;
  const D=E1.cpd||(E1.cpd={}),x=D[DYK()]||(D[DYK()]={}),w=x[cp]||(x[cp]=[0,0]);w[1]++;if(ok)w[0]++};
-function crRec(c,clean,ms){const D=E1.crd||(E1.crd={}),x=D[DYK()]||(D[DYK()]={});x[c.id]=[clean?1:0,Math.round(Math.max(0,ms||0)/1000)];SVE()}
+function crRec(c,clean,ms){const D=E1.crd||(E1.crd={}),x=D[DYK()]||(D[DYK()]={});x[c.id]=[clean?1:0,Math.min(300,Math.round(Math.max(0,ms||0)/1000))+((x[c.id]||[])[1]||0)];SVE()}/* 30/11 noche: los segundos se SUMAN si la tarjeta se hace dos veces el mismo día (tope 300 s por vez) */
 function bldWhy(e,t){const x=t.t,r=e.t;
  /* 30/11 (Luca: «cuando puse x en lugar de c, la corrección fue "c", en vez de por qué es c y cómo recordarlo»). En los casilleros, el error muestra
     por qué no va lo elegido Y por qué va lo correcto (su razón, e.w), como pide el skill: la regla, por qué no va y qué correspondía. */
