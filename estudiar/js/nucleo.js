@@ -313,7 +313,7 @@ function swTile(i){const u=SW;if(!u||!u.c.bld||u.ans)return;const c=u.c,b=u.bs,X
  b.used[i]=1;b.pl.push(e);
  if(isSlot(c)){X.forEach(x=>{if(x.auto&&!b.pl.includes(x))b.pl.push(x)});b.pl.sort((p,q)=>X.indexOf(p)-X.indexOf(q));b.p=X.findIndex(x=>!b.pl.includes(x));if(b.p<0)b.p=X.length;if(!slNext(c,b,b.sel))b.sel=slFirst(c,b)}
  else{b.p++;if(e.fr)frSort(X,b.pl);while(b.p<X.length&&(X[b.p].auto||b.pl.includes(X[b.p]))){if(!b.pl.includes(X[b.p]))b.pl.push(X[b.p]);b.p++}}
- if(b.p>=X.length){b.done=true;(S2.cf=S2.cf||{})[c.id]=1;/* tarjeta terminada (con o sin errores): cuenta para la meta */if(c.kq)PKF[(c.pk||c).id]=SUN;{const own=c.pk||c;if(b.e||c.tErr)BST()[own.id]=2;else if(!c.pk&&!(c.pack&&c.pack.length)&&!c.then)BST()[c.id]=1}{const tk=ts=>{S2.bqok=S2.bqok||{};ts.forEach(t=>S2.bqok[t]=1)},adv=cc=>{const n=cc.next;if(n&&(n.req||[]).every(t=>S2.bqok[t]||(typeof TOKSEED=="function"&&TOKSEED(t))))SPACK.push(n)};if(c.kq){const own=c.pk||c,K=S2.kok=S2.kok||{};if(b.e)delete K[c.id];else K[c.id]=1;if(!c.pk&&(!SPRE||c===SPRE)){const pp=c.pack||[];SPACK=pp.some(x=>!mtFinC(x))?pp.filter(x=>!mtFinC(x)):pp.filter(x=>!K[x.id]);SPRE=null}/* 30/11: al terminar la primera, siguen las que faltan TERMINAR; si no falta ninguna, el repaso de las que no salieron sin errores */if(!SPACK.some(x=>x.pk===own)&&[own].concat(own.pack||[]).every(x=>K[x.id])){tk(own.toks||[]);BST()[own.id]=1;adv(own)}}else if(c.then){c.then.tErr=b.e>0;SPACK=[c.then]}else if(c.pack&&c.pack.length){SPACK=c.pack.slice();SPK={rc:c,left:c.pack.length,bad:b.e>0||!!c.tErr}}else if(c.pk&&SPK&&SPK.rc===c.pk){SPK.left--;if(b.e)SPK.bad=1;if(SPK.left<=0&&!SPK.bad){tk(c.pk.toks||[]);BST()[c.pk.id]=1;adv(c.pk)}}else if(c.toks&&!b.e&&!c.tErr){tk(c.toks);adv(c)}}u.ans=b.e?"no":"ok";S2.n++;SUN++;
+ if(b.p>=X.length){b.done=true;(S2.cf=S2.cf||{})[c.id]=1;crRec(c,!b.e&&!c.tErr,Date.now()-(u.ts||Date.now()));/* 30/11: resultado fechado de la tarjeta *//* tarjeta terminada (con o sin errores): cuenta para la meta */if(c.kq)PKF[(c.pk||c).id]=SUN;{const own=c.pk||c;if(b.e||c.tErr)BST()[own.id]=2;else if(!c.pk&&!(c.pack&&c.pack.length)&&!c.then)BST()[c.id]=1}{const tk=ts=>{S2.bqok=S2.bqok||{};ts.forEach(t=>S2.bqok[t]=1)},adv=cc=>{const n=cc.next;if(n&&(n.req||[]).every(t=>S2.bqok[t]||(typeof TOKSEED=="function"&&TOKSEED(t))))SPACK.push(n)};if(c.kq){const own=c.pk||c,K=S2.kok=S2.kok||{};if(b.e)delete K[c.id];else K[c.id]=1;if(!c.pk&&(!SPRE||c===SPRE)){const pp=c.pack||[];SPACK=pp.some(x=>!mtFinC(x))?pp.filter(x=>!mtFinC(x)):pp.filter(x=>!K[x.id]);SPRE=null}/* 30/11: al terminar la primera, siguen las que faltan TERMINAR; si no falta ninguna, el repaso de las que no salieron sin errores */if(!SPACK.some(x=>x.pk===own)&&[own].concat(own.pack||[]).every(x=>K[x.id])){tk(own.toks||[]);BST()[own.id]=1;adv(own)}}else if(c.then){c.then.tErr=b.e>0;SPACK=[c.then]}else if(c.pack&&c.pack.length){SPACK=c.pack.slice();SPK={rc:c,left:c.pack.length,bad:b.e>0||!!c.tErr}}else if(c.pk&&SPK&&SPK.rc===c.pk){SPK.left--;if(b.e)SPK.bad=1;if(SPK.left<=0&&!SPK.bad){tk(c.pk.toks||[]);BST()[c.pk.id]=1;adv(c.pk)}}else if(c.toks&&!b.e&&!c.tErr){tk(c.toks);adv(c)}}u.ans=b.e?"no":"ok";S2.n++;SUN++;
   if(!b.e){logA("sw",c.s,c.g,true,{});S2.ok++;S2.today++;SCOMBO++;if(SCOMBO>S2.best)S2.best=SCOMBO;S2.xp+=1+(SCOMBO%5==0?2:0)+2;S2.box[k]=Date.now()-(u.ts||0)>90000?(S2.box[k]||0):Math.min(4,(S2.box[k]||0)+1);STM=setTimeout(swAdvance,900)}}
  SV2();swDraw()}
 /* Regla según lo que se tocó y lo que correspondía */
@@ -338,7 +338,19 @@ const CPN={f:"objeto de origen",t:"receptor (destino)",n:"numeración",c:"condic
  B:"la otra clase de la asociación",ma:"multiplicidad",mb:"multiplicidad",ord:"orden {ordered}",ac:"clase de asociación",fa:"fragmentos (loop/alt/opt)",fb:"fragmentos (loop/alt/opt)",g:"guarda del fragmento",d:"qué hace el actor",nt:"nota de memoria"};
 const cpOf=(c,e,g)=>{const T=TMN[tema(c)]||tema(c),k=g||(isSlot(c)?slotOf(c.bld.exp,e):(e&&(e.r||e.k)));let n=CPN[k];
  if(!n&&e&&e.sn)n=String(e.sn).replace(/«[^»]*»/g,"").replace(/ (de|del lado de) \S+$/,"").trim();if(!n)n=(c.kq||bldQ(c)).replace(/ · .*$/,"");return T+" · "+n};
-const cpCount=(cp,ok)=>{const C=E1.cp||(E1.cp={}),v=C[cp]||(C[cp]=[0,0]);v[1]++;if(ok)v[0]++};
+/* REGISTRO DE ACIERTOS CON FECHA (30/11, pedido de Luca: «mejorá el registro estadístico de los aciertos»; antes solo se guardaban los errores con
+   detalle, y los aciertos como totales sin fecha ni tema, así que no se podía ver si un concepto mejoraba). Tres registros, todos en E1 (clave
+   err1, ya sincronizada), por día:
+   - E1.cpd[día][concepto] = [fichas bien, fichas puestas]: lo mismo que E1.cp, pero fechado (se cuenta en cpCount, la ÚNICA puerta de las fichas).
+   - E1.crd[día][id de tarjeta] = [1 si se terminó sin errores, segundos]: el resultado de cada tarjeta terminada. Se guarda por id para que la
+     exportación la agrupe por tema y por paquete (el tema sale de tema(c), la misma función que usa el resto). Si se hace dos veces el mismo
+     día, queda la última.
+   - E1.fgd[día][categoría] = [Otra vez, Difícil, Bien, Fácil]: cómo se calificó cada flashcard (flash.js). Es la autoevaluación de «¿lo podría
+     explicar?», el objetivo de Luca para el teórico de los Ej. 2 y 4. */
+const DYK=()=>new Date().toLocaleDateString("en-CA");
+const cpCount=(cp,ok)=>{const C=E1.cp||(E1.cp={}),v=C[cp]||(C[cp]=[0,0]);v[1]++;if(ok)v[0]++;
+ const D=E1.cpd||(E1.cpd={}),x=D[DYK()]||(D[DYK()]={}),w=x[cp]||(x[cp]=[0,0]);w[1]++;if(ok)w[0]++};
+function crRec(c,clean,ms){const D=E1.crd||(E1.crd={}),x=D[DYK()]||(D[DYK()]={});x[c.id]=[clean?1:0,Math.round(Math.max(0,ms||0)/1000)];SVE()}
 function bldWhy(e,t){const x=t.t,r=e.t;
  if(e.sl)return t.sl&&t.sl!=e.sl?"Todavía no: ahora va "+e.sn+".":t.why||("No es eso. "+(e.w||""));
  if(e.fr){if(t.why)return t.why;const b=SW.bs,X=SW.c.bld.exp,y=X.find((y,q)=>q>b.p&&y.fr&&y.t==x),v=y&&frChk(y,b.pl,X);
@@ -437,7 +449,7 @@ function swDraw(){const u=SW,c=u.c,lv=Math.floor(S2.ok/25)+1,pr=S2.ok%25;
 /* Tarjeta «Árbol · …»: arma un árbol corto de Bloques adentro de la tarjeta (bloques.js, bqEmbed) */
  if(c.bqx){if(!u.bqd){h+=`<div class="swc"><div class="lbl"><b class="sj">Lógica</b> · ${u.only?"repaso · ":""}armá el árbol</div><div id="bqemb"></div></div></div>`;V.innerHTML=h;
    BQ.bqEmbed(c.bqx,$("bqemb"),(err,ns,th)=>{u.bqd=1;(S2.cf=S2.cf||{})[c.id]=1;u.bqe=err;u.bqh=th||"";u.ans=err?"no":"ok";S2.n++;SUN++;const k=c.id+":0";
-    BST()[c.id]=err?2:1;if(!err){(S2.bqok=S2.bqok||{})[c.bqx]=1;logA("sw",c.s,c.g,true,{});S2.ok++;S2.today++;SCOMBO++;if(SCOMBO>S2.best)S2.best=SCOMBO;S2.xp+=3;S2.box[k]=Math.min(4,(S2.box[k]||0)+1);STM=setTimeout(swAdvance,3500)}
+    BST()[c.id]=err?2:1;crRec(c,!err,Date.now()-(u.ts||Date.now()));if(!err){(S2.bqok=S2.bqok||{})[c.bqx]=1;logA("sw",c.s,c.g,true,{});S2.ok++;S2.today++;SCOMBO++;if(SCOMBO>S2.best)S2.best=SCOMBO;S2.xp+=3;S2.box[k]=Math.min(4,(S2.box[k]||0)+1);STM=setTimeout(swAdvance,3500)}
     else{SCOMBO=0;S2.box[k]=0;SRETRY.push({c,i:0,due:SUN+8});logA("sw",c.s,c.g,false,{q:"Armá el árbol",x:c.bqx,a:"árbol completo sin errores",p:err+(err==1?" error":" errores")+(ns?" ("+ns+" «No sé»)":""),ns:ns?1:0,n:1})}
     NLE=E1.log[E1.log.length-1];SV2();swDraw()});return}
   h+=`<div class="swc"><div class="lbl"><b class="sj">Lógica</b> · ${esc(c.g)}</div>${u.bqh||""}<div class="fb ${u.bqe?"no":"ok"}"><b>${u.bqe?u.bqe+(u.bqe==1?" error":" errores")+": este árbol vuelve en un rato.":"¡Árbol completo sin errores!"}</b></div><button class="btn pri big" data-w="go">Continuar</button>${u.bqe?noteBox():""}</div></div>`;V.innerHTML=h;return}

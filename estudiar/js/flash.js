@@ -145,7 +145,7 @@ function flDraw(){const cats=[...new Set(FLC.map(x=>x.c))],n=FLS.cola.filter(flI
    :`<button class="btn pri big" data-fl="flip">Mostrar dorso</button>`}
  h+=`<div class="mut" style="font-size:13px;margin-top:10px">Espacio = dar vuelta · 1 Otra vez · 2 Difícil · 3 Bien · 4 Fácil</div>`;
  V.innerHTML=h;const s=$("flcat");if(s)s.onchange=()=>{FLCAT=s.value;flOpen()}}
-function flRate(k){if(!FLA)return;const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(id),1);const ix=[];q.forEach((x,i)=>{if(flIn(x))ix.push(i)});
+function flRate(k){if(!FLA)return;{const D=E1.fgd||(E1.fgd={}),dy=new Date().toLocaleDateString("en-CA"),x=D[dy]||(D[dy]={}),v=x[FLA.c]||(x[FLA.c]=[0,0,0,0]);v[["otra","dificil","bien","facil"].indexOf(k)]++;SVE()}/* 30/11: calificación fechada (ver E1.fgd en nucleo.js) */const q=FLS.cola,id=FLA.id;q.splice(q.indexOf(id),1);const ix=[];q.forEach((x,i)=>{if(flIn(x))ix.push(i)});
  const n=FLPOS[k],d=n>=ix.length?q.length:ix[n];q.splice(d,0,id);FLN++;flSave();
  if(k=="facil"&&!flOk(id)){/* S2 tiene que ser el estado de Principal (Básico usa otro) */(S2.cf=S2.cf||{})["fl:"+id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD["fl:"+id])FD["fl:"+id]=TD();flGSync();SV2();mtHoy()/* registra la racha del día aunque hoy no se abra Principal */}
  flOpen()}

@@ -124,3 +124,26 @@ const mkTxt=()=>{const K=Object.keys(S2.mk||{});if(!K.length)return"";
  return"\n## Marcadas para repasar (las entiendo y las deduzco, pero no podría explicárselas a alguien con seguridad)\n"+K.map(k=>{const j=k.lastIndexOf(":"),c=SWC.find(z=>z.id==k.slice(0,j));
   return c?`- ${c.g}${+k.slice(j+1)?" · paso "+(+k.slice(j+1)+1):""}`:null}).filter(Boolean).join("\n")+"\n"};
 {const _t=erTxt;erTxt=all=>{const o=_t(all),i=o.indexOf("\n## ",o.indexOf("## Progreso")+3);return i<0?o+mkTxt():o.slice(0,i)+mkTxt()+o.slice(i)}}
+/* ACIERTOS POR TEMA EN LA EXPORTACIÓN (30/11, pedido de Luca: mejorar el registro de aciertos; lo que le preocupa es el teórico de los Ej. 2 y 4).
+   Compara «antes» (todo lo registrado hasta hace 3 días) con «últimos 3 días», con los registros fechados de nucleo.js (E1.cpd, E1.crd, E1.fgd):
+   - por tema: tarjetas terminadas sin errores / terminadas, fichas bien / puestas, segundos promedio por tarjeta;
+   - para semántica y modelos/consistencia (Ej. 2 y 4), además por paquete;
+   - conceptos que cambiaron: % de fichas bien antes → ahora (con al menos 3 fichas en cada lado);
+   - flashcards: calificaciones por categoría (Fácil = «lo puedo explicar»).
+   El registro empezó el 30/11: antes de esa fecha solo existen los totales sin fecha (E1.cp). */
+const acTxt=()=>{if(!E1.crd&&!E1.cpd&&!E1.fgd)return"";const t=new Date(),d3=new Date(t.getTime()-2*864e5).toLocaleDateString("en-CA"),side=d=>d>=d3?1:0,pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+ const byId={};SWC.forEach(c=>byId[c.id]=c);if(typeof FLC!="undefined")FLC.forEach(f=>byId[f.id]={id:f.id,s:"lg",g:"Flashcards · "+f.c,tm:"fl"});
+ const T={},P={};Object.entries(E1.crd||{}).forEach(([d,x])=>Object.entries(x).forEach(([id,[cl,sg]])=>{const c=byId[id];if(!c||c.s!="lg")return;const tk=TMN[tema(c)]||tema(c),pk=c.g.split(" · ").slice(0,2).join(" · "),i=side(d);
+  [[T,tk],[/lg2|lg4/.test(tema(c))?P:null,pk]].forEach(([M,k])=>{if(!M)return;const z=M[k]||(M[k]=[[0,0,0],[0,0,0]]);z[i][0]+=cl;z[i][1]++;z[i][2]+=sg})}));
+ const F={},C={};Object.entries(E1.cpd||{}).forEach(([d,x])=>Object.entries(x).forEach(([cp,[ok,n]])=>{if(!/^Lógica/.test(cp))return;const i=side(d),tk=cp.split(" · ")[1]||"?",a=F[tk]||(F[tk]=[[0,0],[0,0]]),b=C[cp]||(C[cp]=[[0,0],[0,0]]);a[i][0]+=ok;a[i][1]+=n;b[i][0]+=ok;b[i][1]+=n}));
+ const fmt=z=>`${z[0]}/${z[1]} sin errores (${pc(z[0],z[1])}), ${z[1]?Math.round(z[2]/z[1]):0} s/tarjeta`;
+ let o="\n## Aciertos por tema (tarjetas terminadas sin errores / terminadas · antes → últimos 3 días; registro desde el 30/11)\n";
+ Object.keys(T).sort().forEach(k=>{const[a,b]=T[k];o+=`- ${k}: antes ${a[1]?fmt(a):"–"} → ahora ${b[1]?fmt(b):"–"}\n`});
+ if(Object.keys(F).length){o+="\n## Fichas bien / puestas por tema (antes → últimos 3 días)\n";Object.keys(F).sort().forEach(k=>{const[a,b]=F[k];o+=`- ${k}: ${a[0]}/${a[1]} (${pc(a[0],a[1])}) → ${b[0]}/${b[1]} (${pc(b[0],b[1])})\n`})}
+ const pk=Object.entries(P).sort((x,y)=>(y[1][1][1]+y[1][0][1])-(x[1][1][1]+x[1][0][1]));if(pk.length){o+="\n## Ej. 2 y 4 (semántica, modelos y consistencia) por paquete (los 15 más practicados)\n";pk.slice(0,15).forEach(([k,[a,b]])=>o+=`- ${k}: antes ${a[1]?fmt(a):"–"} → ahora ${b[1]?fmt(b):"–"}\n`)}
+ const cc=Object.entries(C).filter(([k,[a,b]])=>a[1]>=3&&b[1]>=3).map(([k,[a,b]])=>[k,a[0]/a[1],b[0]/b[1],a,b]).sort((x,y)=>(x[2]-x[1])-(y[2]-y[1]));
+ if(cc.length){o+="\n## Conceptos que cambiaron (fichas bien: antes → últimos 3 días; primero los que empeoraron)\n";cc.forEach(([k,p,q,a,b])=>o+=`- ${k}: ${pc(a[0],a[1])} (${a[1]}) → ${pc(b[0],b[1])} (${b[1]})\n`)}
+ const G={};Object.entries(E1.fgd||{}).forEach(([d,x])=>{if(d<d3)return;Object.entries(x).forEach(([k,v])=>{const g=G[k]||(G[k]=[0,0,0,0]);v.forEach((n,i)=>g[i]+=n)})});
+ if(Object.keys(G).length){o+="\n## Flashcards, últimos 3 días (Otra vez / Difícil / Bien / Fácil; Fácil = lo puedo explicar)\n";Object.entries(G).forEach(([k,g])=>o+=`- ${k}: ${g.join(" / ")} · ${pc(g[3],g.reduce((a,b)=>a+b,0))} Fácil\n`)}
+ return o};
+{const _t=erTxt;erTxt=all=>{const o=_t(all),i=o.indexOf("\n## Conceptos flojos");return i<0?o+acTxt():o.slice(0,i)+acTxt()+o.slice(i)}}
