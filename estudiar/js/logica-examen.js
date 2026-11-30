@@ -879,4 +879,10 @@ const LPRE={"P5 · Ej. 1 (¿consistente?)":["m0","k1","k2","k3","k4","k11","m2"]
   k1:["propiedades de Mod · probar: un modelo de Γ con v(φ) = 0 ⇒ Γ ⊬ φ"],k7:["propiedades de Mod · probar: maximal ⇒ completo"],k8:["propiedades de Mod · probar: teoría inconsistente ⇒ Γ = PROP"],k10:["propiedades de Mod · probar: maximal ⇒ completo"],
   e2:["equivalencias · probar: De Morgan ¬(α ∧ β) eq ¬α ∨ ¬β","equivalencias · probar: α → β eq ¬α ∨ β","equivalencias · probar: distributiva α ∧ (β ∨ γ) eq (α ∧ β) ∨ (α ∧ γ)"]};
  const PCARD=t=>SWC.find(c=>c.s=="lg"&&c.g=="Práctica · probar "+t),CID=new Map(Object.entries(C).map(([k,v])=>[v,k]));
- SWC.filter(c=>c.s=="lg"&&c.pre&&c.pre.length).forEach(own=>{const seen=new Set(),out=[];own.pre.forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x)}(PRB[CID.get(x)]||[]).map(PCARD).filter(y=>y&&y.pk!==own&&!seen.has(y)).forEach(y=>{seen.add(y);out.push(y)})});own.pre=out})}
+ SWC.filter(c=>c.s=="lg"&&c.pre&&c.pre.length).forEach(own=>{const seen=new Set(),out=[];own.pre.forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x)}(PRB[CID.get(x)]||[]).map(PCARD).filter(y=>y&&y.pk!==own&&!seen.has(y)).forEach(y=>{seen.add(y);out.push(y)})});own.pre=out});
+ /* 30/11 noche (Luca: «que esté presente en cada tarjeta que lo use»): «x libre o ligada» y «hoja abierta o cancelada» van al principio de todo paquete
+    cuyas fichas hablan de FV, «libre para» o hipótesis abiertas (se detecta en las fichas, no a mano). Con la repetición espaciada (kDue en nucleo.js)
+    vuelven cuando les toca. */
+ {const LB=SWC.find(c=>c.s=="lg"&&/ · x libre o ligada$/.test(c.g)),HA=SWC.find(c=>c.s=="lg"&&/ · hoja abierta o cancelada$/.test(c.g)),tx=c=>(c.bld&&c.bld.exp||[]).map(e=>e.t).join(" ");
+  if(LB&&HA)SWC.filter(c=>c.s=="lg"&&!c.pk&&!c.ln&&(c.bld||c.bqx)).forEach(own=>{const T=[own].concat(own.pack||[]).map(tx).join(" "),add=[];const q=own.bqx&&/[∀∃]/.test(own.g+" "+own.bqx);/* árboles de deducción con cuantificadores: usan I∀/E∃/E∀/I∃ y sus condiciones */if(q||/FV\(|libre para/.test(T))add.push(LB);if(q||/hip(ótesis|\.) abiertas|hojas? abiertas?/.test(T))add.push(HA);
+   if(add.length)own.pre=add.concat((own.pre||[]).filter(x=>!add.includes(x)))})}}
