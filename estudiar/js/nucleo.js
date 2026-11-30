@@ -369,7 +369,7 @@ function swTeo(c,s){const T=(window.THT||[]).filter(x=>x.s==c.s),q=s.q+" "+s.a,o
    CONTADORES (pedido 18/11): «Hoy x/meta» y «Total x/105». Terminado = el bloque tiene estado en S2.bst, o (progreso de antes del 17/11, sin estado)
    lo abriste y acertaste todos sus pasos alguna vez. Cada bloque terminado guarda su día en S2.mt.fd; al estrenar esto, los que ya estaban terminados
    toman el día en que se vieron por última vez (S2.seen), así lo de hoy cuenta para hoy. Meta del día: ver arriba (sin terminar / días que faltan). Racha 🔥 = días seguidos cumpliendo la meta; si hoy todavía no la cumpliste, la racha sigue viva pero gris («en riesgo») hasta medianoche, como en TikTok. Se guarda en S2.mt (localStorage "sw1"). */
-const META_FIN="2026-12-03";/* 26/11, pedido de Luca: «no voy a dar P4 en este período; la meta diaria solo con las de Lógica» → plazo = día antes del examen de Lógica (4/12). P4 se sigue estudiando para febrero: se ve aparte, sin meta. *//* plazo (19/11, pedido de Luca: al 30 de noviembre; exámenes: Lógica 4/12, Prog4 5/12); cambiar acá para mover el plazo */
+const META_FIN="2026-12-09";/* 30/11, pedido de Luca: el examen de Lógica pasó al 16/12 y quiere terminar TODAS las tarjetas una semana antes, para hacer exámenes viejos en papel la última semana → plazo 9/12 (se cuentan los días de hoy al 8/12 inclusive). *//* 26/11, pedido de Luca: «no voy a dar P4 en este período; la meta diaria solo con las de Lógica» → plazo = día antes del examen de Lógica (4/12). P4 se sigue estudiando para febrero: se ve aparte, sin meta. *//* plazo (19/11, pedido de Luca: al 30 de noviembre; exámenes: Lógica 4/12, Prog4 5/12); cambiar acá para mover el plazo */
 const mtBlq=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com");return SWC.filter(c=>!c.pk&&!c.hid&&!c.ln&&!bas(c))};
 const dAdd=(t,n)=>{const d=new Date(t+"T12:00:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
 let MTCEL=0;
@@ -421,7 +421,7 @@ function mtHoy(){if(SWM!=3)return null;const t=TD(),M=S2.mt||(S2.mt={rd:{}}),FD=
  let k=0,d=M.rd[t]?t:dAdd(t,-1);while(M.rd[d]){k++;d=dAdd(d,-1)}
  return{done,goal,ok:!!M.rd[t],stk:k,fin,tot,dl}}
 /* 26/11: la meta y los contadores «Hoy»/«Total» cuentan solo Lógica (c.s=="lg"); esta línea muestra Prog4 aparte, sin meta. */
-const LG_FIN="2026-12-03";
+const LG_FIN="2026-12-09";/* 30/11: mismo plazo que META_FIN */
 function lgBar(bar){const FD=(S2.mt||{}).fd||{},L=mtCards().filter(c=>c.s=="p4");if(!L.length)return"";const fin=L.filter(c=>FD[c.id]).length;
  return`<div class="row mut" style="margin-top:6px;gap:10px;font-size:12px"><span style="white-space:nowrap">Prog4 (para febrero, sin meta)</span>${bar(fin,L.length)}<span style="white-space:nowrap">${fin}/${L.length}</span></div>`}
 function mtBar(){const m=mtHoy();if(!m)return"";const bar=(x,n)=>`<div class="pb" style="flex:1"><i style="width:${n?Math.min(100,x/n*100):100}%"></i></div>`;
