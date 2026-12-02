@@ -209,7 +209,16 @@ const E=[
 {t:"Segundo parcial 3b",g:"(∃x)(∃y)P(x,y)",P:["(∀x)(∀y)(P(x,y)↔g(x,y)=′c)","(∃x)f(x)=′c","(∃y)(∀x)g(x,y)=′f(x)"],req:["Dos I∃"],grp:"Segundo parcial 3b"},
 {t:"h(z) =′ g(z) desde φ2",g:"h(z)=′g(z)",P:["(∀y)(P(y)→h(y)=′g(y))","P(z)"],req:[],grp:"Febrero 3b"},
 {t:"f(h(z)) =′ g(f(z))",g:"f(h(z))=′g(f(z))",P:["(∀x)f(g(x))=′g(f(x))","(∀y)(P(y)→h(y)=′g(y))","P(z)"],req:["Sustitución (RI4)","h(z) =′ g(z) desde φ2","Dar vuelta (RI2)"],grp:"Febrero 3b"},
-{t:"Febrero 3b",g:"(∃w)f(h(w))=′g(f(w))",P:["(∀x)f(g(x))=′g(f(x))","(∀y)(P(y)→h(y)=′g(y))","(∃z)P(z)"],req:["f(h(z)) =′ g(f(z))"],grp:"Febrero 3b"}];
+{t:"Febrero 3b",g:"(∃w)f(h(w))=′g(f(w))",P:["(∀x)f(g(x))=′g(f(x))","(∀y)(P(y)→h(y)=′g(y))","(∃z)P(z)"],req:["f(h(z)) =′ g(f(z))"],grp:"Febrero 3b"},
+/* 1/12 (Luca: «cambiá las tarjetas de anotaciones de cuantificadores por el formato de las de deducción natural, con huecos para armar la anotación;
+   inspirate en los exámenes»). Árboles cortos, al estilo de los 3b de los exámenes, donde cada regla de cuantificador lleva su anotación armada (anExp).
+   Reemplazan a las tarjetas n01–n16 del paquete «Práctica · anotaciones de cuantificadores». Grupo propio: entran a Principal aunque nadie los pida. */
+{t:"Anotaciones · E∀ con un término",g:"(∀y)P(f(y))",P:["(∀x)P(x)"],req:[],grp:"Anotaciones"},
+{t:"Anotaciones · E∀ e I∀",g:"(∀x)Q(x)",P:["(∀x)(P(x)→Q(x))","(∀x)P(x)"],req:[],grp:"Anotaciones"},
+{t:"Anotaciones · E∃ e I∃",g:"(∃x)Q(x)",P:["(∃x)P(x)","(∀x)(P(x)→Q(x))"],req:[],grp:"Anotaciones"},
+{t:"Anotaciones · dar vuelta los ∀",g:"(∀y)(∀x)R(x,y)",P:["(∀x)(∀y)R(x,y)"],req:["Anotaciones · E∀ e I∀"],grp:"Anotaciones"},
+{t:"Anotaciones · ¬∃ da ∀¬",g:"(∀x)¬P(x)",P:["¬(∃x)P(x)"],req:["Anotaciones · E∃ e I∃"],grp:"Anotaciones"},
+{t:"Anotaciones · ∃∀ da ∀∃",g:"(∀y)(∃x)R(x,y)",P:["(∃x)(∀y)R(x,y)"],req:["Anotaciones · dar vuelta los ∀","Anotaciones · E∃ e I∃"],grp:"Anotaciones"}];
 E.forEach(e=>{e.PA=e.P.map(pf);e.GA=pf(e.g);e.q=/[∀∃]/.test(e.P.join("")+e.g);e.eq=/=′/.test(e.P.join("")+e.g)});
 let ex=0;
 /* ---------- Estado ---------- */
@@ -225,14 +234,15 @@ const curG=()=>{const L=lf(D.S);return L.find(x=>x.id==D.cur)||L[0]};
 /* ---------- Árbol: los bloques SON el árbol (hojas arriba, raíz abajo; los huecos son metas abiertas) ---------- */
 const RN=r=>({"E¬b":"E¬","E→b":"E→","hip":""}[r]??r);
 const sup=l=>l?`<sup>${esc(l)}</sup>`:"";
+/* 1/12: la anotación (d.s / how.s) se dibuja al lado del nombre de la regla, entre paréntesis, como se escribe en el examen */
 function rd(d){if(d.r=="hip")return`<span class="pf">${d.l?"["+esc(d.f)+"]"+sup(d.l):esc(d.f)}</span>`;
- return`<div class="pt"><div class="pk">${d.c.map(rd).join("")}</div><div class="pr"><span class="pn">${esc(RN(d.r))}${sup(d.l)}</span></div><span class="pf">${esc(d.f)}</span></div>`}
+ return`<div class="pt"><div class="pk">${d.c.map(rd).join("")}</div><div class="pr"><span class="pn">${esc(RN(d.r))}${sup(d.l)}${(X=>X?`<span style="font-size:11px;font-weight:400;margin-left:4px;white-space:nowrap">(${esc(X)})</span>`:"")(d.s)}</span></div><span class="pf">${esc(d.f)}</span></div>`}
 const newSup=o=>{if(o.par==null)return[];const p=D.S.G[o.par];return o.ctx.slice(p.ctx.length).filter(x=>x.d.l)};
 const supTxt=o=>newSup(o).map(x=>"["+esc(pr(x.f))+"]"+sup(x.d.l)).join(" ");
 function rg(o,cu){const S=D.S;if(o.s=="d")return rd(o.d);
  if(!o.how){const sp=supTxt(o);return`<div class="pt">${sp?`<span class="bqsp">rama con ${sp}</span><span class="pd">⋮</span>`:""}<button class="bqh${o.id==cu?" on":""}" data-b="g" data-i="${o.id}" aria-label="Meta abierta ${esc(pr(o.g))}">${esc(pr(o.g))}</button></div>`}
  const k=[];if(o.how.fd)k.push(rd(o.how.fd));o.subs.forEach(i=>k.push(rg(S.G[i],cu)));
- return`<div class="pt"><div class="pk">${k.join("")}</div><div class="pr bqr"><span class="pn">${esc(RN(o.how.k))}${sup(o.how.l)}</span></div><span class="pf">${esc(pr(o.g))}</span></div>`}
+ return`<div class="pt"><div class="pk">${k.join("")}</div><div class="pr bqr"><span class="pn">${esc(RN(o.how.k))}${sup(o.how.l)}${(X=>X?`<span style="font-size:11px;font-weight:400;margin-left:4px;white-space:nowrap">(${esc(X)})</span>`:"")(o.how.s)}</span></div><span class="pf">${esc(pr(o.g))}</span></div>`}
 /* ---------- Paleta: el usuario elige la regla y después CADA miembro (premisas y suposición). Nada se completa solo. ---------- */
 const NG=f=>({k:"not",a:f}),BOT={k:"bot"},ISEQ=f=>f&&f.k=="at"&&f.n=="=",EQF=(a,b)=>({k:"at",n:"=",a:[a,b]});
 /* E∀ DE ABAJO HACIA ARRIBA (19/11, pedido de Luca: «uno va deduciendo desde la conclusión hacia arriba; desarmar los ∀ al derecho rompe la
@@ -393,7 +403,8 @@ function bqDraw(){if(MAPV&&!EMB)return bqMap();const S=D.S,root=S.G[0],done=root
  h+=`<div class="card" style="margin-top:10px"><div class="lbl">Meta seleccionada (tocá otro hueco para cambiar)</div><div class="qt" style="margin:4px 0">${esc(P(o.g))}</div>${(()=>{const L=[];let q=o;while(q.par!=null){newSup(q).forEach(x=>L.unshift("["+esc(P(x.f))+"]"+sup(x.d.l)));q=D.S.G[q.par]}return L.length?`<div class="mut" style="font-size:14px">En esta rama suponés: ${L.join(" ")}</div>`:""})()}
  <div class="mut" style="font-size:14px">Tengo: ${o.ctx.length?o.ctx.map(x=>`<span class="bqc">${x.d.l?"["+esc(P(x.f))+"]"+sup(x.d.l):esc(P(x.f))}</span>`).join(" "):"nada"}</div>`;
  const t=D.r&&TPL[D.r];
- if(t){const k=D.m.length,HY=o.ctx.filter(x=>x.d.l).map(x=>[`H${x.d.l}`,"["+esc(P(x.f))+"]"+sup(x.d.l)]),PR=o.ctx.filter(x=>!x.d.l).map(x=>[P(x.f),esc(P(x.f))]),kd=(t.k||[])[k]||(t.only=="ctx"?"ctx":"pool"),nsp=(t.sp||[])[k]===undefined?(["I→","I¬","RAA"].includes(D.r)&&k==0):(t.sp||[])[k]==1,L=kd=="t"?Object.keys(TMo(o)).map(x=>["T"+x,esc(x)]):kd=="ctx"?HY.concat(PR):(nsp?[]:HY.filter(h=>{const x=o.ctx.find(y=>"H"+y.d.l==h[0]);return!x||SLOK(D.r,k,o,x.f)})).concat(pool(o).filter(f=>SLOK(D.r,k,o,f)).map(f=>[P(f),esc(P(f))]));
+ if(t&&D.an)h+=`<div class="sn" style="margin-top:10px;text-align:center;overflow-x:auto">${shape(D.r,o.g,D.m,D.m.length)}</div>`+anHTML();
+ else if(t){const k=D.m.length,HY=o.ctx.filter(x=>x.d.l).map(x=>[`H${x.d.l}`,"["+esc(P(x.f))+"]"+sup(x.d.l)]),PR=o.ctx.filter(x=>!x.d.l).map(x=>[P(x.f),esc(P(x.f))]),kd=(t.k||[])[k]||(t.only=="ctx"?"ctx":"pool"),nsp=(t.sp||[])[k]===undefined?(["I→","I¬","RAA"].includes(D.r)&&k==0):(t.sp||[])[k]==1,L=kd=="t"?Object.keys(TMo(o)).map(x=>["T"+x,esc(x)]):kd=="ctx"?HY.concat(PR):(nsp?[]:HY.filter(h=>{const x=o.ctx.find(y=>"H"+y.d.l==h[0]);return!x||SLOK(D.r,k,o,x.f)})).concat(pool(o).filter(f=>SLOK(D.r,k,o,f)).map(f=>[P(f),esc(P(f))]));
   h+=`<div class="sn" style="margin-top:10px;text-align:center;overflow-x:auto">${shape(D.r,o.g,D.m,k)}</div>
   ${t.ay?`<div class="mut" style="font-size:14px">${esc(t.ay)}</div>`:""}<div class="lbl">${esc(t.m[k])}</div>${L.length>8?`<input id="bqsr" type="search" autocomplete="off" placeholder="Buscá: escribí parte de la fórmula (p. ej. g(z)=h(z), p->q)" style="width:100%;box-sizing:border-box;margin:4px 0 8px;padding:10px;font-size:16px">`:""}<div class="row" style="flex-wrap:wrap;gap:6px">${L.map(([v,lab])=>`<button class="btn chip${v[0]=="H"?" bqhy":""}" data-b="m" data-v="${esc(v)}" data-n="${esc(BQNZ(v))}">${lab}</button>`).join("")||'<span class="mut">No tenés hipótesis.</span>'}</div>
   <div class="row" style="gap:8px">${k?'<button class="btn ghost" data-b="mb">Borrar último</button>':""}<button class="btn ghost" data-b="cx">Cancelar</button></div>`}
@@ -402,7 +413,37 @@ function bqDraw(){if(MAPV&&!EMB)return bqMap();const S=D.S,root=S.G[0],done=root
  OUT().innerHTML=h;const s=OUT().querySelector(".bqh.on");if(s)try{s.scrollIntoView({block:"nearest",inline:"center"})}catch(_){}}
 const ctxTxt=o=>o.ctx.map(x=>P(x.f)).join(", ")||"nada";
 /* aplicar cuando están todos los miembros */
+/* ANOTACIÓN ARMADA DENTRO DEL ÁRBOL (1/12, Luca: «quiero basarme en las tarjetas de deducción natural: al llenar los huecos de antecedentes, que haya
+   también huecos para ARMAR la anotación; cambiá las tarjetas de anotaciones por este formato»; regla del skill: lo que en el examen se escribe se
+   arma con fichas). Cuando una regla de cuantificador (E∀, I∃, I∀, E∃) ya tiene sus antecedentes bien elegidos (chk ok), antes de aplicarla se
+   arma la anotación pieza por pieza, como se escribe en el examen:
+     E∀ / I∃: término · «libre para» · variable · «en φ»      I∀ / E∃: variable · «∉ FV(» · dónde se mira
+   Cada pieza tiene distractores con su razón (la variable equivocada, la condición de otra regla, la fórmula entera en vez de φ, otro lugar). Un
+   error cuenta como error del árbol y se registra con su concepto («Lógica · deducción · anotación: …»). Al terminar se aplica la regla como
+   siempre: si la condición no se cumple, el árbol lo rechaza con su explicación (así también se practica decidir si es válido). */
+function anExp(r,o,M){const P_=pr,vs=f=>[...new Set([...fv(f)])],T=Object.keys(TMo(o)),pick=(a,n)=>a.slice(0,n),
+  L=(t,x,phi,whole,inst)=>{const ot=pick(T.filter(z=>z!=t&&z!=x),2),ov=pick([...new Set(vs(phi).concat(T.filter(z=>/^[a-z]$/.test(z))))].filter(z=>z!=x&&z!=t),2);
+   return[{sn:"el término",ok:t,w:`El término es lo concreto que ocupa el lugar de ${x}: compará la fórmula con cuantificador y la sin él; lo que aparece donde estaba ${x} es ${t}.`,d:(t==x?[]:[[x,`${x} es la variable del cuantificador, no el término. En «t libre para x», x es siempre la variable del ∀/∃.`]]).concat(ot.filter(z=>z!=x).map(z=>[z,`Ese no es el término de este paso: en el lugar de ${x} aparece ${t}.`]))},
+    {sn:"la condición",ok:"libre para",w:`${r} pone o saca un término: lo que puede fallar es que quede atrapado por un cuantificador de adentro.`,d:[["∉ FV(","«∉ FV» es para I∀ y E∃, que no ponen términos."]]},
+    {sn:"la variable",ok:x,w:`La variable del cuantificador que ${r=="E∀"?"se saca":"se pone"}.`,d:(ov.length?ov:[x=="y"?"z":"y"]).map(z=>[z,`La condición es sobre la variable del cuantificador, ${x}.`])},
+    {sn:"dónde se mira",ok:"en "+P_(phi),w:`φ es lo de adentro del cuantificador: ahí están las ${x} que se reemplazan. Se mira si alguna está bajo un ∀ o ∃ de una variable de ${t}.`,d:[["en "+P_(whole),"Es la fórmula entera, con el cuantificador; φ es lo de adentro."]].concat(P_(inst)!=P_(phi)?[["en "+P_(inst),"Esa ya tiene el término puesto; se mira φ, donde está "+x+"."]]:[]).concat([["FV(hipótesis abiertas)","Eso se mira en I∀ y E∃."]])}]},
+  F=(x,e)=>{const ov=pick(T.filter(z=>/^[a-z]$/.test(z)&&z!=x),2);return[{sn:"la variable",ok:x,w:e?`El testigo: la variable del ∃ que se usa.`:`La variable que se generaliza.`,d:ov.map(z=>[z,`La condición es sobre la variable del cuantificador, ${x}.`]).concat(ov.length?[]:[["c","Una constante nunca es libre ni ligada: la condición es sobre "+x+"."]])},
+   {sn:"la condición",ok:"∉ FV(",w:e?"E∃ no pone términos: pide que el testigo no se escape.":"I∀ no pone términos: pide que ninguna suposición hable de "+x+".",d:[["libre para","«Libre para» es para E∀ e I∃, que ponen o sacan un término."]]},
+   e?{sn:"dónde se mira",ok:"la conclusión y las otras hipótesis abiertas)",w:`El testigo ${x} no puede salir en la conclusión ni estar descrito por otra hipótesis abierta. La [φ] que se cancela no cuenta: es la que define al testigo.`,d:[["hipótesis abiertas)","Falta la conclusión: E∃ también mira la conclusión."],["la hipótesis que se cancela)","Esa habla del testigo siempre: es la que se cancela, no cuenta."]]}
+    :{sn:"dónde se mira",ok:"hipótesis abiertas)",w:`Las hojas sin cancelar de arriba del paso (incluidas las premisas): si alguna tiene ${x} libre, lo derivado depende de una suposición sobre ${x} y no se puede generalizar. Una hoja ya cancelada no cuenta.`,d:[["la conclusión y las otras hipótesis abiertas)","Eso es E∃, que además mira la conclusión."],["la fórmula de arriba)",`Ahí ${x} está siempre: es la que se generaliza.`]]}]};
+ if(r=="E∀"){const f=M[0].f,t=M[1].t;return L(t,f.v,f.a,f,sb(f.a,f.v,TPm()[t]))}
+ if(r=="I∃"){const g=o.g,t=M[0].t;return L(t,g.v,g.a,g,sb(g.a,g.v,TPm()[t]))}
+ if(r=="I∀")return F(o.g.v,0);if(r=="E∃")return F(M[0].f.v,1);return null}
+function anHTML(){const A=D.an,X=A.exp,i=A.pos,cur=X[i],sh=X.map((p,j)=>j<i?`<b>${esc(p.ok)}</b>`:j==i?'<span style="border:2px solid var(--ac);border-radius:6px;padding:0 6px">?</span>':"?").join(" "),
+  O=[cur.ok].concat(cur.d.map(d=>d[0])).filter((v,j,a)=>a.indexOf(v)==j).sort((a,b)=>a.localeCompare(b));
+ return `<div class="lbl" style="margin-top:10px">Anotación de ${esc(A.r)}: armala pieza por pieza, como en el examen</div><div class="qt" style="margin:6px 0;font-size:17px">${sh}</div><div class="lbl">${esc(cur.sn)}</div><div class="row" style="flex-wrap:wrap;gap:6px">${O.map(t=>`<button class="btn chip" data-b="an" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div><div class="row" style="gap:8px"><button class="btn ghost" data-b="cx">Cancelar</button></div>`}
+function anTap(v){const A=D.an,cur=A.exp[A.pos],cp="Lógica · deducción · anotación: "+cur.sn;
+ if(v==cur.ok){if(typeof cpCount=="function")cpCount(cp,true);A.pos++;D.fb="";if(A.pos>=A.exp.length){D.an=null;D.anOK=1;D.r=A.r;D.m=A.M;try{bqDo()}finally{D.anOK=0}return}return bqDraw()}
+ const d=cur.d.find(x=>x[0]==v);if(typeof cpCount=="function")cpCount(cp,false);if(EMB)EMB.err++;
+ logA("bq","lg","Anotación de "+A.r,false,{q:"Anotación de "+A.r+" · "+cur.sn,x:E[ex].t,p:v,a:cur.ok+" — "+cur.w});
+ D.fb=`<div class="fb no"><b>«${esc(v)}» no va.</b> ${esc(d?d[1]:"")} <b>Va «${esc(cur.ok)}»:</b> ${esc(cur.w)}</div>`;bqDraw()}
 function bqDo(){const o=curG(),r=D.r,M=D.m,c=chk(r,o,M),info={q:"Meta: "+P(o.g)+" · Tengo: "+ctxTxt(o),x:E[ex].t,p:TPL[r].n+": "+M.map(MS).join(" ; ")};D.r=null;D.m=[];
+ if(c.ok&&QR.includes(r)&&!D.anOK){const X=anExp(r,o,M);if(X){D.an={r,M,exp:X,pos:0};D.r=r;D.m=M;D.fb="";return bqDraw()}}/* 1/12: primero se arma la anotación (anExp) */
  if(!c.ok){D.fb=`<div class="fb no"><b>No encaja.</b> ${esc(c.m)}<div class="hn" style="margin-top:8px">💡 ${esc(bqHint(o))}</div></div>`;if(EMB)EMB.err++;logA("bq","lg",TPL[r].n,false,Object.assign(info,{a:bqHint(o),x:c.m}));D.fb+=bqNote();return bqDraw()}
  const S1=structuredClone(D.S),o1=S1.G[o.id];let res=null;
  if(r=="hip"){const m=M[0],x=m.hyp?o1.ctx.find(y=>y.d.l==m.hyp):o1.ctx.find(y=>!(y.d.r=="hip"&&y.d.l)&&eq(y.f,o1.g));if(!x){D.fb=`<div class="fb no"><b>No encaja.</b> ${esc(P(o1.g))} no es una premisa del ejercicio: si es una suposición, elegila con sus corchetes.</div>`;if(EMB)EMB.err++;logA("bq","lg","Hipótesis",false,Object.assign(info,{a:"elegir la suposición con corchetes",x:"hoja sin corchetes"}));D.fb+=bqNote();return bqDraw()}sol(S1,o1,x.d)}
@@ -489,12 +530,13 @@ function bqCopy(){const t=bqTxt();D.cp=t;try{navigator.clipboard.writeText(t).th
 function bqNS(){if(EMB){EMB.err++;EMB.ns++}const o=curG(),hn=bqHint(o),th=(typeof swTeo=="function"?swTeo({s:"lg",g:"",ctx:""},{q:hn+" "+P(o.g),a:"",x:""}):"")+(window.TEMATEO?TEMATEO("lg3"):"");/* 18/11: + la teoría de las series de deducción */
  D.fb=`<div class="fb no"><b>Pista:</b> ${esc(hn)}${th}</div>`;logA("bq","lg","No sé",false,{q:"Meta: "+P(o.g)+" · Tengo: "+ctxTxt(o),x:E[ex].t,a:hn,p:"No sé",ns:1});D.fb=(D.fb||"")+bqNote();bqDraw()}
 V.addEventListener("click",ev=>{if(EMB?!EMB.el.contains(ev.target):TAB!=6)return;const b=ev.target.closest("[data-b]");if(!b)return;const w=b.dataset.b;
- if(w=="g"){D.cur=+b.dataset.i;D.r=null;D.m=[];D.fb="";bqDraw()}
+ if(w=="g"){D.cur=+b.dataset.i;D.r=null;D.m=[];D.an=null;D.fb="";bqDraw()}
  else if(w=="r"){D.r=b.dataset.v;D.m=[];D.fb="";if(!TPL[D.r].m.length)bqDo();else bqDraw()}
  else if(w=="m"){const o=curG(),v=b.dataset.v;let m;if(v[0]=="H"){const x=o.ctx.find(y=>y.d.l==v.slice(1));m={f:x.f,hyp:x.d.l}}else if(v[0]=="T"&&v.length>1&&TMo(o)[v.slice(1)]&&(TPL[D.r].k||[])[D.m.length]=="t")m={t:v.slice(1),f:{k:"at",n:v.slice(1),a:[]}};else m={f:pool(o).concat(o.ctx.map(x=>x.f)).find(x=>P(x)==v)};D.m.push(m);if(D.m.length>=TPL[D.r].m.length)bqDo();else bqDraw()}
  else if(w=="mb"){D.m.pop();bqDraw()}
- else if(w=="cx"){D.r=null;D.m=[];bqDraw()}
- else if(w=="un"&&D.H.length){D.S=D.H.pop();D.fb="";D.r=null;D.m=[];bqDraw()}
+ else if(w=="an")anTap(b.dataset.v);
+ else if(w=="cx"){D.r=null;D.m=[];D.an=null;bqDraw()}
+ else if(w=="un"&&D.H.length){D.S=D.H.pop();D.fb="";D.r=null;D.m=[];D.an=null;bqDraw()}
  else if(w=="rs"){D=nw(ex);bqDraw()}
  else if(w=="ns")bqNS();
  else if(w=="mp"){MAPV=MAPV?0:1;D.mg=null;bqDraw()}
@@ -509,7 +551,7 @@ V.addEventListener("click",ev=>{if(EMB?!EMB.el.contains(ev.target):TAB!=6)return
 /* Deslizar: los ejercicios intermedios (los que son previa de otro, y los patrones de contradicción) son tarjetas «Árbol · …» */
 /* Se quitan también las series de Lógica que se crean después de logica.js (PORT de Repaso, etc.): Lógica en Deslizar = solo árboles */
 for(let i=SWC.length-1;i>=0;i--)if(SWC[i].s=="lg"&&!SWC[i].bqx&&!SWC[i].keep&&!SWC[i].arch)SWC.splice(i,1);
-{const RQ=new Set(E.flatMap(x=>x.req));E.filter(x=>RQ.has(x.t)||x.grp=="Patrones de contradicción").forEach(x=>{const c=sw("lg","Árbol · "+x.t,null,[st("Armá el árbol",x.t,"—","")]);c.bqx=x.t;SWC.push(c)})}
+{const RQ=new Set(E.flatMap(x=>x.req));E.filter(x=>RQ.has(x.t)||x.grp=="Patrones de contradicción"||x.grp=="Anotaciones").forEach(x=>{const c=sw("lg","Árbol · "+x.t,null,[st("Armá el árbol",x.t,"—","")]);c.bqx=x.t;SWC.push(c)})}
 return{bqOpen,bqEmbed,req:t=>{const x=E.find(y=>y.t==t);return x?x.req:[]},_go:(t,all)=>{if(all)ST.done=Object.fromEntries(E.map(x=>[x.t,1]));const i=E.findIndex(x=>x.t==t);ex=i;D=nw(i);bqDraw()},_reset:()=>{ST.done={};ex=0;D=nw(0);bqDraw()}};/* _go/_reset: solo para pruebas */
 
 })();
