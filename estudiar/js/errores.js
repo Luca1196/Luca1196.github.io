@@ -69,10 +69,10 @@ V.addEventListener("click",ev=>{if(TAB!=5)return;const b=ev.target.closest("[dat
    - Si la nota se edita después de enviada, se actualiza el mismo issue (e.gi = número de issue, e.gn = texto enviado). Se guarda en err1. */
 const GHR="Luca1196/Luca1196.github.io";let GHT=null,GHB=0,GHM="";
 const ghTok=()=>{try{return localStorage.getItem("gh1")||""}catch(e){return""}};
-const ghPend=()=>E1.log.filter(e=>e.note&&e.gn!==e.note);
+const ghPend=()=>E1.log.concat(E1.nt||[]).filter(e=>e.note&&e.gn!==e.note);/* 3/12: también las notas sin error (E1.nt) */
 const ghBody=e=>{const cut=(t,n)=>{t=String(t||"");return t.length>n?t.slice(0,n)+"…":t};
  return[`**Fecha:** ${new Date(e.t).toLocaleString("es-UY")} · **Sección:** ${WN[e.w]||e.w} · **Materia:** ${SN[e.s]||e.s}`,`**Bloque:** ${e.g}${e.n?" · paso "+e.n:""}`,
-  "","**Nota de Luca:**",...String(e.note).split("\n").map(l=>"> "+l),"",`**Pregunta:** ${cut(e.q,1500)}`,`**Correcta:** ${cut(e.a,800)}`,e.ns?"**Respondió:** No sé (falta teoría)":`**Eligió:** ${cut(e.p,800)}`,
+  "","**Nota de Luca:**",...String(e.note).split("\n").map(l=>"> "+l),"",`**Pregunta:** ${cut(e.q,1500)}`,e.a?`**Correcta:** ${cut(e.a,800)}`:"",e.ns?"**Respondió:** No sé (falta teoría)":e.p?`**Eligió:** ${cut(e.p,800)}`:"**Sin error:** nota sobre la tarjeta",
   e.x?"\n<details><summary>Contexto de la tarjeta</summary>\n\n```\n"+cut(e.x,3000)+"\n```\n</details>":"",
   "","---","Para la IA: decidir si es un error de Luca (se explica) o un defecto de la tarjeta (se corrige), según el skill practica-tipo-duolingo."].join("\n")};
 async function ghSync(){const tk=ghTok();if(!tk||GHB||!navigator.onLine)return;const P=ghPend();if(!P.length)return;GHB=1;
@@ -131,7 +131,7 @@ const mkTxt=()=>{const K=Object.keys(S2.mk||{});if(!K.length)return"";
    - conceptos que cambiaron: % de fichas bien antes → ahora (con al menos 3 fichas en cada lado);
    - flashcards: calificaciones por categoría (Fácil = «lo puedo explicar»).
    El registro empezó el 30/11: antes de esa fecha solo existen los totales sin fecha (E1.cp). */
-const acTxt=()=>{if(!E1.crd&&!E1.cpd&&!E1.fgd)return"";const t=new Date(),d3=new Date(t.getTime()-2*864e5).toLocaleDateString("en-CA"),side=d=>d>=d3?1:0,pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+const acTxt=()=>{if(!E1.crd&&!E1.cpd&&!E1.fgd&&!(E1.nt||[]).length)return"";const t=new Date(),d3=new Date(t.getTime()-2*864e5).toLocaleDateString("en-CA"),side=d=>d>=d3?1:0,pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
  const byId={};SWC.forEach(c=>byId[c.id]=c);if(typeof FLC!="undefined")FLC.forEach(f=>byId[f.id]={id:f.id,s:"lg",g:"Flashcards · "+f.c,tm:"fl"});
  const T={},P={};Object.entries(E1.crd||{}).forEach(([d,x])=>Object.entries(x).forEach(([id,[cl,sg]])=>{const c=byId[id];if(!c||c.s!="lg")return;const tk=TMN[tema(c)]||tema(c),pk=c.g.split(" · ").slice(0,2).join(" · "),i=side(d);
   [[T,tk],[/lg2|lg4/.test(tema(c))?P:null,pk]].forEach(([M,k])=>{if(!M)return;const z=M[k]||(M[k]=[[0,0,0],[0,0,0]]);z[i][0]+=cl;z[i][1]++;z[i][2]+=sg})}));
@@ -150,5 +150,6 @@ const acTxt=()=>{if(!E1.crd&&!E1.cpd&&!E1.fgd)return"";const t=new Date(),d3=new
  const TT={};Object.entries(E1.crd||{}).forEach(([d,x])=>{const z=TT[d]||(TT[d]=[0,0,0,0]);Object.values(x).forEach(([cl,sg])=>{z[0]++;z[1]+=Math.min(300,sg||0)})});
  Object.entries(E1.ftd||{}).forEach(([d,[n,sg]])=>{const z=TT[d]||(TT[d]=[0,0,0,0]);z[2]+=n;z[3]+=sg});
  const dd=Object.keys(TT).sort().slice(-7);if(dd.length){o+="\n## Tiempo de estudio por día (frente a las tarjetas; registro desde el 30/11)\n";dd.forEach(d=>{const[a,b,c,e]=TT[d];o+=`- ${d}: ${Math.round((b+e)/60)} min · ${a} tarjetas (${Math.round(b/60)} min) · ${c} flashcards (${Math.round(e/60)} min)\n`})}
+ const NT=(E1.nt||[]).filter(e=>e.note&&e.t>(E1.exp||0));if(NT.length){o+="\n## Notas sin error (en tarjetas o flashcards)\n";NT.forEach(e=>o+=`[${e.g}]\n  ${e.q?("P: "+String(e.q).slice(0,200)+"\n  "):""}NOTA DE LUCA: ${e.note}\n`)}/* 3/12 */
  return o};
 {const _t=erTxt;erTxt=all=>{const o=_t(all),i=o.indexOf("\n## Conceptos flojos");return i<0?o+acTxt():o.slice(0,i)+acTxt()+o.slice(i)}}
