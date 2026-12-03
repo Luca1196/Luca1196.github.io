@@ -215,6 +215,7 @@ const blkFin=b=>{const B=BST();return B[b.id]==1||(b.then&&B[b.then.id]==1)||pcC
 const tokOk=t=>!!((S2.bqok||{})[t]||(typeof TOKSEED=="function"&&TOKSEED(t))||(tokProv()[t]&&blkFin(tokProv()[t])));
 /* SFORCE: bloque elegido en la pestaña Árbol (arbol.js): sale primero, con la misma lógica de inicio que un bloque elegido por el orden normal */
 let SFORCE=null;
+const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
 function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
  if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];return swStartBlk(f)}
  if(SPACK.length&&TAB==3){const c=SPACK.shift();return{c,i:0,only:false,built:[],err:0}}
@@ -230,6 +231,11 @@ function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
     algo disponible) que hace más tiempo que no sale (S2.tls), y adentro de ese tema rige lo de siempre: nuevos → con errores → sin errores. */
  /* CONVIVENCIA CON «NUEVOS PRIMERO» (19/11, Luca eligió esta opción): la rotación se hace solo entre los temas que todavía tienen bloques NUEVOS
     disponibles; recién cuando ningún tema tiene nada nuevo se rota entre todos. Así nunca se repite un bloque mientras quede uno sin ver en otro tema. */
+ /* EJERCICIOS DE EXAMEN PRIMERO (3/12, Luca: «quiero priorizar ejercicios de tipo examen; siento que sobran muchas tarjetas que no sirven»).
+    En Lógica, mientras quede un paquete NUEVO de examen o parcial disponible (Feb24, Dic23, 1P26…), solo salen esos; los conceptos y pruebas que
+    usan entran igual como .pre al empezar cada uno. Las prácticas, el teórico y los árboles sueltos quedan para después. Convive con la rotación de
+    temas (se rota entre los temas que tienen examen nuevo) y con «nuevos primero» (solo afecta a los nuevos). */
+ if(SF=="all"){const EX=CW.filter(c=>c.s=="lg"&&!blkTier(c)&&EXRX.test(c.g||""));if(EX.length)CW=EX}
  if(SF=="all"&&CW.length){const TT={};CW.forEach(c=>{(TT[tema(c)]=TT[tema(c)]||[]).push(c)});let ks=Object.keys(TT);const kn=ks.filter(k=>TT[k].some(c=>!blkTier(c)));if(kn.length)ks=kn;if(Object.keys(TT).length>1){const ls=S2.tls||{},w=k=>ls[k]||Math.random();CW=TT[ks.sort((a,b)=>w(a)-w(b))[0]]}}
  if(CW.length){const tm=Math.min(...CW.map(blkTier)),L=CW.filter(c=>blkTier(c)==tm);pool=L.filter(c=>arF(c)&&c.id!=SLAST&&swTop(c)!=SLT);if(!pool.length)pool=L.filter(c=>c.id!=SLAST);if(!pool.length)pool=L}
  /* filtro de un tema sin nada disponible (p. ej. DCD antes de aprobar sus diagramas): se entra igual por el comienzo de cada cadena de ese tema */
