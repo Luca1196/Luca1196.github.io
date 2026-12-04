@@ -487,7 +487,9 @@ function bqHint(o){const g=o.g,c=o.ctx.map(x=>x.f),I={and:"I∧",imp:"I→",not:
 }
  {const h4=ri4h();if(h4)return h4}
  {const bi=c.find(f=>f.k=="iff"&&(eq(f.l,g)||eq(f.r,g)));if(bi)return`Tenés ${P(bi)}: E↔ con ${P(bi)} y ${P(eq(bi.r,g)?bi.l:bi.r)} da ${P(g)}.`}
- {const xe=c.find(f=>f.k=="ex"&&!c.some(h=>eq(h,f.a)));if(xe)return`Tenés ${P(xe)}: E∃ primero (suponés ${P(xe.a)} y en esa rama probás ${P(g)}).`}
+ {const xe=c.find(f=>f.k=="ex"&&!c.some(h=>eq(h,f.a)));if(xe){/* 4/12 (nota #130 de Luca: la pista decía «E∃ primero» con la meta P(x), que tiene x libre, y E∃ lo prohíbe; la pista se contradecía con la corrección). Si la variable del ∃ está libre en la meta, la pista explica que E∃ no puede concluirla y que va más abajo. */
+  if(fv(g).has(xe.v))return`${P(g)} tiene ${xe.v} libre, así que E∃ con ${P(xe)} NO puede concluirla (E∃ pide ${xe.v} ∉ FV de la conclusión). E∃ va más abajo, sobre una meta sin ${xe.v} libre; dentro de esa rama ${P(xe.a)} es una hipótesis.`;
+  return`Tenés ${P(xe)}: E∃ primero (suponés ${P(xe.a)} y en esa rama probás ${P(g)}).`}}
  if(g.k=="ex"){const TM=TPm(),TT=(E[ex].T||[]).map(x=>TM[x]).filter(Boolean).concat(Object.values(TM)),/* los testigos extra del ejercicio (e.T) van primero */ok=(h,d)=>h.k=="ex"?d<2&&TT.some(u=>ok(sb(h.a,h.v,u),d+1)):c.some(f=>eq(f,h))||appears(h),t=TT.find(u=>ok(sb(g.a,g.v,u),0));
   if(t)return`Para ${P(g)}: I∃ con testigo ${pt(t)} (arriba queda ${P(sb(g.a,g.v,t))}).`}
  if(g.k=="at"&&!c.some(f=>(f.k=="iff"||f.k=="imp")&&atoms(f).has(g.n))){for(const f of c){if(f.k!="all")continue;const{V,b}=strip(f);let m={};if(!subF(b).some(x=>{m={};return x!==b&&mf(x,g,V,m)}))continue;
