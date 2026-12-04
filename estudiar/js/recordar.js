@@ -11,6 +11,10 @@
  {s:"lg",k:"modelar (M ⊨ Γ)",re:/⊨ ?Γ|Mod\(|modelo de Γ|modela/,d:"M ⊨ Γ: TODAS las fórmulas de Γ son verdaderas en M. Mod(Γ) = las estructuras que lo modelan.",src:/Mod, Th y Cons/},
  {s:"lg",k:"Th y Cons",re:/Th\(|Cons\(/,d:"Th(K): lo verdadero en todas las estructuras de K. Cons(Γ): lo que se deriva de Γ. Cons(Γ) = Th(Mod(Γ)).",src:/Mod, Th y Cons/},
  {s:"lg",k:"consistente",re:/consistent/i,d:"Consistente ⇔ no deriva ⊥ ⇔ (corrección y completitud) EXISTE una valuación o estructura que lo satisface: alcanza con una.",src:/consistente e inconsistente/},
+ /* 4/12 (notas #137 y #138 de Luca: «en el Recordá no aparece maximal solo»; «aún no recuerdo fácilmente la definición de completo») */
+ {s:"lg",k:"completo",re:/complet[oa]\b/,d:"Completo: para TODA φ, Γ ⊢ φ o Γ ⊢ ¬φ (lo DERIVA). Si es consistente, equivale a tener un solo modelo.",src:/^Lógica · flash/},
+ {s:"lg",k:"maximal",re:/maximal/i,d:"Maximal: consistente y no se puede agrandar ⇔ para TODA φ, φ ∈ Γ o ¬φ ∈ Γ (lo TIENE adentro). Maximal = completo + teoría.",src:/^Lógica · flash/},
+ {s:"lg",k:"teoría",re:/teoría/i,d:"Teoría: Cons(Γ) ⊆ Γ, todo lo que deriva ya está adentro.",src:/^Lógica · flash/},
  {s:"lg",k:"consistente maximal",re:/maximal/i,d:"Consistente maximal: consistente y, para cada φ, está φ o está ¬φ. El típico: {φ | v(φ) = 1}.",src:/· consistente maximal$/},
  {s:"p4",k:"numeración",re:/^\s*\d+(\.\d+)*\*?:$/,d:"El número lo define quién ENVÍA: lo que manda el receptor del mensaje k va k.1, k.2…; si se repite por cada elemento, lleva *.",src:/Numeración/},
  {s:"p4",k:"estereotipo",re:/«(association|local|parameter|global)»/,d:"El estereotipo dice de dónde sacó el emisor al receptor: por una flecha «association», de un find/create/next «local», de un parámetro «parameter».",src:/estereotipo/i},
@@ -24,7 +28,9 @@
   E1.log.slice(-600).forEach(e=>{if(!e.s)return;const t=[e.a||""].join("\n");/* del historial, solo la respuesta correcta que faltó */GLO.forEach(G=>{if(G.s!=e.s)return;if(t.split(/[\n\[\]]/).some(z=>G.re.test(z.trim()))||G.re.test(t))w[G.k]=Math.min(6,(w[G.k]||0)+1)})});S2.glv=1;SV2()};
  const hit=(g,ok)=>{if(SWM!=3)return;BYG=BYG||byG();const c=BYG[g];if(!c)return;const w=W();GLO.forEach(G=>{if(!has(c,G))return;w[G.k]=ok?Math.max(0,(w[G.k]||0)-1):Math.min(6,(w[G.k]||0)+2)})};
  const _l=logA;logA=function(w,s,g,ok,info){_l.apply(this,arguments);try{if(w=="sw")hit(g,ok)}catch(e){}};
- const box=c=>{const w=W(),L=GLO.filter(G=>w[G.k]>0&&!G.src.test(c.g)&&has(c,G)).sort((a,b)=>w[b.k]-w[a.k]).slice(0,3);
+ /* 4/12: completo, maximal y teoría arrancan flojos (notas #137 y #138) */
+ const seed2=()=>{if(S2.glv2)return;const w=W();["completo","maximal","teoría"].forEach(k=>w[k]=Math.max(w[k]||0,4));S2.glv2=1;SV2()};
+ const box=c=>{seed2();const w=W(),L=GLO.filter(G=>w[G.k]>0&&!G.src.test(c.g)&&has(c,G)).sort((a,b)=>w[b.k]-w[a.k]).slice(0,3);
   return L.length?`<div class="th" id="glo" style="margin:8px 0"><b>📌 Recordá</b>${L.map(G=>`<div style="margin-top:4px"><b>${esc(G.k)}:</b> ${esc(G.d)}</div>`).join("")}</div>`:""};
- const _d=swDraw;swDraw=function(){_d.apply(this,arguments);try{if(TAB!=3||!SW||!SW.c||SW.recap)return;seed();const q=V.querySelector("#swc .qt")||V.querySelector(".swc .qt");if(q&&!V.querySelector("#glo"))q.insertAdjacentHTML("beforebegin",box(SW.c))}catch(e){}};
+ const _d=swDraw;swDraw=function(){_d.apply(this,arguments);try{if(TAB!=3||!SW||!SW.c||SW.recap)return;seed();const q=V.querySelector("#swc .lgl")||V.querySelector("#swc .qt")||V.querySelector(".swc .qt");/* 4/12: antes de la letra (Lógica), así la letra queda pegada a las fichas */if(q&&!V.querySelector("#glo"))q.insertAdjacentHTML("beforebegin",box(SW.c))}catch(e){}};
  window.GLO=GLO})();
