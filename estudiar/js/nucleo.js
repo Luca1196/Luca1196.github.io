@@ -318,6 +318,8 @@ function swTile(i){const u=SW;if(!u||!u.c.bld||u.ans)return;const c=u.c,b=u.bs,X
  if(!ns&&e.k!="n"&&/^\d[\d.]*\*?:$/.test(t.t)){const nt=X.find((x,q)=>q>b.p&&x.k=="n"&&!b.pl.includes(x));
   if(nt&&nt.t==t.t){b.used[i]=1;b.pl.unshift(nt);b.m=null;b.src=null;b.hl=null;SV2();swDraw();return}if(nt)e=nt}
  if(!ns&&e.fr&&t.t!=e.t){const j=X.findIndex((x,q)=>q>b.p&&x.fr&&x.t==t.t&&!frChk(x,b.pl,X));if(j>=0){X[b.p]=X[j];X[j]=e;e=X[b.p]}}
+ /* 4/12: con el banco completo a la vista (Lógica), tocar la ficha correcta de un casillero que viene después NO es error: se avisa qué casillero va ahora. */
+ if(!ns&&e.sl&&t.sl&&t.sl!=e.sl&&t.t!=e.t&&X.some(x=>x.sl==t.sl&&x.t==t.t&&!b.pl.includes(x))){b.m=["Todavía no","Esa ficha va más adelante. Ahora va «"+e.sn+"»."];swDraw();return}
  if((t.t!=e.t||ns)&&!(ns&&b.show)){const ph=b.pl.map((x,i)=>(i&&!x.g?" ":"")+x.t).join("");b.e++;SCOMBO=0;S2.box[k]=0;
   if(b.e==1&&!c.kq)SRETRY.push({c,i:0,due:SUN+8});
   cpCount(cpOf(c,e,SG),false);logA("sw",c.s,c.g,false,{q:bldQ(c),x:c.ctx,a:(ph+" ["+e.t+"]").trim(),p:ns?"No sé":(ph+" ["+t.t+"]").trim(),ns:ns?1:0,ms:Date.now()-(u.ts||Date.now()),rp:u.only?1:0,n:1,cp:cpOf(c,e,SG)});
