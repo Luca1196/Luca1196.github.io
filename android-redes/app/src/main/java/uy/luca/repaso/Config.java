@@ -10,8 +10,19 @@ final class Config {
     static final String URL_ESTUDIO = "https://luca1196.github.io/estudiar/";
 
     /** Minutos seguidos en redes antes de abrir la página de estudio. */
-    static final int LIMITE_MIN = 3;
-    static final long LIMITE_MS = LIMITE_MIN * 60 * 1000L;
+    /** Minutos seguidos en redes antes de interrumpir (se cambia desde la app). */
+    static final int LIMITE_DEFECTO = 3;
+    static final String KEY_LIMITE = "limiteMin";
+    static final String KEY_ULTIMO_DISPARO = "ultimoDisparo";
+
+    static int limiteMin(android.content.Context c) {
+        return c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+                .getInt(KEY_LIMITE, LIMITE_DEFECTO);
+    }
+
+    static long limiteMs(android.content.Context c) {
+        return limiteMin(c) * 60 * 1000L;
+    }
 
     /** Segundos fuera de las redes que se toleran sin reiniciar el contador. */
     static final long TOLERANCIA_MS = 20 * 1000L;

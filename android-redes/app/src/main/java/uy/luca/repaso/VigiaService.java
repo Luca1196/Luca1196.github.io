@@ -50,7 +50,6 @@ public class VigiaService extends Service {
     private boolean consultando = false;
     private long ultimaEnRedes = 0;
     private boolean cuentaVisible = false;
-    private long entradaRedes = 0;
     private WindowManager wm;
     private View tapa = null;
 
@@ -83,7 +82,7 @@ public class VigiaService extends Service {
         Notification n = new Notification.Builder(this, CANAL_FIJO)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
                 .setContentTitle("Repaso redes activo")
-                .setContentText("TikTok, Instagram y X: " + Config.LIMITE_MIN + " min seguidos → a estudiar")
+                .setContentText("TikTok, Instagram y X: " + Config.limiteMin(this) + " min seguidos → a estudiar")
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
@@ -121,10 +120,16 @@ public class VigiaService extends Service {
                     Diag.anotar(this, "→ " + pkg, e.getTimeStamp());
                     boolean antes = appActual != null && Config.REDES.contains(appActual);
                     boolean ahoraRed = Config.REDES.contains(pkg);
-                    // Hora real (del registro de uso) en que entraste o saliste de las redes:
-                    // si el sistema congela la app, al despertar el cálculo sigue siendo correcto.
-                    if (!antes && ahoraRed) entradaRedes = e.getTimeStamp();
-                    if (antes && !ahoraRed) ultimaEnRedes = e.getTimeStamp();
+                    long t = e.getTimeStamp();
+                    // El contador se arma con las horas reales del registro de uso. Al (re)iniciarse el
+                    // servicio se repasa la última hora, así que retoma donde estaba aunque Honor lo cierre.
+                    if (!antes && ahoraRed) {
+                        if (inicioRacha == 0 || t - ultimaEnRedes > Config.TOLERANCIA_MS) {
+                            inicioRacha = Math.max(t, ultimoDisparo());
+                            Diag.anotar(this, "contador inicia (" + pkg + ")", inicioRacha);
+                        }
+                    }
+                    if (antes && !ahoraRed) ultimaEnRedes = t;
                 }
                 appActual = pkg;
             }
@@ -163,14 +168,15 @@ public class VigiaService extends Service {
             return;
         }
         ultimaEnRedes = ahora;
-        if (inicioRacha != 0 && !cuentaVisible && ahora - inicioRacha < Config.LIMITE_MS) {
+        if (inicioRacha != 0 && !cuentaVisible && ahora - inicioRacha < Config.limiteMs(this)) {
             mostrarCuenta(); // volviste dentro de la tolerancia: reaparece con el tiempo que quedaba
         }
         if (inicioRacha == 0) {
-            inicioRacha = entradaRedes > 0 && entradaRedes <= ahora ? entradaRedes : ahora;
+            // Ya estabas en la red desde antes de lo que cubre el registro.
+            inicioRacha = Math.max(ahora, ultimoDisparo());
             Diag.anotar(this, "contador inicia (" + appActual + ")", inicioRacha);
-            if (ahora - inicioRacha < Config.LIMITE_MS) mostrarCuenta();
-        } else if (ahora - inicioRacha >= Config.LIMITE_MS && !consultando) {
+            mostrarCuenta();
+        } else if (ahora - inicioRacha >= Config.limiteMs(this) && !consultando) {
             quitarCuenta();
             // Antes de interrumpir, pregunta a GitHub si la meta de hoy ya está cumplida.
             consultando = true;
@@ -180,7 +186,9 @@ public class VigiaService extends Service {
                 handler.post(() -> {
                     consultando = false;
                     inicioRacha = 0;
-                    entradaRedes = 0; // el próximo conteo arranca desde ahora, no desde la entrada vieja
+                    // El próximo conteo arranca desde ahora (también si el servicio se reinicia).
+                    getSharedPreferences(Config.PREFS, MODE_PRIVATE).edit()
+                            .putLong(Config.KEY_ULTIMO_DISPARO, System.currentTimeMillis()).apply();
                     if (!ok) abrirEstudio();
                 });
             }).start();
@@ -215,7 +223,7 @@ public class VigiaService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification aviso = new Notification.Builder(this, CANAL_AVISO)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
-                .setContentTitle(Config.LIMITE_MIN + " minutos en redes")
+                .setContentTitle(Config.limiteMin(this) + " minutos en redes")
                 .setContentText("Hora de repasar 📚")
                 .setContentIntent(pi)
                 .setAutoCancel(true)
@@ -237,7 +245,7 @@ public class VigiaService extends Service {
         caja.setPadding(p, p, p, p);
 
         TextView t1 = new TextView(this);
-        t1.setText(Config.LIMITE_MIN + " minutos en redes");
+        t1.setText(Config.limiteMin(this) + " minutos en redes");
         t1.setTextColor(Color.WHITE);
         t1.setTextSize(28);
         t1.setGravity(Gravity.CENTER);
@@ -287,13 +295,13 @@ public class VigiaService extends Service {
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
                 .setContentTitle("Tiempo en redes")
                 .setContentText("Al llegar a 0 se abre /estudiar")
-                .setWhen(inicioRacha + Config.LIMITE_MS)
+                .setWhen(inicioRacha + Config.limiteMs(this))
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
-                .setTimeoutAfter(Config.LIMITE_MS + 10000)
+                .setTimeoutAfter(Config.limiteMs(this) + 10000)
                 .setContentIntent(pi)
                 .build();
         getSystemService(NotificationManager.class).notify(ID_CUENTA, n);
@@ -303,6 +311,10 @@ public class VigiaService extends Service {
     private void quitarCuenta() {
         getSystemService(NotificationManager.class).cancel(ID_CUENTA);
         cuentaVisible = false;
+    }
+
+    private long ultimoDisparo() {
+        return getSharedPreferences(Config.PREFS, MODE_PRIVATE).getLong(Config.KEY_ULTIMO_DISPARO, 0);
     }
 
     private void crearCanales() {

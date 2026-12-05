@@ -44,7 +44,25 @@ public class MainActivity extends Activity {
     private void dibujar() {
         lista.removeAllViews();
         texto("Repaso redes", 26);
-        texto(Config.LIMITE_MIN + " minutos seguidos en TikTok, Instagram o X → se abre la página de estudio.", 16);
+        int lim = Config.limiteMin(this);
+        texto(lim + " " + (lim == 1 ? "minuto seguido" : "minutos seguidos")
+                + " en TikTok, Instagram o X → se abre la página de estudio.", 16);
+        LinearLayout fila = new LinearLayout(this);
+        fila.setOrientation(LinearLayout.HORIZONTAL);
+        fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        Button menos = new Button(this);
+        menos.setText("−");
+        menos.setOnClickListener(v -> cambiarLimite(-1));
+        TextView valor = new TextView(this);
+        valor.setText("  " + lim + " min  ");
+        valor.setTextSize(20);
+        Button mas = new Button(this);
+        mas.setText("+");
+        mas.setOnClickListener(v -> cambiarLimite(+1));
+        fila.addView(menos);
+        fila.addView(valor);
+        fila.addView(mas);
+        lista.addView(fila);
         espacio();
 
         boolean uso = tieneUsoDeApps(this);
@@ -101,6 +119,13 @@ public class MainActivity extends Activity {
         refrescar.setText("Actualizar diagnóstico");
         refrescar.setOnClickListener(v -> dibujar());
         lista.addView(refrescar);
+    }
+
+    private void cambiarLimite(int d) {
+        int n = Math.max(1, Math.min(60, Config.limiteMin(this) + d));
+        prefs.edit().putInt(Config.KEY_LIMITE, n).apply();
+        if (prefs.getBoolean(Config.KEY_ACTIVO, false) && tieneUsoDeApps(this)) VigiaService.iniciar(this);
+        dibujar();
     }
 
     private void paso(boolean ok, String titulo, String detalle, View.OnClickListener accion) {
