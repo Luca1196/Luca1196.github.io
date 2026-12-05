@@ -36,6 +36,8 @@ public class VigiaService extends Service {
     private static final String CANAL_AVISO = "aviso";
     private static final int ID_FIJO = 1;
     private static final int ID_AVISO = 2;
+    private static final int ID_CUENTA = 3;
+    private static final String CANAL_CUENTA = "cuenta";
     private static final long INTERVALO_MS = 5000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -95,6 +97,7 @@ public class VigiaService extends Service {
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);
         quitarTapa();
+        quitarCuenta();
         super.onDestroy();
     }
 
@@ -129,17 +132,16 @@ public class VigiaService extends Service {
 
         boolean enRedes = pm.isInteractive() && appActual != null
                 && Config.REDES.contains(appActual);
-        if (!enRedes) {
+        if (!enRedes || Meta.cumplidaGuardada(this)) {
+            if (inicioRacha != 0) quitarCuenta();
             inicioRacha = 0;
             return;
         }
         if (inicioRacha == 0) {
             inicioRacha = ahora;
+            mostrarCuenta();
         } else if (ahora - inicioRacha >= Config.LIMITE_MS && !consultando) {
-            if (Meta.cumplidaGuardada(this)) {
-                inicioRacha = 0;
-                return;
-            }
+            quitarCuenta();
             // Antes de interrumpir, pregunta a GitHub si la meta de hoy ya está cumplida.
             consultando = true;
             new Thread(() -> {
@@ -239,11 +241,40 @@ public class VigiaService extends Service {
         tapa = null;
     }
 
+    /** Notificación con cuenta regresiva hasta el límite (el reloj lo anima Android). */
+    private void mostrarCuenta() {
+        PendingIntent pi = PendingIntent.getActivity(this, 2, intentEstudio(),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n = new Notification.Builder(this, CANAL_CUENTA)
+                .setSmallIcon(android.R.drawable.ic_menu_agenda)
+                .setContentTitle("Tiempo en redes")
+                .setContentText("Al llegar a 0 se abre /estudiar")
+                .setWhen(inicioRacha + Config.LIMITE_MS)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setTimeoutAfter(Config.LIMITE_MS + 10000)
+                .setContentIntent(pi)
+                .build();
+        getSystemService(NotificationManager.class).notify(ID_CUENTA, n);
+    }
+
+    private void quitarCuenta() {
+        getSystemService(NotificationManager.class).cancel(ID_CUENTA);
+    }
+
     private void crearCanales() {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(
                 CANAL_FIJO, "Vigilancia activa", NotificationManager.IMPORTANCE_MIN));
         nm.createNotificationChannel(new NotificationChannel(
                 CANAL_AVISO, "Aviso de repaso", NotificationManager.IMPORTANCE_HIGH));
+        NotificationChannel cuenta = new NotificationChannel(
+                CANAL_CUENTA, "Cuenta regresiva en redes", NotificationManager.IMPORTANCE_HIGH);
+        cuenta.setSound(null, null);
+        cuenta.enableVibration(false);
+        nm.createNotificationChannel(cuenta);
     }
 }
