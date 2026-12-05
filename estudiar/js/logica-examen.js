@@ -152,7 +152,7 @@ function cad2seq(c){const RX=/^(\S+)\s+\(([^)]*(?:\([^)]*\)[^)]*)*)\)\s+(.+)$/,P
       verdadero se deriva)». La ficha sigue siendo UNA decisión (qué teorema); la frase es la definición que Luca quiere ver cada vez.
    2) TEÓRICO SIN VEREDICTO + RAZÓN EN LA MISMA FICHA: «esto también parece múltiple opción». En los paquetes Teórico, una ficha «A: B» queda «A» y
       B pasa a la explicación de esa ficha. En «qué equivalencia» y «misma rama o dos ramas» las dos mitades son DOS decisiones: se parten en dos casilleros. */
-const LGCC={"corrección":"corrección: lo derivado es verdadero","completitud":"completitud: lo verdadero se deriva"};/* 5/12: más corto, ahora va dentro de la ficha de la afirmación */
+const LGCC={"corrección":"corrección: lo derivado es verdadero","completitud":"completitud: lo verdadero se deriva","hipótesis":"cada φ ∈ Γ se deriva de Γ: es una hipótesis"};/* 5/12 (nota #165: «¿por qué puedo usarlo como hipótesis? ¿no hay que deducirlo?»): «hipótesis» solo no se entendía *//* 5/12: más corto, ahora va dentro de la ficha de la afirmación */
 /* LGLETRA (4/12, nota #141): la letra de la parte que se está resolviendo va ÚLTIMA en el contexto, recuadrada y marcada, para que quede
    pegada a la consigna y a las fichas. Clase «lgl»: recordar.js pone el «📌 Recordá» ANTES de la letra, no entre la letra y las fichas. */
 const LGLETRA=ls=>ls.length?`<div class="lgl" style="border:2px solid currentColor;border-radius:8px;padding:6px 10px;margin-top:10px"><div class="mut" style="font-size:11px;letter-spacing:.04em">LETRA</div>${ls.map(l=>`<div class="lt" style="font-weight:600">${esc(l)}</div>`).join("")}</div>`:"";
