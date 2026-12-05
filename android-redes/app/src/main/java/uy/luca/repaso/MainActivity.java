@@ -2,7 +2,6 @@ package uy.luca.repaso;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,8 +9,6 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.os.Process;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
@@ -65,38 +62,26 @@ public class MainActivity extends Activity {
         lista.addView(fila);
         espacio();
 
-        boolean uso = tieneUsoDeApps(this);
-        boolean encima = Settings.canDrawOverlays(this);
+        boolean acc = accesibilidadActiva(this);
         boolean notif = Build.VERSION.SDK_INT < 33
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-        boolean bateria = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
 
-        paso(uso, "1. Acceso a datos de uso", "Para saber qué app tenés abierta.", v ->
-                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
-        paso(encima, "2. Mostrar sobre otras apps", "Para poder abrir la página encima de la red.", v ->
-                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName()))));
-        paso(notif, "3. Notificaciones", "Aviso de respaldo si Android no deja abrir la página.", v ->
+        paso(acc, "1. Accesibilidad", "Ajustes → Accesibilidad → Repaso redes → activar. "
+                + "Si aparece bloqueado: Apps → Repaso redes → ⋮ → Permitir ajustes restringidos.", v ->
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        paso(notif, "2. Notificaciones", "Para la cuenta regresiva.", v ->
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
-        paso(bateria, "4. Sin restricción de batería", "Para que Android no la cierre en segundo plano.", v ->
-                startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:" + getPackageName()))));
         espacio();
 
-        boolean activo = prefs.getBoolean(Config.KEY_ACTIVO, false);
-        if (activo && uso) VigiaService.iniciar(this);
-
+        boolean activo = prefs.getBoolean(Config.KEY_ACTIVO, true);
         Button interruptor = new Button(this);
-        interruptor.setText(activo ? "Desactivar" : "Activar");
-        interruptor.setEnabled(activo || uso);
+        interruptor.setText(activo ? "Pausar" : "Reanudar");
         interruptor.setOnClickListener(v -> {
-            boolean nuevo = !prefs.getBoolean(Config.KEY_ACTIVO, false);
-            prefs.edit().putBoolean(Config.KEY_ACTIVO, nuevo).apply();
-            if (nuevo) VigiaService.iniciar(this); else VigiaService.detener(this);
+            prefs.edit().putBoolean(Config.KEY_ACTIVO, !prefs.getBoolean(Config.KEY_ACTIVO, true)).apply();
             dibujar();
         });
         lista.addView(interruptor);
-        texto(activo ? "✅ Activa" : (uso ? "Desactivada" : "Falta el permiso 1 para activar"), 16);
+        texto(!acc ? "Falta el paso 1" : (activo ? "✅ Activa" : "⏸ En pausa"), 16);
         texto("Si la meta diaria de /estudiar ya está cumplida, no te interrumpe."
                 + (Meta.cumplidaGuardada(this) ? "\n🔥 Hoy ya la cumpliste: libre." : ""), 14);
         espacio();
@@ -124,7 +109,6 @@ public class MainActivity extends Activity {
     private void cambiarLimite(int d) {
         int n = Math.max(1, Math.min(60, Config.limiteMin(this) + d));
         prefs.edit().putInt(Config.KEY_LIMITE, n).apply();
-        if (prefs.getBoolean(Config.KEY_ACTIVO, false) && tieneUsoDeApps(this)) VigiaService.iniciar(this);
         dibujar();
     }
 
@@ -157,11 +141,9 @@ public class MainActivity extends Activity {
         return Math.round(x * getResources().getDisplayMetrics().density);
     }
 
-    static boolean tieneUsoDeApps(Context c) {
-        AppOpsManager ops = (AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
-        @SuppressWarnings("deprecation")
-        int modo = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-                Process.myUid(), c.getPackageName());
-        return modo == AppOpsManager.MODE_ALLOWED;
+    static boolean accesibilidadActiva(Context c) {
+        String s = Settings.Secure.getString(c.getContentResolver(),
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        return s != null && s.contains(c.getPackageName() + "/");
     }
 }
