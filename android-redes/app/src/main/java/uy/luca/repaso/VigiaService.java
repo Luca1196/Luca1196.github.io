@@ -49,6 +49,7 @@ public class VigiaService extends Service {
     private long inicioRacha = 0;
     private boolean consultando = false;
     private long ultimaEnRedes = 0;
+    private boolean cuentaVisible = false;
     private WindowManager wm;
     private View tapa = null;
 
@@ -141,6 +142,8 @@ public class VigiaService extends Service {
             return;
         }
         if (!enRedes) {
+            // La cuenta regresiva se esconde apenas no te detecta en redes (sirve para ver qué pasa).
+            if (cuentaVisible) quitarCuenta();
             // Salidas cortas (un video o enlace que abre otra ventana) no reinician el contador.
             if (inicioRacha != 0 && ahora - ultimaEnRedes > Config.TOLERANCIA_MS) {
                 Diag.anotar(this, "contador a cero (fuera de redes)", ahora);
@@ -150,6 +153,9 @@ public class VigiaService extends Service {
             return;
         }
         ultimaEnRedes = ahora;
+        if (inicioRacha != 0 && !cuentaVisible && ahora - inicioRacha < Config.LIMITE_MS) {
+            mostrarCuenta(); // volviste dentro de la tolerancia: reaparece con el tiempo que quedaba
+        }
         if (inicioRacha == 0) {
             Diag.anotar(this, "contador inicia (" + appActual + ")", ahora);
             inicioRacha = ahora;
@@ -280,10 +286,12 @@ public class VigiaService extends Service {
                 .setContentIntent(pi)
                 .build();
         getSystemService(NotificationManager.class).notify(ID_CUENTA, n);
+        cuentaVisible = true;
     }
 
     private void quitarCuenta() {
         getSystemService(NotificationManager.class).cancel(ID_CUENTA);
+        cuentaVisible = false;
     }
 
     private void crearCanales() {
