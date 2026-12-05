@@ -33,6 +33,7 @@ import android.widget.TextView;
  */
 public class VigiaService extends Service {
     private static final String CANAL_FIJO = "vigia";
+    private static final String CANAL_ICONO = "icono";
     private static final String CANAL_AVISO = "aviso";
     private static final int ID_FIJO = 1;
     private static final int ID_AVISO = 2;
@@ -83,16 +84,11 @@ public class VigiaService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         // Si deslizaste la cuenta regresiva, el próximo chequeo (inmediato) la vuelve a poner.
         // La notificación fija se vuelve a publicar abajo con startForeground.
-        if (intent != null && ACC_CUENTA_BORRADA.equals(intent.getAction())) cuentaVisible = false;
-        Notification n = new Notification.Builder(this, CANAL_FIJO)
-                .setSmallIcon(android.R.drawable.ic_menu_agenda)
-                .setContentTitle("Repaso redes activo")
-                .setContentText("TikTok, Instagram y X: " + Config.limiteMin(this) + " min seguidos → a estudiar")
-                .setOngoing(true)
-                .setContentIntent(PendingIntent.getActivity(this, 0,
-                        new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
-                .setDeleteIntent(alBorrar(ACC_FIJA_BORRADA, 11))
-                .build();
+        // Una sola notificación: el servicio la publica en modo «ícono»; si estás contando,
+        // el chequeo inmediato de abajo la convierte otra vez en la cuenta regresiva.
+        // (También sirve cuando la deslizás: vuelve a aparecer.)
+        cuentaVisible = false;
+        Notification n = notifIcono();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(ID_FIJO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
@@ -106,7 +102,6 @@ public class VigiaService extends Service {
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);
         quitarTapa();
-        quitarCuenta();
         super.onDestroy();
     }
 
@@ -311,13 +306,29 @@ public class VigiaService extends Service {
                 .setContentIntent(pi)
                 .setDeleteIntent(alBorrar(ACC_CUENTA_BORRADA, 10))
                 .build();
-        getSystemService(NotificationManager.class).notify(ID_CUENTA, n);
+        getSystemService(NotificationManager.class).notify(ID_FIJO, n);
         cuentaVisible = true;
     }
 
+    /** Vuelve a dejar solo el ícono en la barra. */
     private void quitarCuenta() {
-        getSystemService(NotificationManager.class).cancel(ID_CUENTA);
+        if (!cuentaVisible) return;
+        getSystemService(NotificationManager.class).notify(ID_FIJO, notifIcono());
         cuentaVisible = false;
+    }
+
+    /** Modo reposo: ícono en la barra de estado, silenciosa. */
+    private Notification notifIcono() {
+        return new Notification.Builder(this, CANAL_ICONO)
+                .setSmallIcon(android.R.drawable.ic_menu_agenda)
+                .setContentTitle("Repaso redes activo")
+                .setContentText("TikTok, Instagram y X: " + Config.limiteMin(this) + " min seguidos → a estudiar")
+                .setOngoing(true)
+                .setShowWhen(false)
+                .setContentIntent(PendingIntent.getActivity(this, 0,
+                        new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                .setDeleteIntent(alBorrar(ACC_FIJA_BORRADA, 11))
+                .build();
     }
 
     /** Avisa al servicio cuando deslizás una de sus notificaciones, para volver a ponerla. */
@@ -332,8 +343,10 @@ public class VigiaService extends Service {
 
     private void crearCanales() {
         NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.deleteNotificationChannel(CANAL_FIJO); // canal viejo (sin ícono en la barra)
+        nm.cancel(ID_CUENTA);                      // notificación aparte de versiones anteriores
         nm.createNotificationChannel(new NotificationChannel(
-                CANAL_FIJO, "Vigilancia activa", NotificationManager.IMPORTANCE_MIN));
+                CANAL_ICONO, "Repaso activo (ícono)", NotificationManager.IMPORTANCE_LOW));
         nm.createNotificationChannel(new NotificationChannel(
                 CANAL_AVISO, "Aviso de repaso", NotificationManager.IMPORTANCE_HIGH));
         NotificationChannel cuenta = new NotificationChannel(
