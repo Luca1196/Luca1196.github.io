@@ -3,6 +3,7 @@ package uy.luca.repaso;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.app.usage.UsageEvents;
@@ -40,6 +41,7 @@ public class VigiaService extends Service {
     private static final int ID_CUENTA = 3;
     private static final String ACC_CUENTA_BORRADA = "uy.luca.repaso.CUENTA_BORRADA";
     private static final String ACC_FIJA_BORRADA = "uy.luca.repaso.FIJA_BORRADA";
+    private static final String ACC_LIMITE = "uy.luca.repaso.LIMITE";
     private static final String CANAL_CUENTA = "cuenta";
     private static final long INTERVALO_MS = 5000;
 
@@ -88,6 +90,9 @@ public class VigiaService extends Service {
         // el chequeo inmediato de abajo la convierte otra vez en la cuenta regresiva.
         // (También sirve cuando la deslizás: vuelve a aparecer.)
         cuentaVisible = false;
+        if (intent != null && ACC_LIMITE.equals(intent.getAction())) {
+            Diag.anotar(this, "alarma: despierta al llegar a 0", System.currentTimeMillis());
+        }
         Notification n = notifIcono();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(ID_FIJO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -308,6 +313,7 @@ public class VigiaService extends Service {
                 .build();
         getSystemService(NotificationManager.class).notify(ID_FIJO, n);
         cuentaVisible = true;
+        programarAlarma(inicioRacha + Config.limiteMs(this) + 1000);
     }
 
     /** Vuelve a dejar solo el ícono en la barra. */
@@ -329,6 +335,26 @@ public class VigiaService extends Service {
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .setDeleteIntent(alBorrar(ACC_FIJA_BORRADA, 11))
                 .build();
+    }
+
+    /**
+     * Alarma del sistema para el momento en que la cuenta llega a 0: despierta al servicio aunque
+     * el sistema lo haya congelado. Si al despertar ya saliste de las redes, no pasa nada.
+     */
+    private void programarAlarma(long cuando) {
+        AlarmManager am = getSystemService(AlarmManager.class);
+        PendingIntent pi = PendingIntent.getForegroundService(this, 20,
+                new Intent(this, VigiaService.class).setAction(ACC_LIMITE),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cuando, pi);
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cuando, pi);
+            }
+        } catch (Exception ex) {
+            Diag.anotar(this, "no se pudo programar la alarma: " + ex.getClass().getSimpleName(), System.currentTimeMillis());
+        }
     }
 
     /** Avisa al servicio cuando deslizás una de sus notificaciones, para volver a ponerla. */
