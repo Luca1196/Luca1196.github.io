@@ -88,6 +88,19 @@ public class MainActivity extends Activity {
         probar.setOnClickListener(v -> startActivity(
                 new Intent(Intent.ACTION_VIEW, Uri.parse(Config.URL_ESTUDIO))));
         lista.addView(probar);
+        espacio();
+
+        texto("Diagnóstico (lo más nuevo arriba)", 16);
+        TextView d = new TextView(this);
+        d.setText(Diag.leer(this));
+        d.setTextSize(12);
+        d.setTypeface(android.graphics.Typeface.MONOSPACE);
+        d.setTextIsSelectable(true);
+        lista.addView(d);
+        Button refrescar = new Button(this);
+        refrescar.setText("Actualizar diagnóstico");
+        refrescar.setOnClickListener(v -> dibujar());
+        lista.addView(refrescar);
     }
 
     private void paso(boolean ok, String titulo, String detalle, View.OnClickListener accion) {

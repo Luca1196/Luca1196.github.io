@@ -13,6 +13,9 @@ final class Config {
     static final int LIMITE_MIN = 3;
     static final long LIMITE_MS = LIMITE_MIN * 60 * 1000L;
 
+    /** Segundos fuera de las redes que se toleran sin reiniciar el contador. */
+    static final long TOLERANCIA_MS = 20 * 1000L;
+
     /** TikTok, Instagram y X (incluye versiones Lite y regionales). */
     static final Set<String> REDES = new HashSet<>(Arrays.asList(
             "com.zhiliaoapp.musically",

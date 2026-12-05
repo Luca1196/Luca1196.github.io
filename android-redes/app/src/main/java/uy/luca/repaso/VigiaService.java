@@ -48,6 +48,7 @@ public class VigiaService extends Service {
     private long ultimoEvento = 0;
     private long inicioRacha = 0;
     private boolean consultando = false;
+    private long ultimaEnRedes = 0;
     private WindowManager wm;
     private View tapa = null;
 
@@ -112,7 +113,9 @@ public class VigiaService extends Service {
             eventos.getNextEvent(e);
             if (e.getTimeStamp() <= ultimoEvento) continue;
             if (e.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED) {
-                appActual = e.getPackageName();
+                String pkg = e.getPackageName();
+                if (!pkg.equals(appActual)) Diag.anotar(this, "→ " + pkg, e.getTimeStamp());
+                appActual = pkg;
             }
             if (e.getTimeStamp() > maxVisto) maxVisto = e.getTimeStamp();
         }
@@ -132,12 +135,23 @@ public class VigiaService extends Service {
 
         boolean enRedes = pm.isInteractive() && appActual != null
                 && Config.REDES.contains(appActual);
-        if (!enRedes || Meta.cumplidaGuardada(this)) {
+        if (Meta.cumplidaGuardada(this)) {
             if (inicioRacha != 0) quitarCuenta();
             inicioRacha = 0;
             return;
         }
+        if (!enRedes) {
+            // Salidas cortas (un video o enlace que abre otra ventana) no reinician el contador.
+            if (inicioRacha != 0 && ahora - ultimaEnRedes > Config.TOLERANCIA_MS) {
+                Diag.anotar(this, "contador a cero (fuera de redes)", ahora);
+                quitarCuenta();
+                inicioRacha = 0;
+            }
+            return;
+        }
+        ultimaEnRedes = ahora;
         if (inicioRacha == 0) {
+            Diag.anotar(this, "contador inicia (" + appActual + ")", ahora);
             inicioRacha = ahora;
             mostrarCuenta();
         } else if (ahora - inicioRacha >= Config.LIMITE_MS && !consultando) {
@@ -146,6 +160,7 @@ public class VigiaService extends Service {
             consultando = true;
             new Thread(() -> {
                 boolean ok = Meta.cumplidaHoy(this);
+                Diag.anotar(this, ok ? "límite: meta cumplida, no interrumpe" : "límite: interrumpe", System.currentTimeMillis());
                 handler.post(() -> {
                     consultando = false;
                     inicioRacha = 0;
@@ -192,7 +207,11 @@ public class VigiaService extends Service {
     }
 
     private void mostrarTapa() {
-        if (tapa != null || !Settings.canDrawOverlays(this)) return;
+        if (tapa != null) return;
+        if (!Settings.canDrawOverlays(this)) {
+            Diag.anotar(this, "sin permiso para mostrar encima", System.currentTimeMillis());
+            return;
+        }
         LinearLayout caja = new LinearLayout(this);
         caja.setOrientation(LinearLayout.VERTICAL);
         caja.setGravity(Gravity.CENTER);
@@ -230,8 +249,10 @@ public class VigiaService extends Service {
         try {
             wm.addView(caja, lp);
             tapa = caja;
-        } catch (Exception ignorada) {
+            Diag.anotar(this, "pantalla de repaso mostrada", System.currentTimeMillis());
+        } catch (Exception ex) {
             tapa = null;
+            Diag.anotar(this, "no se pudo mostrar la pantalla: " + ex.getClass().getSimpleName(), System.currentTimeMillis());
         }
     }
 
