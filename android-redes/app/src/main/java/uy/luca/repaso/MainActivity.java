@@ -79,6 +79,8 @@ public class MainActivity extends Activity {
         });
         lista.addView(interruptor);
         texto(activo ? "✅ Activa" : (uso ? "Desactivada" : "Falta el permiso 1 para activar"), 16);
+        texto("Si la meta diaria de /estudiar ya está cumplida, no te interrumpe."
+                + (Meta.cumplidaGuardada(this) ? "\n🔥 Hoy ya la cumpliste: libre." : ""), 14);
         espacio();
 
         Button probar = new Button(this);

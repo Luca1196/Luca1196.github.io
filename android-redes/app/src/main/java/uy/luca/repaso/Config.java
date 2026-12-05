@@ -24,6 +24,11 @@ final class Config {
             "com.twitter.android"
     ));
 
+    /** Progreso sincronizado por /estudiar (rama datos). sw1.mt.rd[día] = 1 cuando se cumplió la meta. */
+    static final String URL_PROGRESO =
+            "https://api.github.com/repos/Luca1196/Luca1196.github.io/contents/progreso.json?ref=datos";
+
     static final String PREFS = "repaso";
+    static final String KEY_META_OK = "metaOk";
     static final String KEY_ACTIVO = "activo";
 }

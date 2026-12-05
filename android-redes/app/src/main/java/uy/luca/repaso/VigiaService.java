@@ -45,6 +45,7 @@ public class VigiaService extends Service {
     private String appActual = null;
     private long ultimoEvento = 0;
     private long inicioRacha = 0;
+    private boolean consultando = false;
     private WindowManager wm;
     private View tapa = null;
 
@@ -134,9 +135,21 @@ public class VigiaService extends Service {
         }
         if (inicioRacha == 0) {
             inicioRacha = ahora;
-        } else if (ahora - inicioRacha >= Config.LIMITE_MS) {
-            inicioRacha = 0;
-            abrirEstudio();
+        } else if (ahora - inicioRacha >= Config.LIMITE_MS && !consultando) {
+            if (Meta.cumplidaGuardada(this)) {
+                inicioRacha = 0;
+                return;
+            }
+            // Antes de interrumpir, pregunta a GitHub si la meta de hoy ya está cumplida.
+            consultando = true;
+            new Thread(() -> {
+                boolean ok = Meta.cumplidaHoy(this);
+                handler.post(() -> {
+                    consultando = false;
+                    inicioRacha = 0;
+                    if (!ok) abrirEstudio();
+                });
+            }).start();
         }
     }
 
