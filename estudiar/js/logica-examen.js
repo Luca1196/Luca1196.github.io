@@ -170,7 +170,17 @@ function lgFix(G,c){if(!(c.k=="seq"||c.k=="est")||!c.sl||/corrección y completi
   return[a,w,z[2]].concat(ds)});
  /* 5/12 (notas #155 y #156: «no está clara la letra, cuál es el objetivo»): toda tarjeta «probar: A ⇒ B» dice arriba qué se supone y qué hay que mostrar. */
  let p=c.p;const pm=/^probar: (.+?) ⇒ (.+)$/.exec(c.t);if(pm)p=`Hay que probar: ${pm[1]} ⇒ ${pm[2]}.\nSe supone: ${pm[1]}.\nHay que llegar a: ${pm[2]}.`+(c.p?"\n"+c.p:"");else{const pq=/^probar: (.+)$/.exec(c.t);if(pq)p=`Hay que probar: ${pq[1]}.`+(c.p?"\n"+c.p:"")}
- return Object.assign({},c,{p,sl:lgSinParecidas(lgJunta(lgPegaSufijo(sl)))})}
+ return Object.assign({},c,{p,sl:lgDuo(lgSinParecidas(lgJunta(lgPegaSufijo(sl))))})}
+/* lgDuo (5/12, pedido de Luca: «el sistema de fichas debe ser igual a Duolingo: dividir la respuesta en partes, cada una es una ficha, presentarlas
+   desordenadas junto a DOS distractoras»). Es el último paso de lgFix: de todas las fichas equivocadas de la tarjeta quedan solo DOS, de casilleros
+   distintos, priorizando las de las decisiones clave (el ejemplo, la suposición, lo que hay que mostrar, la conclusión, el veredicto). El banco
+   (desordenado) es: las partes de la respuesta + esas dos. */
+const LGDUO_KEY=/^(φ|ψ|Γ|Γ′|σ|σ1|σ2|U|P|M)$|suposición|mostrar|conclusión|veredicto|ejemplo|la TI|la HI|la T\)/;
+function lgDuo(sl){const cand=[];sl.forEach((z,i)=>{if(typeof z!="string")z.slice(3).forEach((d,k)=>cand.push({i,k,key:LGDUO_KEY.test(z[2]||"")?0:1}))});
+ cand.sort((a,b)=>a.key-b.key||a.k-b.k||a.i-b.i);const keep=[],used=new Set();
+ for(const c of cand){if(keep.length==2)break;if(used.has(c.i))continue;keep.push(c);used.add(c.i)}
+ for(const c of cand){if(keep.length==2)break;if(!keep.includes(c))keep.push(c)}
+ return sl.map((z,i)=>typeof z=="string"?z:z.slice(0,3).concat(z.slice(3).filter((d,k)=>keep.some(c=>c.i==i&&c.k==k))))}
 /* lgPegaSufijo (5/12, nota #164 de Luca: «la ficha dice pi pero lo que va es pi pertenece a P⁺; es desesperante»). Si un casillero va seguido de
    texto fijo que lo completa (« ∈ P⁺», « ∈ L», « ∈ PROP′», « ∈ TERMC»), ese pedazo pasa a la ficha: se elige «pi ∈ P⁺», la expresión entera
    como se escribe, y el texto fijo ya no queda colgando después del hueco. */
