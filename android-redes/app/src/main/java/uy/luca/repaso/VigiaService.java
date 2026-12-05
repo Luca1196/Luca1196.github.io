@@ -37,6 +37,8 @@ public class VigiaService extends Service {
     private static final int ID_FIJO = 1;
     private static final int ID_AVISO = 2;
     private static final int ID_CUENTA = 3;
+    private static final String ACC_CUENTA_BORRADA = "uy.luca.repaso.CUENTA_BORRADA";
+    private static final String ACC_FIJA_BORRADA = "uy.luca.repaso.FIJA_BORRADA";
     private static final String CANAL_CUENTA = "cuenta";
     private static final long INTERVALO_MS = 5000;
 
@@ -79,6 +81,9 @@ public class VigiaService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        // Si deslizaste la cuenta regresiva, el próximo chequeo (inmediato) la vuelve a poner.
+        // La notificación fija se vuelve a publicar abajo con startForeground.
+        if (intent != null && ACC_CUENTA_BORRADA.equals(intent.getAction())) cuentaVisible = false;
         Notification n = new Notification.Builder(this, CANAL_FIJO)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
                 .setContentTitle("Repaso redes activo")
@@ -86,6 +91,7 @@ public class VigiaService extends Service {
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                .setDeleteIntent(alBorrar(ACC_FIJA_BORRADA, 11))
                 .build();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(ID_FIJO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -303,6 +309,7 @@ public class VigiaService extends Service {
                 .setOngoing(true)
                 .setTimeoutAfter(Config.limiteMs(this) + 10000)
                 .setContentIntent(pi)
+                .setDeleteIntent(alBorrar(ACC_CUENTA_BORRADA, 10))
                 .build();
         getSystemService(NotificationManager.class).notify(ID_CUENTA, n);
         cuentaVisible = true;
@@ -311,6 +318,12 @@ public class VigiaService extends Service {
     private void quitarCuenta() {
         getSystemService(NotificationManager.class).cancel(ID_CUENTA);
         cuentaVisible = false;
+    }
+
+    /** Avisa al servicio cuando deslizás una de sus notificaciones, para volver a ponerla. */
+    private PendingIntent alBorrar(String accion, int codigo) {
+        return PendingIntent.getService(this, codigo,
+                new Intent(this, VigiaService.class).setAction(accion), PendingIntent.FLAG_IMMUTABLE);
     }
 
     private long ultimoDisparo() {
