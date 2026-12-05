@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'uy.luca.repaso'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uy.luca.repaso'
+        minSdk 26
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    // Clave fija: así cada APK nueva se instala encima de la anterior.
+    signingConfigs {
+        fija {
+            storeFile file('repaso.jks')
+            storePassword 'repaso123'
+            keyAlias 'repaso'
+            keyPassword 'repaso123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fija
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
