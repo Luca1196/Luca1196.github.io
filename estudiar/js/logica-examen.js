@@ -172,7 +172,13 @@ function lgFix(G,c){if(!(c.k=="seq"||c.k=="est")||!c.sl||/corrección y completi
    Distractores: las afirmaciones equivocadas con la justificación correcta, y la afirmación correcta con las justificaciones equivocadas. */
 function lgJunta(sl){const o=[];for(let i=0;i<sl.length;i++){const a=sl[i],p=sl[i+1],j=sl[i+2],q=sl[i+3];
   if(Array.isArray(a)&&typeof p=="string"&&/^ ?\($/.test(p)&&Array.isArray(j)&&typeof q=="string"&&q[0]==")"){
-   const ds=a.slice(3).map(d=>[d[0]+"  ("+j[0]+")",d[1]]).concat(j.slice(3).map(d=>[a[0]+"  ("+d[0]+")",d[1]]));
+   /* 5/12 (Luca: «me confunden las fichas»): con todas las combinaciones el banco se llenaba de fichas casi iguales («Γ consistente (contrarrecíproco)»,
+      «Γ consistente (absurdo)», «Γ consistente (def. inconsistente)»…). Ahora cada paso trae como mucho DOS distractores: la afirmación equivocada más
+      tentadora y la justificación equivocada más tentadora. Y si el texto de antes ya nombra la justificación («por contrarrecíproco, supongo»), no se
+      repite entre paréntesis. */
+   const prev=typeof o[o.length-1]=="string"?o[o.length-1]:"",dup=j[0].split(":")[0].trim(),sinJ=prev.toLowerCase().includes(dup.toLowerCase());
+   if(sinJ){o.push([a[0],a[1],a[2]].concat(a.slice(3,4)));if(q.length>1)o.push(q.slice(1));i+=3;continue}
+   const ds=a.slice(3,4).map(d=>[d[0]+"  ("+j[0]+")",d[1]]).concat(j.slice(3,4).map(d=>[a[0]+"  ("+d[0]+")",d[1]]));
    o.push([a[0]+"  ("+j[0]+")",a[1]+(j[1]?" "+j[1]:""),a[2]].concat(ds));if(q.length>1)o.push(q.slice(1));i+=3}else o.push(a)}return o}
 function lgEx(G,tm,req,L,C){const U=[],fin=c=>c.k=="set"?c.ok.map(o=>o[0]):c.k=="seq"||c.k=="est"?[c.sl.map(s=>typeof s=="string"?s:s[0]).join(" ")]/* est también (antes salía «undefined», nota de Luca 23/11) */:c.k=="tab"?c.st.map(s=>s.t):[c.ini].concat(c.st);
  C.forEach((c,i)=>{/* 5/12 (notas #149–#151): ya no se parten las cadenas en dos casilleros en ningún tema; cad2seq queda sin uso *//* 3/12: cadenas en dos casilleros por paso. 4/12 (nota #145 de Luca: «en este tema son una misma elección»): en INDUCCIÓN la cadena queda con una ficha por paso, «= (justificación)  resultado» */c=C[i]=lgFix(G,c);if(c.ex&&!c.th)c.th=c.ex;const o0th=/* el desplegable muestra SIEMPRE la teoría del tema (la propia de la tarjeta ya se ve arriba y en «No sé»; 23/11) */LTH[/inducción/.test(G)?0:/semántica/.test(G)?1:/consistencia|completitud|maximal|^P5 /.test(G)?3:/tableau/.test(G)?4:2],o={ctx:G,tm,th:c.th||LTH[/inducción/.test(G)?0:/semántica/.test(G)?1:/consistencia|completitud|maximal|^P5 /.test(G)?3:/tableau/.test(G)?4:2],kv:()=>{const it=(/^[a-d]/.exec(c.id)||[""])[0],pt=l=>(/^([a-d])\. /.exec(l)||[])[1],mine=l=>!it||!pt(l)||pt(l)==it||!L.some(z=>pt(z)==it);/* 4/12 (nota #141 de Luca: «mucho ruido visual; la letra es lo más importante: señalada y abajo de todo, cerca de las fichas; posiblemente
