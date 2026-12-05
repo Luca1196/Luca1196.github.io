@@ -16,6 +16,15 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /**
  * Cada 5 s mira qué app está en primer plano (eventos de UsageStats).
@@ -36,6 +45,8 @@ public class VigiaService extends Service {
     private String appActual = null;
     private long ultimoEvento = 0;
     private long inicioRacha = 0;
+    private WindowManager wm;
+    private View tapa = null;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
@@ -56,6 +67,7 @@ public class VigiaService extends Service {
         super.onCreate();
         usm = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
         pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         crearCanales();
         ultimoEvento = System.currentTimeMillis() - 60 * 60 * 1000L;
     }
@@ -81,13 +93,13 @@ public class VigiaService extends Service {
 
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);
+        quitarTapa();
         super.onDestroy();
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
-    private void revisar() {
-        long ahora = System.currentTimeMillis();
+    private void actualizarAppActual(long ahora) {
         // Se consulta con 10 s de solapamiento por si algún evento llega tarde.
         UsageEvents eventos = usm.queryEvents(ultimoEvento - 10000, ahora);
         UsageEvents.Event e = new UsageEvents.Event();
@@ -101,6 +113,18 @@ public class VigiaService extends Service {
             if (e.getTimeStamp() > maxVisto) maxVisto = e.getTimeStamp();
         }
         ultimoEvento = maxVisto;
+    }
+
+    private void revisar() {
+        long ahora = System.currentTimeMillis();
+        actualizarAppActual(ahora);
+        boolean enRedesAhora = appActual != null && Config.REDES.contains(appActual);
+        if (tapa != null) {
+            // Mientras la pantalla de repaso está encima, no se cuenta.
+            if (!enRedesAhora) quitarTapa();
+            inicioRacha = 0;
+            return;
+        }
 
         boolean enRedes = pm.isInteractive() && appActual != null
                 && Config.REDES.contains(appActual);
@@ -116,14 +140,30 @@ public class VigiaService extends Service {
         }
     }
 
-    private void abrirEstudio() {
-        Intent ver = new Intent(Intent.ACTION_VIEW, Uri.parse(Config.URL_ESTUDIO))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    private Intent intentEstudio() {
+        return new Intent(Intent.ACTION_VIEW, Uri.parse(Config.URL_ESTUDIO))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+    }
+
+    private void lanzarNavegador() {
         try {
-            startActivity(ver);
+            startActivity(intentEstudio());
         } catch (Exception ignorada) {
-            // Si Android no deja abrirla, queda la notificación de abajo.
+            // Queda la pantalla de repaso y la notificación.
         }
+    }
+
+    private void abrirEstudio() {
+        Intent ver = intentEstudio();
+        // 1) Tapa la red con una pantalla propia (con la tapa visible Android
+        //    considera la app en primer plano y permite abrir el navegador).
+        mostrarTapa();
+        // 2) Intenta abrir el navegador solo; si entra, la tapa se quita.
+        handler.postDelayed(this::lanzarNavegador, 400);
+        handler.postDelayed(() -> {
+            actualizarAppActual(System.currentTimeMillis());
+            if (appActual == null || !Config.REDES.contains(appActual)) quitarTapa();
+        }, 2000);
         PendingIntent pi = PendingIntent.getActivity(this, 1, ver,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification aviso = new Notification.Builder(this, CANAL_AVISO)
@@ -134,6 +174,56 @@ public class VigiaService extends Service {
                 .setAutoCancel(true)
                 .build();
         getSystemService(NotificationManager.class).notify(ID_AVISO, aviso);
+    }
+
+    private void mostrarTapa() {
+        if (tapa != null || !Settings.canDrawOverlays(this)) return;
+        LinearLayout caja = new LinearLayout(this);
+        caja.setOrientation(LinearLayout.VERTICAL);
+        caja.setGravity(Gravity.CENTER);
+        caja.setBackgroundColor(Color.rgb(16, 16, 28));
+        int p = Math.round(32 * getResources().getDisplayMetrics().density);
+        caja.setPadding(p, p, p, p);
+
+        TextView t1 = new TextView(this);
+        t1.setText("5 minutos en redes");
+        t1.setTextColor(Color.WHITE);
+        t1.setTextSize(28);
+        t1.setGravity(Gravity.CENTER);
+        TextView t2 = new TextView(this);
+        t2.setText("Hora de repasar 📚");
+        t2.setTextColor(Color.LTGRAY);
+        t2.setTextSize(20);
+        t2.setGravity(Gravity.CENTER);
+        t2.setPadding(0, p / 2, 0, p);
+        Button ir = new Button(this);
+        ir.setText("Ir a estudiar");
+        ir.setOnClickListener(v -> {
+            lanzarNavegador();
+            quitarTapa();
+        });
+        caja.addView(t1);
+        caja.addView(t2);
+        caja.addView(ir);
+
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.OPAQUE);
+        try {
+            wm.addView(caja, lp);
+            tapa = caja;
+        } catch (Exception ignorada) {
+            tapa = null;
+        }
+    }
+
+    private void quitarTapa() {
+        if (tapa == null) return;
+        try { wm.removeView(tapa); } catch (Exception ignorada) { }
+        tapa = null;
     }
 
     private void crearCanales() {
