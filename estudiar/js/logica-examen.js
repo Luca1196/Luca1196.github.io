@@ -847,14 +847,20 @@ const LPRE={"_borrado_P5 · Ej. 1 (¿consistente?)":["m0","k1","k2","k3","k4","k
   q2:["propiedades de Mod · probar: Th(Mod(Γ)) = Cons(Γ)"],k5:["propiedades de Mod · probar: Γ ∪ {¬φ} inconsistente ⇒ Γ ⊢ φ"],k6:["propiedades de Mod · probar: un modelo de Γ con v(φ) = 0 ⇒ Γ ⊬ φ"],
   k1:["propiedades de Mod · probar: un modelo de Γ con v(φ) = 0 ⇒ Γ ⊬ φ"],k7:["propiedades de Mod · probar: maximal ⇒ completo"],k8:["propiedades de Mod · probar: teoría inconsistente ⇒ Γ = PROP"],k10:["propiedades de Mod · probar: maximal ⇒ completo"],
   e2:["equivalencias · probar: De Morgan ¬(α ∧ β) eq ¬α ∨ ¬β","equivalencias · probar: α → β eq ¬α ∨ β","equivalencias · probar: distributiva α ∧ (β ∨ γ) eq (α ∧ β) ∨ (α ∧ γ)"]};
- const PCARD=t=>SWC.find(c=>c.s=="lg"&&c.g=="Práctica · probar "+t),CID=new Map(Object.entries(C).map(([k,v])=>[v,k]));
- SWC.filter(c=>c.s=="lg"&&c.pre&&c.pre.length).forEach(own=>{const seen=new Set(),out=[];own.pre.forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x)}(PRB[CID.get(x)]||[]).map(PCARD).filter(y=>y&&y.pk!==own&&!seen.has(y)).forEach(y=>{seen.add(y);out.push(y)})});own.pre=out});
+ const PCARD=t=>SWC.filter(c=>c.s=="lg"&&(c.g=="Práctica · probar "+t||c.g.indexOf("Práctica · probar "+t+" (")==0))/* 5/12: devuelve TODAS las partes de una prueba partida por lgParte */,CID=new Map(Object.entries(C).map(([k,v])=>[v,k]));
+ SWC.filter(c=>c.s=="lg"&&c.pre&&c.pre.length).forEach(own=>{const seen=new Set(),out=[];own.pre.forEach(x=>{if(!seen.has(x)){seen.add(x);out.push(x)}(PRB[CID.get(x)]||[]).flatMap(PCARD).filter(y=>y&&y.pk!==own&&!seen.has(y)).forEach(y=>{seen.add(y);out.push(y)})});own.pre=out});
  /* 3/12: los paquetes que usaban q2 reciben, en su lugar, las tres pruebas de Th y Cons (q2 se borró). */
  Object.entries(LPRE).forEach(([G,ids])=>{if(!ids.includes("q2"))return;const own=SWC.find(c=>c.s=="lg"&&!c.ln&&c.g.indexOf(G+" · ")==0);if(!own)return;
-  const add=["propiedades de Mod · probar: Th(Mod(Γ)) = Cons(Γ)","propiedades de Mod · probar: Th({M}) es consistente maximal","propiedades de Mod · probar: un modelo M de Γ con φ ∉ Cons(Γ) ⇒ Cons(Γ) no es maximal"].map(PCARD).filter(y=>y&&!(own.pre||[]).includes(y));own.pre=(own.pre||[]).concat(add)});
+  const add=["propiedades de Mod · probar: Th(Mod(Γ)) = Cons(Γ)","propiedades de Mod · probar: Th({M}) es consistente maximal","propiedades de Mod · probar: un modelo M de Γ con φ ∉ Cons(Γ) ⇒ Cons(Γ) no es maximal"].flatMap(PCARD).filter(y=>y&&!(own.pre||[]).includes(y));own.pre=(own.pre||[]).concat(add)});
  /* 30/11 noche (Luca: «que esté presente en cada tarjeta que lo use»): «x libre o ligada» y «hoja abierta o cancelada» van al principio de todo paquete
     cuyas fichas hablan de FV, «libre para» o hipótesis abiertas (se detecta en las fichas, no a mano). Con la repetición espaciada (kDue en nucleo.js)
     vuelven cuando les toca. */
  {const LB=SWC.find(c=>c.s=="lg"&&/ · x libre o ligada$/.test(c.g)),HA=SWC.find(c=>c.s=="lg"&&/ · hoja abierta o cancelada$/.test(c.g)),tx=c=>(c.bld&&c.bld.exp||[]).map(e=>e.t).join(" ");
   if(LB&&HA)SWC.filter(c=>c.s=="lg"&&!c.pk&&!c.ln&&(c.bld||c.bqx)).forEach(own=>{const T=[own].concat(own.pack||[]).map(tx).join(" "),add=[];const q=own.bqx&&/[∀∃]/.test(own.g+" "+own.bqx);/* árboles de deducción con cuantificadores: usan I∀/E∃/E∀/I∃ y sus condiciones */if(q||/FV\(|libre para/.test(T))add.push(LB);if(q||/hip(ótesis|\.) abiertas|hojas? abiertas?/.test(T))add.push(HA);
    if(add.length)own.pre=add.concat((own.pre||[]).filter(x=>!add.includes(x)))})}}
+/* 5/12 (Luca: «¿no hay tarjetas para eliminar?», con el molde de pruebas cortas): se borran los paquetes de CONCEPTO + PREGUNTA de modelos y
+   consistencia («Teórico · consistencia (PROP)», «Teórico · completitud (predicados)», «Teórico · propiedades de Mod») y «Práctica · estructuras
+   concretas» (sí/no fuera de examen). Lo que eran definiciones y ejemplos ya está en flashcards; lo que eran resultados, en las pruebas cortas de
+   «Práctica · probar …», que siguen entrando como previas por PRB (que se calcula ANTES de esto, con los ids de concepto de LPRE). */
+{const LGBORRA=/^(Teórico · (consistencia \(PROP\)|completitud \(predicados\)|propiedades de Mod)|Práctica · estructuras concretas) · /;
+ SWC.forEach(c=>{if(c.pre)c.pre=c.pre.filter(x=>!LGBORRA.test(x.g))});for(let i=SWC.length-1;i>=0;i--)if(SWC[i].s=="lg"&&LGBORRA.test(SWC[i].g))SWC.splice(i,1)}
