@@ -10,7 +10,8 @@ final class Config {
     static final String URL_ESTUDIO = "https://luca1196.github.io/estudiar/";
 
     /** Minutos seguidos en redes antes de abrir la página de estudio. */
-    static final long LIMITE_MS = 5 * 60 * 1000L;
+    static final int LIMITE_MIN = 3;
+    static final long LIMITE_MS = LIMITE_MIN * 60 * 1000L;
 
     /** TikTok, Instagram y X (incluye versiones Lite y regionales). */
     static final Set<String> REDES = new HashSet<>(Arrays.asList(

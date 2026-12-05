@@ -76,7 +76,7 @@ public class VigiaService extends Service {
         Notification n = new Notification.Builder(this, CANAL_FIJO)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
                 .setContentTitle("Repaso redes activo")
-                .setContentText("TikTok, Instagram y X: 5 min seguidos → a estudiar")
+                .setContentText("TikTok, Instagram y X: " + Config.LIMITE_MIN + " min seguidos → a estudiar")
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0,
                         new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
@@ -168,7 +168,7 @@ public class VigiaService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification aviso = new Notification.Builder(this, CANAL_AVISO)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
-                .setContentTitle("5 minutos en redes")
+                .setContentTitle(Config.LIMITE_MIN + " minutos en redes")
                 .setContentText("Hora de repasar 📚")
                 .setContentIntent(pi)
                 .setAutoCancel(true)
@@ -186,7 +186,7 @@ public class VigiaService extends Service {
         caja.setPadding(p, p, p, p);
 
         TextView t1 = new TextView(this);
-        t1.setText("5 minutos en redes");
+        t1.setText(Config.LIMITE_MIN + " minutos en redes");
         t1.setTextColor(Color.WHITE);
         t1.setTextSize(28);
         t1.setGravity(Gravity.CENTER);

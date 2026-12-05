@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private void dibujar() {
         lista.removeAllViews();
         texto("Repaso redes", 26);
-        texto("5 minutos seguidos en TikTok, Instagram o X → se abre la página de estudio.", 16);
+        texto(Config.LIMITE_MIN + " minutos seguidos en TikTok, Instagram o X → se abre la página de estudio.", 16);
         espacio();
 
         boolean uso = tieneUsoDeApps(this);
