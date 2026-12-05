@@ -50,6 +50,7 @@ public class VigiaService extends Service {
     private boolean consultando = false;
     private long ultimaEnRedes = 0;
     private boolean cuentaVisible = false;
+    private long entradaRedes = 0;
     private WindowManager wm;
     private View tapa = null;
 
@@ -74,6 +75,7 @@ public class VigiaService extends Service {
         pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
         crearCanales();
+        Diag.anotar(this, "servicio (re)iniciado", System.currentTimeMillis());
         ultimoEvento = System.currentTimeMillis() - 60 * 60 * 1000L;
     }
 
@@ -115,7 +117,15 @@ public class VigiaService extends Service {
             if (e.getTimeStamp() <= ultimoEvento) continue;
             if (e.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED) {
                 String pkg = e.getPackageName();
-                if (!pkg.equals(appActual)) Diag.anotar(this, "→ " + pkg, e.getTimeStamp());
+                if (!pkg.equals(appActual)) {
+                    Diag.anotar(this, "→ " + pkg, e.getTimeStamp());
+                    boolean antes = appActual != null && Config.REDES.contains(appActual);
+                    boolean ahoraRed = Config.REDES.contains(pkg);
+                    // Hora real (del registro de uso) en que entraste o saliste de las redes:
+                    // si el sistema congela la app, al despertar el cálculo sigue siendo correcto.
+                    if (!antes && ahoraRed) entradaRedes = e.getTimeStamp();
+                    if (antes && !ahoraRed) ultimaEnRedes = e.getTimeStamp();
+                }
                 appActual = pkg;
             }
             if (e.getTimeStamp() > maxVisto) maxVisto = e.getTimeStamp();
@@ -157,9 +167,9 @@ public class VigiaService extends Service {
             mostrarCuenta(); // volviste dentro de la tolerancia: reaparece con el tiempo que quedaba
         }
         if (inicioRacha == 0) {
-            Diag.anotar(this, "contador inicia (" + appActual + ")", ahora);
-            inicioRacha = ahora;
-            mostrarCuenta();
+            inicioRacha = entradaRedes > 0 && entradaRedes <= ahora ? entradaRedes : ahora;
+            Diag.anotar(this, "contador inicia (" + appActual + ")", inicioRacha);
+            if (ahora - inicioRacha < Config.LIMITE_MS) mostrarCuenta();
         } else if (ahora - inicioRacha >= Config.LIMITE_MS && !consultando) {
             quitarCuenta();
             // Antes de interrumpir, pregunta a GitHub si la meta de hoy ya está cumplida.
@@ -170,6 +180,7 @@ public class VigiaService extends Service {
                 handler.post(() -> {
                     consultando = false;
                     inicioRacha = 0;
+                    entradaRedes = 0; // el próximo conteo arranca desde ahora, no desde la entrada vieja
                     if (!ok) abrirEstudio();
                 });
             }).start();
