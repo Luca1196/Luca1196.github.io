@@ -11,6 +11,9 @@
  {s:"lg",k:"modelar (M ⊨ Γ)",re:/⊨ ?Γ|Mod\(|modelo de Γ|modela/,d:"M ⊨ Γ: TODAS las fórmulas de Γ son verdaderas en M. Mod(Γ) = las estructuras que lo modelan.",src:/Mod, Th y Cons/},
  {s:"lg",k:"Th y Cons",re:/Th\(|Cons\(/,d:"Th(K): lo verdadero en todas las estructuras de K. Cons(Γ): lo que se deriva de Γ. Cons(Γ) = Th(Mod(Γ)).",src:/Mod, Th y Cons/},
  {s:"lg",k:"consistente",re:/consistent/i,d:"Consistente ⇔ no deriva ⊥ ⇔ (corrección y completitud) EXISTE una valuación o estructura que lo satisface: alcanza con una.",src:/consistente e inconsistente/},
+ /* 5/12: métodos de prueba (lo que más falló hoy en las pruebas de modelos) */
+ {s:"lg",k:"contrarrecíproco",re:/contrarrec[ií]proco/i,d:"Contrarrecíproco: para A ⇒ B, supongo NO B y muestro NO A.",src:/^Lógica · flash/},
+ {s:"lg",k:"absurdo",re:/absurdo|RAA/,d:"Absurdo: supongo A y NO B, y llego a una contradicción (⊥).",src:/^Lógica · flash/},
  /* 4/12 (notas #137 y #138 de Luca: «en el Recordá no aparece maximal solo»; «aún no recuerdo fácilmente la definición de completo») */
  {s:"lg",k:"completo",re:/complet[oa]\b/,d:"Completo: para TODA φ, Γ ⊢ φ o Γ ⊢ ¬φ (lo DERIVA). Si es consistente, equivale a tener un solo modelo.",src:/^Lógica · flash/},
  {s:"lg",k:"maximal",re:/maximal/i,d:"Maximal: consistente y no se puede agrandar ⇔ para TODA φ, φ ∈ Γ o ¬φ ∈ Γ (lo TIENE adentro). Maximal = completo + teoría.",src:/^Lógica · flash/},
@@ -29,7 +32,7 @@
  const hit=(g,ok)=>{if(SWM!=3)return;BYG=BYG||byG();const c=BYG[g];if(!c)return;const w=W();GLO.forEach(G=>{if(!has(c,G))return;w[G.k]=ok?Math.max(0,(w[G.k]||0)-1):Math.min(6,(w[G.k]||0)+2)})};
  const _l=logA;logA=function(w,s,g,ok,info){_l.apply(this,arguments);try{if(w=="sw")hit(g,ok)}catch(e){}};
  /* 4/12: completo, maximal y teoría arrancan flojos (notas #137 y #138) */
- const seed2=()=>{if(S2.glv2)return;const w=W();["completo","maximal","teoría"].forEach(k=>w[k]=Math.max(w[k]||0,4));S2.glv2=1;SV2()};
+ const seed2=()=>{if(!S2.glv3){const w=W();["contrarrecíproco","absurdo"].forEach(k=>w[k]=Math.max(w[k]||0,4));S2.glv3=1;SV2()}/* 5/12 */if(S2.glv2)return;const w=W();["completo","maximal","teoría"].forEach(k=>w[k]=Math.max(w[k]||0,4));S2.glv2=1;SV2()};
  const box=c=>{seed2();const w=W(),L=GLO.filter(G=>w[G.k]>0&&!G.src.test(c.g)&&has(c,G)).sort((a,b)=>w[b.k]-w[a.k]).slice(0,3);
   return L.length?`<div class="th" id="glo" style="margin:8px 0"><b>📌 Recordá</b>${L.map(G=>`<div style="margin-top:4px"><b>${esc(G.k)}:</b> ${esc(G.d)}</div>`).join("")}</div>`:""};
  const _d=swDraw;swDraw=function(){_d.apply(this,arguments);try{if(TAB!=3||!SW||!SW.c||SW.recap)return;seed();const q=V.querySelector("#swc .lgl")||V.querySelector("#swc .qt")||V.querySelector(".swc .qt");/* 4/12: antes de la letra (Lógica), así la letra queda pegada a las fichas */if(q&&!V.querySelector("#glo"))q.insertAdjacentHTML("beforebegin",box(SW.c))}catch(e){}};
