@@ -170,7 +170,12 @@ function lgFix(G,c){if(!(c.k=="seq"||c.k=="est")||!c.sl||/corrección y completi
   return[a,w,z[2]].concat(ds)});
  /* 5/12 (notas #155 y #156: «no está clara la letra, cuál es el objetivo»): toda tarjeta «probar: A ⇒ B» dice arriba qué se supone y qué hay que mostrar. */
  let p=c.p;const pm=/^probar: (.+?) ⇒ (.+)$/.exec(c.t);if(pm)p=`Hay que probar: ${pm[1]} ⇒ ${pm[2]}.\nSe supone: ${pm[1]}.\nHay que llegar a: ${pm[2]}.`+(c.p?"\n"+c.p:"");else{const pq=/^probar: (.+)$/.exec(c.t);if(pq)p=`Hay que probar: ${pq[1]}.`+(c.p?"\n"+c.p:"")}
- return Object.assign({},c,{p,sl:lgSinParecidas(lgJunta(sl))})}
+ return Object.assign({},c,{p,sl:lgSinParecidas(lgJunta(lgPegaSufijo(sl)))})}
+/* lgPegaSufijo (5/12, nota #164 de Luca: «la ficha dice pi pero lo que va es pi pertenece a P⁺; es desesperante»). Si un casillero va seguido de
+   texto fijo que lo completa (« ∈ P⁺», « ∈ L», « ∈ PROP′», « ∈ TERMC»), ese pedazo pasa a la ficha: se elige «pi ∈ P⁺», la expresión entera
+   como se escribe, y el texto fijo ya no queda colgando después del hueco. */
+function lgPegaSufijo(sl){const o=sl.slice();for(let i=0;i<o.length-1;i++){const a=o[i],b=o[i+1];if(!Array.isArray(a)||typeof b!="string")continue;
+  const m=/^ ∈ [^\s,.)]+/.exec(b);if(!m)continue;const sf=m[0];o[i]=[a[0]+sf,a[1],a[2]].concat(a.slice(3).map(d=>[d[0]+sf,d[1]]));o[i+1]=b.slice(sf.length)}return o}
 /* lgSinParecidas (5/12, notas #157 y #159): en un mismo casillero no puede haber una ficha equivocada que, sin el paréntesis, diga lo mismo que la
    correcta: se ven iguales y confunden. Se quitan. */
 function lgSinParecidas(sl){const core=t=>String(t).replace(/\s*\([^()]*(\([^()]*\))?[^()]*\)\s*$/,"").replace(/^[=⇔⇐⇒]\s*/,"").replace(/^\((?:[^()]|\([^()]*\))*\)\s*/,"").trim();/* quita el paréntesis del final («1  (def. ⊨)») o el del principio («= (def. F)  v(…)») */
