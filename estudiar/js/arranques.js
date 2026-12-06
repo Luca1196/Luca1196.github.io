@@ -24,7 +24,7 @@
   unico:["que hay exactamente uno","supongo dos distintos y llego a un absurdo (o tomo uno cualquiera y fuerzo cada pieza)"],existe:["que algo existe (⊭, consistente, no maximal, una correspondencia)","propongo un testigo: un modelo, un conjunto, una función"],
   cons:["una consecuencia Γ ⊨ φ","sea v ∈ Mod(Γ)"],maxi:["consistente maximal","consistente (doy un modelo) y, si φ ∉ Γ, Γ ∪ {φ} es inconsistente"],
   teo:["que un conjunto es teoría","sea φ con Γ ⊢ φ, y llego a φ ∈ Γ"],der:["un ⊢ cuando la hipótesis es otra derivación","parto de la derivación que da la hipótesis"],
-  sem:["un ⊢ cuando lo que tengo son modelos","muestro el ⊨ y uso completitud"],cad:["algo que sale de resultados ya probados","encadeno esos resultados"],
+  sem:["un ⊢ cuando lo que tengo son modelos","muestro el ⊨ y uso completitud"],cad:["algo que sale de una propiedad ya probada de la hipótesis (ej.: maximal ⇒ completo)","paso la hipótesis a esa propiedad (ej.: Γ maximal ⇒ Γ completo) y sigo desde ahí"]/* 6/12 (nota #173: «no puedo saber a priori que sale de algo anterior; si se refiere a usar que es completo, eso tiene que aparecer como opción»): el tipo y el arranque nombran QUÉ propiedad se usa, no «resultados anteriores» */,
   contra:["un «no deriva» difícil de mostrar directo","contrarrecíproco: supongo que sí deriva"],iff:["un ⇔ entre dos afirmaciones","las dos direcciones (⇒ y ⇐)"],
   eq:["una equivalencia α eq β","sea v cualquiera y comparo los dos lados con las cláusulas"],
   /* 6/12: tipos que aparecen en las partes de examen (e1…) */
