@@ -32,18 +32,21 @@
   a29:["eq",["todo"]],a30:["cons",["todo"]],a31:["existe",[]],a32:["existe",["vacio"]]};
  function opts(c,k){const [tp,alt]=AMA[c.id]||["inc",[]],no=new Set([tp].concat(alt)),otros=mez(Object.keys(AMT).filter(t=>!no.has(t))).slice(0,3),
    caso=k==0?"Acá hay que mostrar: "+sl(c,0)[0]+". "+sl(c,0)[1]:"Acá se empieza: "+sl(c,1)[0]+". "+sl(c,1)[1];
-  return mez([{t:AMT[tp][k],ok:1,r:caso}].concat(otros.map(t=>({t:AMT[t][k],r:k==0?"Ese tipo es otro: "+AMT[t][0]+" se empieza con «"+AMT[t][1]+"»; acá no aplica.":"Ese arranque es para "+AMT[t][0]+"."}))))}
+  return mez([{t:AMT[tp][k],ok:1,r:caso,tp}].concat(otros.map(t=>({t:AMT[t][k],tp:t,r:k==0?"Ese tipo es otro: "+AMT[t][0]+" se empieza con «"+AMT[t][1]+"»; acá no aplica.":"Ese arranque es para "+AMT[t][0]+"."}))))}
  function nueva(){const c=by(A.cola[0]);Q={c,k:0,o:opts(c,0),sel:null,bien:true}}
- const TABLA=()=>{const e=(LGARR[0].ex||"").replace(/^.*?Tabla de arranques: /,"");return e.split(" · ").map(x=>{const [a,b]=x.split(" → ");return`<tr><td>${esc(a)}</td><td>${esc(b||"")}</td></tr>`}).join("")};
- function draw(){if(!Q)nueva();const c=Q.c,z=sl(c,Q.k),st=A.st[c.id]||[0,0],h=A.hoy;
+ /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
+    responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
+ const TABLA=()=>{const ok=Q&&Q.sel!=null?(AMA[Q.c.id]||["inc"])[0]:null,bad=Q&&Q.sel!=null&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
+  return Object.entries(AMT).map(([k,[a,b]])=>`<tr style="${k==ok?"background:var(--okbg);font-weight:600":k==bad?"background:var(--badbg)":""}"><td style="padding:3px 6px">${esc(a)}</td><td style="padding:3px 6px">${esc(b)}</td></tr>`).join("")};
+ function draw(){if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,z=sl(c,Q.k),st=A.st[c.id]||[0,0],h=A.hoy;
   const bt=Q.o.map((o,i)=>{let cl="btn opt";if(Q.sel!=null){if(o.ok)cl+=" ok";else if(i==Q.sel)cl+=" no"}return`<button class="${cl}" data-am="o" data-v="${i}">${esc(o.t)}</button>`}).join("");
   let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.k==0?"Siguiente: cómo empezás":"Otra tarjeta"}</button>`}
   V.innerHTML=`<div class="card"><div class="row between"><b>🧭 Arranques</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Reconocer el tipo de enunciado y elegir por dónde empezar. En Principal salen como fichas, en la tanda del día.</p></div>
    <div class="card"><div class="lbl">Hay que probar</div><h2 style="margin:4px 0">${esc(c.t.replace(/^arranque: /,""))}</h2>
    ${Q.k==1?`<p style="margin:4px 0"><span class="mut">Hay que mostrar:</span> ${esc(sl(c,0)[0])} <span class="mut">(${esc(AMT[(AMA[c.id]||["inc"])[0]][0])})</span></p>`:""}
-   <div class="lbl" style="margin-top:8px">${Q.k==0?"1/2 · ¿Qué tipo de enunciado es? (qué hay que mostrar)":"2/2 · ¿Cómo se empieza?"}</div>${bt}${fb}</div>
-   <details class="card"><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
+   <div class="lbl" style="margin-top:8px">${Q.k==0?"1/2 · ¿Qué tipo de enunciado es? (qué hay que mostrar)":"2/2 · ¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
+   <details class="card"${Q.sel!=null?" open":""}><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.k==0){Q.k=1;Q.o=opts(Q.c,1);Q.sel=null;draw();return}
   const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}
@@ -51,6 +54,9 @@
   {const sw=SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   A.cola.shift();const n=A.cola.length,pos=Q.bien?Math.max(3,Math.round(n*.6)):Math.min(3,n);A.cola.splice(pos,0,c.id);sv();Q=null;draw()}
  window.amOpen=function(){ld();Q=null;draw()};
+ /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
+ V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});
+ document.addEventListener("click",e=>{if(TAB!=11||!e.target.closest("#cpc"))return;e.stopImmediatePropagation();e.preventDefault();const t=`[Arranques · ${Q?Q.c.id+" · "+Q.c.t:"sin tarjeta"}]\n`+V.innerText;const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig()});
  /* tab(): el núcleo conoce 0–9 y flash.js agrega el 10; acá se envuelve para el 11, igual que en flash.js */
  {const _tab=tab;tab=function(i){const b=$("t11");if(b)b.className="btn tab"+(i==11?" on":"");if(i!=11)return _tab(i);_tab(5);if(SWM!=3)swMode(3);/* S2 = estado de Principal (meta), como en flash.js */TAB=11;
