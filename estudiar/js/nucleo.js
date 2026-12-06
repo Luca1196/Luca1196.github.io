@@ -217,7 +217,7 @@ const tokOk=t=>!!((S2.bqok||{})[t]||(typeof TOKSEED=="function"&&TOKSEED(t))||(t
 let SFORCE=null;
 const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
 function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
- if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];return swStartBlk(f)}
+ if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];if(Array.isArray(f)){SPACK=f.slice(1);return{c:f[0],i:0,only:false,built:[],err:0}}/* 6/12: una lista de tarjetas (un nodo de prueba del Árbol) se juega tal cual, en orden */return swStartBlk(f)}
  if(SPACK.length&&TAB==3){const c=SPACK.shift();return{c,i:0,only:false,built:[],err:0}}
  let ign=false;const avail=c=>(c.bqx?BQ.req(c.bqx):(c.req||[])).every(tokOk),bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),ok=c=>SF=="bas"?bas(c):(!bas(c)&&!c.hid&&avail(c)&&(SF=="lin"?!!c.ln&&!bldMulti(c):(!c.ln||SF=="err")&&(ign||swSel(tema(c))))),PD=swPend();
  if(SERR){const i=SAO.indexOf(SERR);SAX="";for(let j=1;j<=SAO.length&&!SAX;j++){const k=SAO[(i+j)%SAO.length];if(SF=="err"?[...PD.values()].some(r=>area(r.c)==k):SWC.some(c=>ok(c)&&area(c)==k))SAX=k}SERR=""}

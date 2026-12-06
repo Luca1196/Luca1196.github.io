@@ -15,11 +15,24 @@
  .arn .l{font-size:10.5px;line-height:1.2;margin-top:4px;max-height:3.6em;overflow:hidden}.arn.lock{opacity:.45}.arn.disp .o{animation:arp 1.8s ease-in-out infinite}
  .arn.sel .o{outline:3px solid var(--ac);outline-offset:2px}@keyframes arp{0%,100%{box-shadow:0 0 0 0 var(--ac)}50%{box-shadow:0 0 0 6px transparent}}`;document.head.appendChild(st);
  const reqOf=c=>c.bqx?BQ.req(c.bqx):(c.req||[]),okT=tokOk;/* previa cumplida al TERMINAR el bloque anterior, con o sin errores (nucleo.js) */
- const short=g=>{const p=g.split(" · ");return p.length>2?p.slice(-2).join(" · "):g};
- function graph(){const B=mtBlq(),prov={};B.forEach(b=>pcCardsOf(b).forEach(c=>{(c.toks||[]).concat([c.g],c.bqx?[c.bqx]:[]).forEach(t=>prov[t]=b)}));
-  const par=new Map();B.forEach(b=>{const s=new Set();pcCardsOf(b).forEach(c=>reqOf(c).forEach(t=>{const p=prov[t];if(p&&p!==b)s.add(p)}));par.set(b,[...s])});return{B,par}}
- function info(b,par){const C=pcCardsOf(b),done=C.filter(mtFinC).length,B=BST(),bs=B[b.id]||(b.then&&B[b.then.id]),miss=reqOf(b).filter(t=>!okT(t)),lk=miss.length>0;
-  const fin=blkFin(b),s=fin&&bs==1?"dom":fin?"err":done?"prog":lk?"lock":"disp";return{C,done,s,lk,ps:par.get(b)}}/* 29/11 (Luca: «me confunde que haya el mismo símbolo para completado con errores y para sin completar»). Antes se leía BST directo, y BST = 2 queda
+ const short=g=>{const p=g.split(" · ");return EXRX.test(g)?p.slice(0,2).join(" · "):p.length>2?p.slice(-2).join(" · "):g};/* 6/12: en un paquete de examen, el examen y el ejercicio («Feb26 · Ej. 4 (modelos)»): sin el examen, varios nodos se leían iguales */
+ /* UNA PRUEBA = UN NODO (6/12, Luca: «el árbol de previas está todo independiente; no me ayuda a armar un orden lógico de las demostraciones, cuando
+    en realidad se usan resultados previos»). Un paquete «Práctica · probar …» (todas las pruebas en un solo bloque) se muestra como un nodo por prueba
+    (sus partes «(1/2)» juntas). Aristas: prueba → prueba que usa su resultado (LGDEP, logica-examen.js) y prueba → paquete de examen que la tiene en
+    su .pre (solo las que no estén ya implicadas por otra prueba de ese .pre, para no llenar de flechas). Es solo presentación: los bloques, los ids y
+    la meta no cambian. Estado de un nodo de prueba: terminado = todas sus partes terminadas (mtFinC); dominado = además todas sin errores (S2.kok). */
+ const PBASE=c=>typeof lgPrbBase=="function"?lgPrbBase(c):null,DEP=()=>typeof LGDEP=="object"?LGDEP:{};
+ function graph(){const B0=mtBlq(),VN=new Map(),B=[];B0.forEach(b=>{const cs=pcCardsOf(b);if(!PBASE(b)){B.push(b);return}
+   cs.forEach(c=>{const k=PBASE(c);if(!k)return;if(!VN.has(k)){const v={id:"pv:"+c.id,g:c.g.split(" · ").slice(0,2).join(" · ")+" · "+k,lab:k.replace(/^probar: /,""),virt:1,tm:tema(b),cs:[]};VN.set(k,v);B.push(v)}VN.get(k).cs.push(c)})});
+  const prov={};B.forEach(b=>(b.virt?b.cs:pcCardsOf(b)).forEach(c=>{(c.toks||[]).concat([c.g],c.bqx?[c.bqx]:[]).forEach(t=>prov[t]=b)}));
+  const anc=(k,seen=new Set())=>{(DEP()[k]||[]).forEach(d=>{if(!seen.has(d)&&VN.has(d)){seen.add(d);anc(d,seen)}});return seen};
+  const par=new Map();B.forEach(b=>{const s=new Set();if(b.virt){(DEP()[PBASE(b.cs[0])]||[]).forEach(d=>VN.has(d)&&s.add(VN.get(d)))}
+   else{pcCardsOf(b).forEach(c=>reqOf(c).forEach(t=>{const p=prov[t];if(p&&p!==b)s.add(p)}));const ks=[...new Set((b.pre||[]).map(PBASE).filter(k=>k&&VN.has(k)))],imp=new Set(ks.flatMap(k=>[...anc(k)]));ks.filter(k=>!imp.has(k)).forEach(k=>s.add(VN.get(k)))}
+   par.set(b,[...s])});return{B,par}}
+ function info(b,par){if(b.virt){const C=b.cs,done=C.filter(mtFinC).length,fin=done==C.length,K=S2.kok||{},lk=par.get(b).some(p=>!info(p,par).fin);
+   return{C,done,fin,s:fin&&C.every(c=>K[c.id])?"dom":fin?"err":done?"prog":lk?"lock":"disp",lk,ps:par.get(b)}}
+  const C=pcCardsOf(b),done=C.filter(mtFinC).length,B=BST(),bs=B[b.id]||(b.then&&B[b.then.id]),miss=reqOf(b).filter(t=>!okT(t)),lk=miss.length>0;
+  const fin=blkFin(b),s=fin&&bs==1?"dom":fin?"err":done?"prog":lk?"lock":"disp";return{C,done,fin,s,lk,ps:par.get(b)}}/* 29/11 (Luca: «me confunde que haya el mismo símbolo para completado con errores y para sin completar»). Antes se leía BST directo, y BST = 2 queda
    también en bloques NO terminados (p. ej. al marcar una tarjeta para repasar): salían 🟡 sin estar completos. Ahora «terminado» es blkFin (la misma
    función que usan las previas y el elegidor): 🟡 solo si está terminado y no aprobado sin errores; si no, % de tarjetas hechas. */
  const ICO={dom:"⭐",err:"🟡",prog:"",disp:"✨",lock:"🔒"},TXT={dom:"Dominado (terminado sin errores)",err:"Terminado con errores: vuelve como repaso",prog:"En progreso",disp:"Disponible",lock:"Bloqueado: le faltan previas"};
@@ -33,7 +46,7 @@
   let svg=`<svg width="${wid}" height="${lv.length*H}" style="position:absolute;left:0;top:0;pointer-events:none">`;
   L.forEach(b=>par.get(b).filter(p=>inT.has(p)).forEach(p=>{const a=pos(p),c=pos(b),on=["dom","err"].includes(I.get(p).s);svg+=`<path d="M${a.x} ${a.y+25} C${a.x} ${a.y+70},${c.x} ${c.y-45},${c.x} ${c.y-25}" fill="none" stroke="${on?"var(--ac)":"var(--bd)"}" stroke-width="${on?3:2}"${on?"":' stroke-dasharray="4 4"'}/>`}));svg+="</svg>";
   const nodes=L.map(b=>{const q=I.get(b),p=pos(b),pc=Math.round(q.done/q.C.length*100),col=q.s=="dom"?"var(--ok)":q.s=="err"?"#d9a400":"var(--ac)";
-   return`<button class="arn ${q.s}${ARS===b.id?" sel":""}" data-ar="n" data-v="${esc(b.id)}" style="left:${p.x-39}px;top:${p.y-25}px"><div class="o" style="background:conic-gradient(${col} ${q.s=="dom"||q.s=="err"?100:pc}%,var(--bd) 0)"><i>${ICO[q.s]||(pc+"%")}</i></div><div class="l">${esc(short(b.g))}</div></button>`}).join("");
+   return`<button class="arn ${q.s}${ARS===b.id?" sel":""}" data-ar="n" data-v="${esc(b.id)}" style="left:${p.x-39}px;top:${p.y-25}px"><div class="o" style="background:conic-gradient(${col} ${q.s=="dom"||q.s=="err"?100:pc}%,var(--bd) 0)"><i>${ICO[q.s]||(pc+"%")}</i></div><div class="l">${esc(b.lab||short(b.g))}</div></button>`}).join("");
   let pan="";const sb=L.find(b=>b.id===ARS);
   if(sb){const q=I.get(sb),pr=q.ps.map(p=>{const z=info(p,par);return`<div>${ICO[z.s]||"◔"} ${esc(p.g)}${tema(p)!=ARF?' <span class="mut">(otro tema)</span>':""}</div>`}).join("");
    pan=`<div class="card"><div class="lbl">${esc(TXT[q.s])}</div><h2 style="margin:4px 0">${esc(sb.g)}</h2><div class="pb" style="margin:6px 0"><i style="width:${Math.round(q.done/q.C.length*100)}%"></i></div><p class="mut" style="margin:0">${q.done}/${q.C.length} tarjetas hechas</p>${pr?`<div style="margin-top:8px"><b>Previas</b>${pr}</div>`:""}
@@ -44,4 +57,4 @@
   if(sb){const el=V.querySelector(".card:last-child");el&&el.scrollIntoView&&el.scrollIntoView({block:"nearest"})}};
  V.addEventListener("click",ev=>{if(TAB!=9)return;const b=ev.target.closest("[data-ar]");if(!b)return;const a=b.dataset.ar;
   if(a=="teo"&&window.TEO){if(b.dataset.v)TEO.openDoc(b.dataset.v,"");else TEO.openTema(ARF)}else if(a=="t"){ARF=b.dataset.v;ARS=null;arOpen()}else if(a=="n"){ARS=ARS===b.dataset.v?null:b.dataset.v;arOpen()}
-  else if(a=="go"){const c=mtBlq().find(x=>x.id===ARS);if(c){SFORCE=c;tab(3)}}})})();
+  else if(a=="go"){const c=graph().B.find(x=>x.id===ARS);if(c){SFORCE=c.virt?c.cs.slice():c;tab(3)}}/* nodo de prueba: SFORCE = sus tarjetas, en orden (nucleo.js) */})})();
