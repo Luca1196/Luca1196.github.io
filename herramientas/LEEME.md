@@ -8,3 +8,5 @@ Instalar: `npm i jsdom` en una carpeta cualquiera y correr con `NODE_PATH` apunt
   `gh api "repos/Luca1196/Luca1196.github.io/contents/progreso.json?ref=datos" --jq .content | base64 -d > /tmp/progreso.json`
 
 Correr los tres antes de cada push.
+
+- `python3 herramientas/diagnostico.py /tmp/progreso.json` → señales de estancamiento (en qué ficha falla, conceptos que no mejoran, tarjetas falladas en varios días). Correrlo en cada «actualizá / dame feedback» y contarle a Luca cada ⚠ con su dato y una propuesta.
