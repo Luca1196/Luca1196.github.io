@@ -6,7 +6,7 @@ decir que el problema era por dónde empezar y no estaba mejorando en eso»). Co
 Imprime señales de ESTANCAMIENTO con su dato. Cada «⚠» se le cuenta a Luca con el número y una propuesta, sin esperar a que él lo note.
 Umbrales en las constantes de abajo (ajustarlos si dan falsas alarmas, con fecha y motivo)."""
 import json, sys, datetime as dt, collections as C
-TZ = dt.timezone(dt.timedelta(hours=-3)); POS_UMBRAL = .50  # las 2 primeras fichas (arranque); con .40 en la 1.ª sola, el 6/12 no avisaba (37 %) y el problema era real; DIAS = 5; MIN_N = 6
+TZ = dt.timezone(dt.timedelta(hours=-3)); POS_UMBRAL = .50; DIAS = 5; MIN_N = 6  # POS_UMBRAL: las 2 primeras fichas (arranque); con .40 en la 1.ª sola, el 6/12 no avisaba (37 %) y el problema era real
 d = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "/tmp/progreso.json"))
 er = json.loads(d["keys"]["err1"]["d"]); log = er["log"]
 dia = lambda e: dt.datetime.fromtimestamp(e["t"] / 1000, TZ).date().isoformat()
