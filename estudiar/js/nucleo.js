@@ -219,7 +219,7 @@ let SFORCE=null;
    c.arr (logica-examen.js) están ocultas para el elegidor; acá salen al primer pick de Principal de cada día (S2.arrD = fecha), con Lógica elegida:
    primero las vencidas según kDue (la misma noción de «le toca» que las previas), las más atrasadas primero; después las nuevas; hasta ARRMAX.
    SDRILL marca que se está jugando la tanda: al terminar una tarjeta no se arma el resto de su paquete (ver el cierre de tarjeta). */
-const ARRMAX=8;let SDRILL=false;
+const ARRMAX=10;/* 6/12: 8 → 10 al sumar las partes de examen (e1…) */let SDRILL=false;
 function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null;const K=S2.kok||{},A=SWC.filter(c=>c.arr),
   ven=A.filter(c=>K[c.id]&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a)),nue=A.filter(c=>!K[c.id]&&!(S2.kr||{})[c.id]),err=A.filter(c=>!K[c.id]&&(S2.kr||{})[c.id]&&kDue(c)>=0),L=ven.concat(err,nue).slice(0,ARRMAX);
  if(!L.length)return null;S2.arrD=TD();SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
