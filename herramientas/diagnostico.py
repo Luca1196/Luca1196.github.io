@@ -16,6 +16,9 @@ print("## Ritmo (tiempo activo y acierto por día)")
 for k in hoy:
     c = er["crd"][k]; f = er.get("ftd", {}).get(k, [0, 0]); n = len(c); ok = sum(v[0] for v in c.values())
     print(f"- {k}: {round((sum(v[1] for v in c.values()) + f[1]) / 60)} min · tarjetas {ok}/{n} sin error ({round(100 * ok / n) if n else 0}%) · flashcards {f[0]}")
+ar = json.loads(d["keys"]["ar1"]["d"]) if "ar1" in d["keys"] else {}
+for k, (n, ok, sec) in sorted(ar.get("dias", {}).items())[-DIAS:]:
+    print(f"- {k} Arranques: {n} tarjetas, {ok} bien ({round(100 * ok / n) if n else 0}%) · {round(sec / 60)} min · {round(sec / n) if n else 0} s por tarjeta")
 rec = [e for e in log if dia(e) in hoy]
 print("\n## ¿En qué ficha falla? (0 = la primera: arranque / qué hay que mostrar)")
 for nombre, filtro in [("pruebas", lambda e: "probar" in e.get("g", "") + e.get("q", "")), ("ejercicios", lambda e: "probar" not in e.get("g", "") + e.get("q", ""))]:

@@ -44,7 +44,7 @@
    caso=k==0?"Acá hay que mostrar: "+sl(c,0)[0]+". "+sl(c,0)[1]:"Acá se empieza: "+sl(c,1)[0]+". "+sl(c,1)[1];
   return mez([{t:AMT[tp][k],ok:1,r:caso,tp}].concat(otros.map(t=>({t:AMT[t][k],tp:t,r:k==0?"Ese tipo es otro: "+AMT[t][0]+" se empieza con «"+AMT[t][1]+"»; acá no aplica.":"Ese arranque es para "+AMT[t][0]+"."}))))}
  /* Etapas: [vf,] tipo (0), arranque (1). Con veredicto (partes de examen de V o F), primero se decide si es verdadera o falsa. */
- function nueva(){const c=by(A.cola[0]),E=(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?[1]:[0,1]);/* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true}}
+ function nueva(){const c=by(A.cola[0]),E=(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?[1]:[0,1]);/* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
  const TABLA=()=>{const ok=Q&&Q.sel!=null&&Q.k!="vf"?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&Q.k!="vf"&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
@@ -62,6 +62,9 @@
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.i<Q.E.length-1){Q.i++;Q.k=Q.E[Q.i];Q.o=opts(Q.c,Q.k);Q.sel=null;draw();return}
   const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}
+  /* 6/12 (Luca: «¿calculás tiempo con el múltiple opción?»): tiempo por tarjeta, de que aparece a que se pasa a la siguiente; tope de 3 min por
+     tarjeta para no contar pausas. A.dias[fecha] = [tarjetas, bien, segundos] (lo leen diagnostico.py y el análisis de progreso). */
+  {const sec=Math.min(180,Math.round((Date.now()-(Q.t0||Date.now()))/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(Q.bien)d[1]++;d[2]+=sec}
   /* 6/12: responder las dos preguntas TERMINA la tarjeta para la meta (con o sin errores, como en Principal): misma marca S2.cf y fecha en S2.mt.fd */
   {const sw=SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   A.cola.shift();const n=A.cola.length,pos=Q.bien?Math.max(3,Math.round(n*.6)):Math.min(3,n);A.cola.splice(pos,0,c.id);sv();Q=null;draw()}
