@@ -215,8 +215,17 @@ const blkFin=b=>{const B=BST();return B[b.id]==1||(b.then&&B[b.then.id]==1)||pcC
 const tokOk=t=>!!((S2.bqok||{})[t]||(typeof TOKSEED=="function"&&TOKSEED(t))||(tokProv()[t]&&blkFin(tokProv()[t])));
 /* SFORCE: bloque elegido en la pestaña Árbol (arbol.js): sale primero, con la misma lógica de inicio que un bloque elegido por el orden normal */
 let SFORCE=null;
+/* TANDA DEL DÍA «¿POR DÓNDE EMPIEZO?» (6/12, Luca: «es un tipo de ejercicio que debo entrenar todos los días con repetición espaciada»). Las tarjetas
+   c.arr (logica-examen.js) están ocultas para el elegidor; acá salen al primer pick de Principal de cada día (S2.arrD = fecha), con Lógica elegida:
+   primero las vencidas según kDue (la misma noción de «le toca» que las previas), las más atrasadas primero; después las nuevas; hasta ARRMAX.
+   SDRILL marca que se está jugando la tanda: al terminar una tarjeta no se arma el resto de su paquete (ver el cierre de tarjeta). */
+const ARRMAX=8;let SDRILL=false;
+function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null;const K=S2.kok||{},A=SWC.filter(c=>c.arr),
+  ven=A.filter(c=>K[c.id]&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a)),nue=A.filter(c=>!K[c.id]&&!(S2.kr||{})[c.id]),err=A.filter(c=>!K[c.id]&&(S2.kr||{})[c.id]&&kDue(c)>=0),L=ven.concat(err,nue).slice(0,ARRMAX);
+ if(!L.length)return null;S2.arrD=TD();SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
 const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
 function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
+ if(SDRILL&&!SPACK.some(x=>x.arr))SDRILL=false;{const d=!SFORCE&&!SPACK.length&&arrDia();if(d)return d}
  if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];if(Array.isArray(f)){SPACK=f.slice(1);return{c:f[0],i:0,only:false,built:[],err:0}}/* 6/12: una lista de tarjetas (un nodo de prueba del Árbol) se juega tal cual, en orden */return swStartBlk(f)}
  if(SPACK.length&&TAB==3){const c=SPACK.shift();return{c,i:0,only:false,built:[],err:0}}
  let ign=false;const avail=c=>(c.bqx?BQ.req(c.bqx):(c.req||[])).every(tokOk),bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),ok=c=>SF=="bas"?bas(c):(!bas(c)&&!c.hid&&avail(c)&&(SF=="lin"?!!c.ln&&!bldMulti(c):(!c.ln||SF=="err")&&(ign||swSel(tema(c))))),PD=swPend();
@@ -269,7 +278,11 @@ let SPRE=null;
 const KRI=[1,2,4,8],KRMAX=4;
 function kDue(x){const r=(S2.kr||{})[x.id];if(!r)return 1e3;const d=Math.round((new Date(TD()+"T12:00:00")-new Date(r.t+"T12:00:00"))/864e5);return d>=KRI[Math.max(0,Math.min(r.n,KRI.length)-1)]?d:-1}
 function krRec(c,ok){const R=S2.kr||(S2.kr={});R[c.id]={n:ok?((R[c.id]||{}).n||0)+1:0,t:TD()}}
-function swStartBlk(pk){SPRE=null;const K=S2.kok=S2.kok||{},PN=(pk.pre||[]).filter(x=>!K[x.id]),PD=(pk.pre||[]).filter(x=>K[x.id]&&kDue(x)>=0).sort((a,b)=>kDue(b)-kDue(a)).slice(0,KRMAX),PRE=(pk.pre||[]).filter(x=>PN.includes(x)||PD.includes(x));let body=[pk];
+/* 6/12 (Luca: «quiero dejar de repetir siempre esas demostraciones que no suman a la meta»): una PRUEBA de «Práctica · probar …» (lgPrbBase) entra
+   en el .pre solo si todavía no está TERMINADA (mtFinC, con o sin errores) y no vuelve por repetición espaciada. Lo que se repite todos los días es su
+   arranque (tanda «¿Por dónde empiezo?», arrDia). Los conceptos siguen como antes. */
+const isPrb=x=>typeof lgPrbBase=="function"&&!!lgPrbBase(x);
+function swStartBlk(pk){SPRE=null;const K=S2.kok=S2.kok||{},PN=(pk.pre||[]).filter(x=>isPrb(x)?!mtFinC(x):!K[x.id]),PD=(pk.pre||[]).filter(x=>!isPrb(x)&&K[x.id]&&kDue(x)>=0).sort((a,b)=>kDue(b)-kDue(a)).slice(0,KRMAX),PRE=(pk.pre||[]).filter(x=>PN.includes(x)||PD.includes(x));let body=[pk];
  /* RETOMAR DONDE QUEDÓ (30/11, Luca: «cuando un paquete quedó incompleto me hace hacerlo desde el principio y no las tarjetas que faltan; no avanzo en la meta»).
     Antes solo se retomaba si la PRIMERA tarjeta se había acertado sin errores (kok), y los conceptos previos ponían siempre el paquete desde el principio.
     Ahora, si al paquete le faltan tarjetas por TERMINAR (mtFinC: la misma noción que la meta), se juegan solo esas, en orden, después de los conceptos.
@@ -330,7 +343,7 @@ function swTile(i){const u=SW;if(!u||!u.c.bld||u.ans)return;const c=u.c,b=u.bs,X
  b.used[i]=1;b.pl.push(e);
  if(isSlot(c)){X.forEach(x=>{if(x.auto&&!b.pl.includes(x))b.pl.push(x)});b.pl.sort((p,q)=>X.indexOf(p)-X.indexOf(q));b.p=X.findIndex(x=>!b.pl.includes(x));if(b.p<0)b.p=X.length;if(!slNext(c,b,b.sel))b.sel=slFirst(c,b)}
  else{b.p++;if(e.fr)frSort(X,b.pl);while(b.p<X.length&&(X[b.p].auto||b.pl.includes(X[b.p]))){if(!b.pl.includes(X[b.p]))b.pl.push(X[b.p]);b.p++}}
- if(b.p>=X.length){b.done=true;(S2.cf=S2.cf||{})[c.id]=1;crRec(c,!b.e&&!c.tErr,Date.now()-(u.ts||Date.now()));/* 30/11: resultado fechado de la tarjeta *//* tarjeta terminada (con o sin errores): cuenta para la meta */if(c.kq)PKF[(c.pk||c).id]=SUN;{const own=c.pk||c;if(b.e||c.tErr)BST()[own.id]=2;else if(!c.pk&&!(c.pack&&c.pack.length)&&!c.then)BST()[c.id]=1}{const tk=ts=>{S2.bqok=S2.bqok||{};ts.forEach(t=>S2.bqok[t]=1)},adv=cc=>{const n=cc.next;if(n&&(n.req||[]).every(t=>S2.bqok[t]||(typeof TOKSEED=="function"&&TOKSEED(t))))SPACK.push(n)};if(c.kq){const own=c.pk||c,K=S2.kok=S2.kok||{};if(b.e)delete K[c.id];else K[c.id]=1;krRec(c,!b.e);/* 30/11: intervalo de repaso (kDue) */if(!c.pk&&(!SPRE||c===SPRE)){const pp=c.pack||[];SPACK=pp.some(x=>!mtFinC(x))?pp.filter(x=>!mtFinC(x)):pp.filter(x=>!K[x.id]);SPRE=null}/* 30/11: al terminar la primera, siguen las que faltan TERMINAR; si no falta ninguna, el repaso de las que no salieron sin errores */if(!SPACK.some(x=>x.pk===own)&&[own].concat(own.pack||[]).every(x=>K[x.id])){tk(own.toks||[]);BST()[own.id]=1;adv(own)}}else if(c.then){c.then.tErr=b.e>0;SPACK=[c.then]}else if(c.pack&&c.pack.length){SPACK=c.pack.slice();SPK={rc:c,left:c.pack.length,bad:b.e>0||!!c.tErr}}else if(c.pk&&SPK&&SPK.rc===c.pk){SPK.left--;if(b.e)SPK.bad=1;if(SPK.left<=0&&!SPK.bad){tk(c.pk.toks||[]);BST()[c.pk.id]=1;adv(c.pk)}}else if(c.toks&&!b.e&&!c.tErr){tk(c.toks);adv(c)}}u.ans=b.e?"no":"ok";S2.n++;SUN++;
+ if(b.p>=X.length){b.done=true;(S2.cf=S2.cf||{})[c.id]=1;crRec(c,!b.e&&!c.tErr,Date.now()-(u.ts||Date.now()));/* 30/11: resultado fechado de la tarjeta *//* tarjeta terminada (con o sin errores): cuenta para la meta */if(c.kq)PKF[(c.pk||c).id]=SUN;{const own=c.pk||c;if(b.e||c.tErr)BST()[own.id]=2;else if(!c.pk&&!(c.pack&&c.pack.length)&&!c.then)BST()[c.id]=1}{const tk=ts=>{S2.bqok=S2.bqok||{};ts.forEach(t=>S2.bqok[t]=1)},adv=cc=>{const n=cc.next;if(n&&(n.req||[]).every(t=>S2.bqok[t]||(typeof TOKSEED=="function"&&TOKSEED(t))))SPACK.push(n)};if(c.kq){const own=c.pk||c,K=S2.kok=S2.kok||{};if(b.e)delete K[c.id];else K[c.id]=1;krRec(c,!b.e);/* 30/11: intervalo de repaso (kDue) */if(!c.arr&&!c.pk&&(!SPRE||c===SPRE)){const pp=c.pack||[];SPACK=pp.some(x=>!mtFinC(x))?pp.filter(x=>!mtFinC(x)):pp.filter(x=>!K[x.id]);SPRE=null}/* 30/11: al terminar la primera, siguen las que faltan TERMINAR; si no falta ninguna, el repaso de las que no salieron sin errores */if(!c.arr&&!SPACK.some(x=>x.pk===own)&&[own].concat(own.pack||[]).every(x=>K[x.id])){tk(own.toks||[]);BST()[own.id]=1;adv(own)}}else if(c.then){c.then.tErr=b.e>0;SPACK=[c.then]}else if(c.pack&&c.pack.length){SPACK=c.pack.slice();SPK={rc:c,left:c.pack.length,bad:b.e>0||!!c.tErr}}else if(c.pk&&SPK&&SPK.rc===c.pk){SPK.left--;if(b.e)SPK.bad=1;if(SPK.left<=0&&!SPK.bad){tk(c.pk.toks||[]);BST()[c.pk.id]=1;adv(c.pk)}}else if(c.toks&&!b.e&&!c.tErr){tk(c.toks);adv(c)}}u.ans=b.e?"no":"ok";S2.n++;SUN++;
   if(!b.e){logA("sw",c.s,c.g,true,{});S2.ok++;S2.today++;SCOMBO++;if(SCOMBO>S2.best)S2.best=SCOMBO;S2.xp+=1+(SCOMBO%5==0?2:0)+2;S2.box[k]=Date.now()-(u.ts||0)>90000?(S2.box[k]||0):Math.min(4,(S2.box[k]||0)+1);STM=setTimeout(swAdvance,900)}}
  SV2();swDraw()}
 /* Regla según lo que se tocó y lo que correspondía */
