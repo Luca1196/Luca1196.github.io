@@ -223,12 +223,17 @@ const ARRMAX=10;/* 6/12: 8 → 10 al sumar las partes de examen (e1…) */let SD
 function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null;const K=S2.kok||{},A=SWC.filter(c=>c.arr),
   ven=A.filter(c=>K[c.id]&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a)),nue=A.filter(c=>!K[c.id]&&!(S2.kr||{})[c.id]),err=A.filter(c=>!K[c.id]&&(S2.kr||{})[c.id]&&kDue(c)>=0),L=ven.concat(err,nue).slice(0,ARRMAX);
  if(!L.length)return null;S2.arrD=TD();SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
+/* PRIMERO LAS DECISIONES (6/12, Luca: «mi prioridad es tener claras todas las decisiones y conceptos; luego los ejercicios son para practicar»).
+   Después de la tanda del día, mientras quede alguna tarjeta de arranque SIN TERMINAR, Principal sigue con ellas (de a ARRMAX) antes que con los
+   ejercicios. Cuando estén todas, vuelve el orden de siempre (exámenes primero) y los arranques quedan solo en la tanda diaria con repetición espaciada. */
+function arrPend(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const L=SWC.filter(c=>c.arr&&!mtFinC(c)).slice(0,ARRMAX);
+ if(!L.length)return null;SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
 const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
 function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
- if(SDRILL&&!SPACK.some(x=>x.arr))SDRILL=false;{const d=!SFORCE&&!SPACK.length&&arrDia();if(d)return d}
+ if(SDRILL&&!SPACK.some(x=>x.arr))SDRILL=false;{const d=!SFORCE&&!SPACK.length&&(arrDia()||arrPend());if(d)return d}
  if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];if(Array.isArray(f)){SPACK=f.slice(1);return{c:f[0],i:0,only:false,built:[],err:0}}/* 6/12: una lista de tarjetas (un nodo de prueba del Árbol) se juega tal cual, en orden */return swStartBlk(f)}
  if(SPACK.length&&TAB==3){const c=SPACK.shift();return{c,i:0,only:false,built:[],err:0}}
- let ign=false;const avail=c=>(c.bqx?BQ.req(c.bqx):(c.req||[])).every(tokOk),bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),ok=c=>SF=="bas"?bas(c):(!bas(c)&&!c.hid&&avail(c)&&(SF=="lin"?!!c.ln&&!bldMulti(c):(!c.ln||SF=="err")&&(ign||swSel(tema(c))))),PD=swPend();
+ let ign=false;const avail=c=>(c.bqx?BQ.req(c.bqx):(c.req||[])).every(tokOk),bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),ok=c=>SF=="bas"?bas(c):(!bas(c)&&!c.hid&&!(typeof LGFUERA=="function"&&LGFUERA(c))/* 6/12: lo que está fuera de la meta (inducción, pruebas que no usa ningún examen…) no lo elige solo: se practica desde el Árbol */&&avail(c)&&(SF=="lin"?!!c.ln&&!bldMulti(c):(!c.ln||SF=="err")&&(ign||swSel(tema(c))))),PD=swPend();
  if(SERR){const i=SAO.indexOf(SERR);SAX="";for(let j=1;j<=SAO.length&&!SAX;j++){const k=SAO[(i+j)%SAO.length];if(SF=="err"?[...PD.values()].some(r=>area(r.c)==k):SWC.some(c=>ok(c)&&area(c)==k))SAX=k}SERR=""}
  const arF=c=>!SAX||area(c)==SAX,nu=SF!="err"&&SWC.some(c=>ok(c)&&!blkTier(c)),di=nu?-1:SRETRY.findIndex(r=>r.due<=SUN&&ok(r.c)&&arF(r.c)&&swTop(r.c)!=SLT);
  if(di>=0){const r=SRETRY.splice(di,1)[0];return{c:r.c,i:r.i,only:true,built:[],err:0}}
