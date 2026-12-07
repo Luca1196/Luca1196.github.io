@@ -81,9 +81,11 @@ CODIGO DE ESTA PAGINA (un solo script):
 LIMITES: el iframe se ajusta a la altura del contenido cada 500 ms (solo funciona porque es el mismo origen). Las apps embebidas no siguen el
   selector de tema del visor, solo el modo claro/oscuro del sistema.
 -->
+<!-- 7/12 (Luca: «no se renderiza bien el no pertenece: aparece pertenece y al costado la raya; inconscientemente ignoro la hipótesis»): los símbolos de pertenencia, ⊨/⊢ y sus negaciones salen de Noto Sans Math (solo esos glifos, por text=), primera en la lista de fuentes. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&display=swap&text=%E2%88%88%E2%88%89%E2%8A%A8%E2%8A%AD%E2%8A%A2%E2%8A%AC%E2%8A%86%E2%8A%88%E2%8A%82%E2%8A%84%E2%89%A0">
 <style>
 /* Layout: una columna de 640px; arriba pestañas, abajo una sola tarjeta de repaso o la app de ejercicios. Cada materia tiene su acento. */
-:root{--bg:#f4f6f9;--fg:#1a1d23;--mut:#626b7a;--card:#ffffff;--bd:#d8dde6;--p4:#2858c4;--lg:#a9560b;--mu:#7a3fb0;--ac:#2858c4;--onac:#ffffff;--ok:#1a7f45;--bad:#b83227;--okbg:#e3f3e9;--badbg:#fae6e3;--f:system-ui,-apple-system,"Segoe UI",sans-serif;--m:ui-monospace,Menlo,Consolas,monospace}
+:root{--bg:#f4f6f9;--fg:#1a1d23;--mut:#626b7a;--card:#ffffff;--bd:#d8dde6;--p4:#2858c4;--lg:#a9560b;--mu:#7a3fb0;--ac:#2858c4;--onac:#ffffff;--ok:#1a7f45;--bad:#b83227;--okbg:#e3f3e9;--badbg:#fae6e3;--f:"Noto Sans Math",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"Noto Sans Math",ui-monospace,Menlo,Consolas,monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161b;--fg:#e8ebf1;--mut:#9aa3b2;--card:#1c2027;--bd:#303641;--p4:#7ea4ff;--lg:#f0a566;--mu:#c79bff;--ac:#7ea4ff;--onac:#10141c;--ok:#4cc380;--bad:#ff7d6e;--okbg:#16301f;--badbg:#3b201d;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#13161b;--fg:#e8ebf1;--mut:#9aa3b2;--card:#1c2027;--bd:#303641;--p4:#7ea4ff;--lg:#f0a566;--mu:#c79bff;--ac:#7ea4ff;--onac:#10141c;--ok:#4cc380;--bad:#ff7d6e;--okbg:#16301f;--badbg:#3b201d;color-scheme:dark}
 *{box-sizing:border-box}
