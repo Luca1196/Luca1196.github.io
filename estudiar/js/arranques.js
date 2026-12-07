@@ -39,25 +39,38 @@
   a11:["cad",["unico"]],a12:["der",[]],a13:["vacio",["existe","contra"]],a14:["maxi",["existe"]],a15:["maxi",["existe"]],a16:["inc",[]],a17:["teo",[]],a18:["teo",[]],a19:["inc",[]],
   a20:["contra",["iff"]],a21:["inc",[]],a22:["contra",["existe","vacio"]],a23:["inc",[]],a24:["existe",[]],a25:["existe",[]],a26:["igu",["iff"]],a27:["igu",["cad"]],a28:["inc",[]],
   a29:["eq",["todo"]],a30:["cons",["todo"]],a31:["existe",[]],a32:["existe",["vacio"]]};
- function opts(c,k){if(k=="vf"){const z=c.sl.find(z=>typeof z!="string"&&z[2]=="veredicto");return mez([{t:z[0],ok:1,r:z[1]},{t:z[3][0],r:z[3][1]}])}
+ /* EJEMPLO TÍPICO (6/12, nota #174: «los contraejemplos clásicos también deben estar en múltiple opción: las decisiones clave en múltiple opción, y
+    en fichas cómo se arma la respuesta»). En las partes que se resuelven con un ejemplo o contraejemplo de la cátedra, una etapa más: ¿cuál elegís?
+    AMXP: los ejemplos típicos. AMX: tarjeta → [el que va, los que también servirían (nunca se ofrecen)]. */
+ const AMXP={botpar:"el par φ = ⊥, ψ = ¬⊥ (una nunca vale, la otra siempre)",bot1:"⊥ (no vale en ninguna)",taut1:"¬⊥ (vale en todas)",incons:"Γ = {⊥} (sin modelos: implica todo)",
+  vacio:"Γ = ∅ (todas las estructuras son modelo)",uno:"un universo de un solo elemento",pvacio:"P = ∅ (ningún elemento cumple P)",ptodo:"P = todo el universo",
+  v0:"la valuación que hace 0 a todas las letras",v1:"la valuación que hace 1 a todas las letras",dos:"dos estructuras (o valuaciones) que difieren en un átomo",
+  letras:"el conjunto de todas las letras {p0, p1, …}",cons0:"Cons(∅): las tautologías",id:"la función identidad",swap:"el intercambio de dos elementos"},
+  AMX={e2:["taut1",[]],e3:["taut1",[]],e4:["bot1",[]],e6:["ptodo",["uno"]],e7:["dos",[]],e17:["letras",["v0","v1"]],e18:["taut1",["botpar"]],e32:["swap",[]],e34:["id",[]],
+  e39:["uno",[]],e40:["dos",[]],e41:["uno",["ptodo"]],e42:["dos",[]],e44:["uno",["ptodo"]],e53:["letras",[]],e54:["cons0",[]],e55:["incons",["vacio"]],e57:["incons",["vacio"]],
+  e59:["botpar",["bot1","taut1"]],e61:["botpar",["bot1","taut1"]],e63:["botpar",["bot1","taut1"]],e64:["incons",[]],e65:["vacio",["dos"]],e67:["botpar",["bot1","taut1","vacio"]],e68:["pvacio",[]]};
+ function opts(c,k){if(k=="cx"){const [ok,no]=AMX[c.id],ex=new Set([ok].concat(no)),G=["uno","pvacio","ptodo","id","swap"].includes(ok)?["uno","pvacio","ptodo","dos","id","swap","vacio","incons"]:["botpar","bot1","taut1","incons","vacio","v0","v1","letras","cons0","dos"],/* distractores del mismo mundo (fórmulas o estructuras): si no, se descartan solos */
+   otros=mez(G.filter(x=>!ex.has(x))).slice(0,3);
+   return mez([{t:AMXP[ok],ok:1,r:"Es el ejemplo típico que lo resuelve: "+(sl(c,1)||[""])[0]+"."}].concat(otros.map(x=>({t:AMXP[x],r:"Con ese ejemplo no se cumple todo lo que hay que mostrar ("+(sl(c,0)||[""])[0]+")."}))))}
+  if(k=="vf"){const z=c.sl.find(z=>typeof z!="string"&&z[2]=="veredicto");return mez([{t:z[0],ok:1,r:z[1]},{t:z[3][0],r:z[3][1]}])}
   const [tp,alt]=TP(c),no=new Set([tp].concat(alt)),otros=mez(Object.keys(AMT).filter(t=>!no.has(t))).slice(0,3),
    caso=k==0?"Acá hay que mostrar: "+sl(c,0)[0]+". "+sl(c,0)[1]:"Acá se empieza: "+sl(c,1)[0]+". "+sl(c,1)[1];
   return mez([{t:AMT[tp][k],ok:1,r:caso,tp}].concat(otros.map(t=>({t:AMT[t][k],tp:t,r:k==0?"Ese tipo es otro: "+AMT[t][0]+" se empieza con «"+AMT[t][1]+"»; acá no aplica.":"Ese arranque es para "+AMT[t][0]+"."}))))}
  /* Etapas: [vf,] tipo (0), arranque (1). Con veredicto (partes de examen de V o F), primero se decide si es verdadera o falsa. */
- function nueva(){const c=by(A.cola[0]),E=(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?[1]:[0,1]);/* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
+ function nueva(){const c=by(A.cola[0]),E=(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
- const TABLA=()=>{const ok=Q&&Q.sel!=null&&Q.k!="vf"?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&Q.k!="vf"&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
+ const TABLA=()=>{const ok=Q&&Q.sel!=null&&Q.k!="vf"&&Q.k!="cx"?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&Q.k!="vf"&&Q.k!="cx"&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
   return Object.entries(AMT).map(([k,[a,b]])=>`<tr style="${k==ok?"background:var(--okbg);font-weight:600":k==bad?"background:var(--badbg)":""}"><td style="padding:3px 6px">${esc(a)}</td><td style="padding:3px 6px">${esc(b)}</td></tr>`).join("")};
  function draw(){if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
   const bt=Q.o.map((o,i)=>{let cl="btn opt";if(Q.sel!=null){if(o.ok)cl+=" ok";else if(i==Q.sel)cl+=" no"}return`<button class="${cl}" data-am="o" data-v="${i}">${esc(o.t)}</button>`}).join("");
-  let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
+  let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
   V.innerHTML=`<div class="card"><div class="row between"><b>🧭 Arranques</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Reconocer el tipo de enunciado y elegir por dónde empezar. En Principal salen como fichas, en la tanda del día.</p></div>
    <div class="card"><div class="lbl">Hay que probar</div><h2 style="margin:4px 0">${esc(c.t.replace(/^arranque: /,""))}</h2>
    ${c.vf&&Q.k!="vf"?`<p style="margin:4px 0"><span class="mut">Veredicto:</span> ${esc(c.vf)}</p>`:""}
    ${Q.k==1?`<p style="margin:4px 0"><span class="mut">Hay que mostrar:</span> ${esc(sl(c,0)[0])} <span class="mut">(${esc(AMT[TP(c)[0]][0])})</span></p>`:""}
-   <div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ${Q.k=="vf"?"¿Verdadera o falsa?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
+   <div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ${Q.k=="vf"?"¿Verdadera o falsa?":Q.k=="cx"?"¿Qué ejemplo típico elegís?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
    <details class="card"${Q.sel!=null?" open":""}><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.i<Q.E.length-1){Q.i++;Q.k=Q.E[Q.i];Q.o=opts(Q.c,Q.k);Q.sel=null;draw();return}
