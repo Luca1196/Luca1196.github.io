@@ -206,7 +206,7 @@
  e21:[["Mb ⊨ α y Mb ⊭ β ⇔ …","un solo elemento","α: a lo sumo 2; no β: no hay 2 distintos.",["2 elementos","Vale β."],["3 elementos","Falla α."]],
   ["Tenés M1 (a). Mb = …","M1","Tiene un solo elemento.",["otra estructura","M1 ya sirve."],["una de 2 elementos","Vale β."]]],
  e22:[["Mc ⊨ φ y ⊭ φ ⇔ …","φ vale en Mc y falla en otra","⊭ φ: no es válida.",["φ falla en Mc","Tiene que valer."],["φ válida","Es lo contrario."]],
-  ["Tenés α y β (a, b). φ = …","¬α","Más de 2 elementos: vale en Mc, falla en M1.",["α","Falla en Mc."],["¬β","Falla en Mc."]]],
+  ["Tenés α y β (a, b). φ = …","¬α","Pisadita: α = «a lo sumo 2» ⇒ ¬α = «al menos 3». Mc tiene 3: vale; M1 tiene 1: falla.",["α","Falla en Mc."],["¬β","Falla en Mc."]]],
  e24:[["Cons(Γ) ⊆ Th({M1}) ⇔ …","Γ ⊢ φ ⇒ M1 ⊨ φ","Def. Cons y Th.",["M1 ⊨ φ ⇒ Γ ⊢ φ","Es la otra."],["Γ ⊆ Th({M1})","Pide solo Γ."]],
   ["Tenés M1 ⊨ Γ (a). Uso…","corrección","Γ ⊢ φ ⇒ Γ ⊨ φ, y M1 es modelo.",["completitud","Va de ⊨ a ⊢."],["verificar φ a mano","φ es cualquiera."]]],
  e26:[["Cons(Γ) ≠ Th({M1}) ⇔ …","falla una inclusión","Igualdad = ⊆ y ⊇.",["Cons(Γ) ⊄ Th({M1})","Esa vale (b)."],["Th({M1}) inconsistente","Tiene modelo."]],
