@@ -113,7 +113,11 @@
      tarjeta para no contar pausas. A.dias[fecha] = [tarjetas, bien, segundos] (lo leen diagnostico.py y el análisis de progreso). */
   {const sec=Math.min(180,Math.round((Date.now()-(Q.t0||Date.now()))/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(Q.bien)d[1]++;d[2]+=sec}
   /* 6/12: responder las dos preguntas TERMINA la tarjeta para la meta (con o sin errores, como en Principal): misma marca S2.cf y fecha en S2.mt.fd */
-  {const sw=SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
+  /* 7/12 (Luca: «deben sumar solo cuando hago todos sus pasos bien; si no, vuelven en un rato con repetición espaciada»): la tarjeta queda
+     TERMINADA (meta) solo si todas sus etapas salieron bien. Si no: repetición espaciada a 0 y vuelve en la misma sesión (AMRET en Principal,
+     3 lugares después en la pestaña). */
+  if(!Q.bien&&PM){const w=swOf(c);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}}
+  {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
   A.cola.shift();if(!Q.bien)A.cola.splice(Math.min(3,A.cola.length),0,c.id);sv();Q=null;draw()}

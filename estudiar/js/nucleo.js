@@ -228,7 +228,10 @@ let SFORCE=null;
    Lo de fuera de la meta (LGFUERA) no entra. arrDia/arrPend quedan sin uso (reemplazadas por esto). */
 let SREP=null;
 function swCriterio(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const m=mtHoy();
- if(m&&m.done<m.goal){const L=SWC.filter(c=>c.arr&&!c.jus&&!mtFinC(c)).slice(0,Math.min(ARRMAX,m.goal-m.done));if(L.length){SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}}
+ /* 7/12: las falladas en esta sesión (AMRET, arranques.js) vuelven «en un rato»: 3 tarjetas después, nunca enseguida */
+ const RET=(window.AMRET||[]).map(id=>SWC.find(c=>c.id==id)).filter(Boolean);window.AMRET=[];const conRet=L=>{const o=L.slice();RET.forEach((c,i)=>{if(!o.includes(c))o.splice(Math.min(3+i,o.length),0,c)});return o};
+ if(m&&m.done<m.goal){const L=conRet(SWC.filter(c=>c.arr&&!c.jus&&!mtFinC(c)&&!RET.includes(c)).slice(0,Math.min(ARRMAX,m.goal-m.done)));if(L.length){SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}}
+ if(RET.length){SDRILL=true;SPACK=RET.slice(1);return{c:RET[0],i:0,only:false,built:[],err:0}}
  const R=S2.kr||{},X=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /,D=SWC.filter(c=>c.s=="lg"&&R[c.id]&&mtFinC(c)&&!(typeof LGFUERA=="function"&&LGFUERA(c))&&((c.arr&&!c.jus)||X.test(c.g))&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a));
  if(D.length){const c=D[0];if(c.arr){SDRILL=true;SPACK=D.slice(1,ARRMAX).filter(x=>x.arr);return{c,i:0,only:false,built:[],err:0}}SREP=c;return{c,i:0,only:false,built:[],err:0}}
  return null}
