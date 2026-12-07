@@ -66,7 +66,7 @@
   PNS="Pista: hay que mostrar que algo NO se deriva (consistente, ⊬, ∉ Cons); probar «no existe derivación» directo es imposible en la práctica, así que va un modelo que lo rompa y corrección.",
   PVA="Pista: el conjunto está dado por valuaciones o estructuras concretas; mirar cuáles lo satisfacen es directo.",
   PDC="Pista: las fórmulas chocan directo con reglas (⊥, ¬¬⊥, un ∀ que se instancia): la derivación tiene pocas líneas.",
-  AMC={e9:["sem",PNS],e12:["sem",PNS],e25:["sem",PNS],e41:["sem",PNS],a13:["sem",PNS],e17:["sem",PVA],e13:["sem",PVA],e14:["sem",PVA],e49:["sem",PVA],e50:["sem",PVA],
+  AMC={e9:["sem",PNS],e12:["sem",PNS],e25:["sem",PNS],e41:["sem",PNS],a13:["sem",PNS],e17:["sem",PVA],e13:["sem",PVA],e49:["sem",PVA],e50:["sem",PVA],
    e60:["sem","Pista: ⊨ entre fórmulas de PROP sin hipótesis que se combinen: se lee en una valuación cualquiera."],e69:["sem","Pista: ϕ1 dice algo de TODOS los elementos (nadie cumple P): leído en una estructura, ϕ3 sale enseguida."],
    e64:["sem","Pista: Γ = {⊥} no tiene modelos: Γ ⊨ todo vale vacuamente, sin derivar nada."],a2:["sem","Pista: hay que mostrar que NO hay modelos: se supone uno y, por corrección, ⊥ valdría en él."],
    a3:["sem","Pista: la hipótesis habla de modelos (Mod(Γ) = ∅): se muestra Γ ⊨ ⊥ y se cruza con completitud."],a5:["sem",PVA],a6:["sem","Pista: la unicidad es de MODELOS: se suponen dos y se usa que Γ decide cada letra."],
@@ -121,9 +121,12 @@
     en la tarjeta, la definición va arriba, a la vista (pestaña) y en la explicación (Principal). */
  /* LETRA DEL EJERCICIO (7/12, notas #180 y #181: «no sé cuál es α ni β, no está esa info en la tarjeta»): en las partes de examen (e…) se muestran
     las definiciones de la letra (α, β, Γ, la estructura…), sacadas de LGRAW: las líneas de la letra que no son partes («a.», «b)», «1.»…). */
- const LETRA=c=>{const m=/^arranque: ([A-Z][a-z]+\d\d|[12]P\d\d) (\d)/.exec(c.t||"");if(!m||typeof LGRAW=="undefined")return"";
+ const LETRA=c=>{const m=/^arranque: ([A-Z][a-z]+\d\d|[12]P\d\d) (\d)([a-e])?/.exec(c.t||"");if(!m||typeof LGRAW=="undefined")return"";
    const r=LGRAW.find(r=>r.G.startsWith(m[1]+" · Ej. "+m[2])&&r.L&&r.L.length>1);if(!r)return"";
-   return r.L.slice(1).filter(x=>!/^\s*([a-e]|[ivx]+|\d)[\.\)]\s/.test(x)).join(" ").slice(0,600)};
+   /* 7/12, nota #187 («está cortada la letra en donde lo dice»): sin recorte de largo (se cortaba la Observación 2), y las partes ANTERIORES
+      a la actual se muestran como «ya probadas», porque muchas partes se apoyan en las de antes (Jul26 4d usa 4c). */
+   const pa=x=>/^\s*([a-e])[\.\)]\s/.exec(x);
+   return r.L.slice(1).filter(x=>{const q=pa(x);if(q)return m[3]&&q[1]<m[3];return!/^\s*([ivx]+|\d)[\.\)]\s/.test(x)}).map(x=>pa(x)?"«parte "+pa(x)[1]+", ya probada: "+x.replace(/^\s*[a-e][\.\)]\s*/,"")+"»":x).join(" ")};
  const GLO=[[/\bK′?\b|Th\(K/,"K (y K′): una CLASE de estructuras, o sea un conjunto de estructuras, todas del mismo tipo de similaridad. No es un tipo de similaridad. Th(K) = las sentencias verdaderas en TODAS las estructuras de K."],
   [/∥/,"∥Γ∥: el conjunto de los modelos de Γ (lo mismo que Mod(Γ))."]],
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
