@@ -473,9 +473,9 @@ function mtHoy(){if(SWM!=3)return null;const t=TD(),M=S2.mt||(S2.mt={rd:{}}),FD=
  let k=0,d=M.rd[t]?t:dAdd(t,-1);while(M.rd[d]){k++;d=dAdd(d,-1)}
  /* 6/12 (Luca: «ajustar la meta por neurociencia»): tiempo estimado de la meta de hoy con sus tiempos MEDIDOS (MTSEG; actualizar con
    diagnostico.py) + 20 % de repasos por errores. Tope razonable: MTTOPE = 2,5 h de práctica activa por día; si la meta lo pasa, se avisa. */
- const R=LM.filter(c=>!FD[c.id]),sg=c=>c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
+ const R=LM.filter(c=>!FD[c.id]),sg=c=>c.jus?MTSEG.jus:c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
  return{done,goal,ok:!!M.rd[t],stk:k,fin,tot,dl,min}}
-const MTSEG={arr:74,fl:34,otra:155},MTTOPE=150;
+const MTSEG={arr:74,jus:35/* estimado: una sola pregunta; medir con diagnostico.py */,fl:34,otra:155},MTTOPE=150;
 /* 26/11: la meta y los contadores «Hoy»/«Total» cuentan solo Lógica (c.s=="lg"); esta línea muestra Prog4 aparte, sin meta. */
 const LG_FIN="2026-12-10";/* 6/12: igual que META_FIN *//* 30/11: mismo plazo que META_FIN */
 function lgBar(bar){const FD=(S2.mt||{}).fd||{},L=mtCards().filter(c=>c.s=="p4");if(!L.length)return"";const fin=L.filter(c=>FD[c.id]).length;
@@ -546,7 +546,7 @@ let NLE=null,NTM=null;
    note}, sale en la exportación («Notas sin error») y se manda como issue igual que las de error (ghPend mira E1.log y E1.nt). CNE = la nota de la
    tarjeta que se está viendo; se reinicia al cambiar de tarjeta. noteCur() dice qué tarjeta es (Principal o flashcard). */
 let CNE=null;
-const noteCur=()=>typeof TAB!="undefined"&&TAB==11&&window.AMCUR?{w:"ar",s:"lg",g:"Arranques · "+AMCUR.t,q:AMCUR.p}/* 6/12: pestaña Arranques (arranques.js) */:typeof TAB!="undefined"&&TAB==10&&typeof FLA!="undefined"&&FLA?{w:"fl",s:"lg",g:"Flashcards · "+FLA.c+" · "+FLA.f,q:FLA.f+" → "+FLA.b}:SW&&SW.c?{w:"sw",s:SW.c.s,g:SW.c.g,q:SW.c.p||SW.c.g}:null;
+const noteCur=()=>typeof TAB!="undefined"&&TAB==11&&window.AMCUR?{w:"ar",s:"lg",g:"Decisiones · "+AMCUR.t,q:AMCUR.p}/* 6/12: pestaña Arranques (arranques.js) */:typeof TAB!="undefined"&&TAB==10&&typeof FLA!="undefined"&&FLA?{w:"fl",s:"lg",g:"Flashcards · "+FLA.c+" · "+FLA.f,q:FLA.f+" → "+FLA.b}:SW&&SW.c?{w:"sw",s:SW.c.s,g:SW.c.g,q:SW.c.p||SW.c.g}:null;
 /* 6/12 (Luca: «la nota no se borra al cambiar de tarjeta»): antes, si la tarjeta volvía a salir el mismo día (un repaso, la cola de Arranques o de
    Flashcards), se le mostraba la nota que ya había escrito. Ahora la nota vive solo mientras se ve ESA aparición de la tarjeta (CNE, que se reinicia
    al cambiar de tarjeta): cada vez que vuelve, la caja arranca vacía. Las notas guardadas siguen en E1.nt y se mandan como issues igual que antes. */
