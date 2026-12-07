@@ -924,7 +924,21 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
      J.push({id:"j"+J.length,k:"seq",jus:1,t:"decisión: "+r.G.replace(/ · Ej\. /," Ej. ")+" · "+c.t+" · "+n,p:"Ejercicio: "+r.G+" · "+c.t+". En la línea «"+ctx+"», "+PREG(String(z[2])),mo:1,sl:[(ctx||"este paso")+"  (",[z[0],z[1],"por qué",...z.slice(3)],")"]})}
     line.push(z[0])})})});
  J.forEach(j=>{j.id="j"+j.t.length.toString(36)+j.t.split("").reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7).toString(36)});
- LGARR.push(...J)}
+ /* SELECCIÓN POR PATRÓN (6/12, Luca: «debe haber muchísimas repetidas; lo que quiero con las decisiones es aprender a reconocer patrones; elegí un
+    número con criterio»). Patrón = la justificación correcta (def. Mod, corrección, cláusula →…). Criterio:
+    - solo «¿qué justifica este paso?»: las de abrir una definición, el método o «¿por qué?» son propias de cada ejercicio y ya las cubren los
+      arranques (qué hay que mostrar, cómo se empieza, qué ejemplo);
+    - de cada patrón, ⌈√n⌉ ejemplos (n = veces que aparece): un patrón frecuente necesita verse en contextos distintos, pero con rendimiento
+      decreciente (16 → 4, 9 → 3, 4 → 2, 1 → 1);
+    - se eligen las de más fichas equivocadas (más contraste) y, a igualdad, de ejercicios distintos;
+    - fuera: lo que no es un patrón del curso (aritmética, «hipótesis …» de un ejercicio, def. v1…) y los sinónimos (se deja uno). */
+ const FUERA=/^(aritmética|restar invierte el orden|def\. v1|hipótesis.*|E∀ E→ E¬|v decide Γ|Th\(Mod\(α\)\) = Th\(K\)|maximal ⇒ un modelo)$/,G={};
+ J.filter(j=>/¿qué justifica este paso\?$/.test(j.p)&&!FUERA.test(j.sl[1][0])).forEach(j=>{(G[j.sl[1][0]]=G[j.sl[1][0]]||[]).push(j)});
+ const SEL=[];Object.values(G).forEach(L=>{const q=Math.ceil(Math.sqrt(L.length)),vis=new Set();
+  L.sort((a,b)=>(b.sl[1].length-a.sl[1].length)||(a.t<b.t?-1:1));
+  for(const j of L){if(SEL.filter(x=>x.sl[1][0]==j.sl[1][0]).length>=q)break;const ex=j.t.split(" · ")[0];if(vis.has(ex)&&L.some(x=>!vis.has(x.t.split(" · ")[0])&&!SEL.includes(x)))continue;vis.add(ex);SEL.push(j)}
+  for(const j of L){if(SEL.filter(x=>x.sl[1][0]==j.sl[1][0]).length>=q)break;if(!SEL.includes(j))SEL.push(j)}});
+ LGARR.push(...SEL)}
 
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
 SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1}});
