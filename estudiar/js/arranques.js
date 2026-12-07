@@ -47,7 +47,7 @@
  AMA={a1:["todo",["igu","inc"]],a2:["vacio",[]],a3:["sem",[]],a4:["inc",[]],a5:["todo",[]],a6:["unico",[]],a7:["todo",[]],a8:["inc",["igu"]],a9:["igu",["iff"]],a10:["iff",["igu"]],
   a11:["cad",["unico"]],a12:["der",[]],a13:["vacio",["existe","contra"]],a14:["maxi",["existe"]],a15:["maxi",["existe"]],a16:["inc",[]],a17:["teo",[]],a18:["teo",[]],a19:["inc",[]],
   a20:["contra",["iff"]],a21:["inc",[]],a22:["contra",["existe","vacio"]],a23:["inc",[]],a24:["existe",[]],a25:["existe",[]],a26:["igu",["iff"]],a27:["igu",["cad"]],a28:["inc",[]],
-  a29:["eq",["todo"]],a30:["cons",["todo"]],a31:["existe",[]],a32:["existe",["vacio"]]};
+  a29:["eq",["todo"]],a30:["cons",["todo","corr"]]/* 7/12 nota #179: derivar y usar corrección también sirve: no se ofrece como equivocada */,a31:["existe",[]],a32:["existe",["vacio"]]};
  /* EJEMPLO TÍPICO (6/12, nota #174: «los contraejemplos clásicos también deben estar en múltiple opción: las decisiones clave en múltiple opción, y
     en fichas cómo se arma la respuesta»). En las partes que se resuelven con un ejemplo o contraejemplo de la cátedra, una etapa más: ¿cuál elegís?
     AMXP: los ejemplos típicos. AMX: tarjeta → [el que va, los que también servirían (nunca se ofrecen)]. */
@@ -80,17 +80,23 @@
   eq:"Equivalencia: una v cualquiera y las cláusulas, o una cadena de equivalencias conocidas si la letra lo sugiere.",
   vf:"Antes de probar, buscá un contraejemplo típico rápido (⊥ y ¬⊥, ∅, {⊥}). Si aparece, es FALSA; si todos fallan por la misma razón, esa razón es la prueba.",
   cx:"Elegí el ejemplo típico que cumple TODAS las condiciones a la vez: descartá los que rompen una.",
+  cons:"Γ ⊨ φ se prueba, por defecto, con modelos: sea v (o M) un modelo cualquiera de Γ y llegá a que φ vale. Derivar y usar corrección también sirve y es lo mismo de válido: conviene cuando las hipótesis se combinan directo con reglas (∀, →, ∧) y la derivación es corta (nota #179).",
   jus:"Mirá qué cambió entre la línea anterior y esta: se abrió una definición → «def. X»; se pasó de ⊢ a ⊨ → corrección; de ⊨ a ⊢ → completitud; se calculó un conectivo → «cláusula»; no hay casos que revisar → vacuamente."},
   RT={inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
-   maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"todo",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
-  RTC=c=>["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
+   maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
+  RTC=c=>c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
   regla=(c,k)=>k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"";
  /* QUÉ ES CADA SÍMBOLO (6/12, nota #175: «no me queda claro qué es K; ¿un tipo de similaridad?»): si el enunciado usa un símbolo que no se define
     en la tarjeta, la definición va arriba, a la vista (pestaña) y en la explicación (Principal). */
+ /* LETRA DEL EJERCICIO (7/12, notas #180 y #181: «no sé cuál es α ni β, no está esa info en la tarjeta»): en las partes de examen (e…) se muestran
+    las definiciones de la letra (α, β, Γ, la estructura…), sacadas de LGRAW: las líneas de la letra que no son partes («a.», «b)», «1.»…). */
+ const LETRA=c=>{const m=/^arranque: ([A-Z][a-z]+\d\d|[12]P\d\d) (\d)/.exec(c.t||"");if(!m||typeof LGRAW=="undefined")return"";
+   const r=LGRAW.find(r=>r.G.startsWith(m[1]+" · Ej. "+m[2])&&r.L&&r.L.length>1);if(!r)return"";
+   return r.L.slice(1).filter(x=>!/^\s*([a-e]|[ivx]+|\d)[\.\)]\s/.test(x)).join(" ").slice(0,600)};
  const GLO=[[/\bK′?\b|Th\(K/,"K (y K′): una CLASE de estructuras, o sea un conjunto de estructuras, todas del mismo tipo de similaridad. No es un tipo de similaridad. Th(K) = las sentencias verdaderas en TODAS las estructuras de K."],
   [/∥/,"∥Γ∥: el conjunto de los modelos de Γ (lo mismo que Mod(Γ))."]],
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
- SWC.forEach(x=>{if(!x.arr)return;{const g=glo(x.g);if(g&&!(x.ex||"").includes(g))x.ex="Qué es cada símbolo: "+g+" "+(x.ex||"")}const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
+ SWC.forEach(x=>{if(!x.arr)return;{const z=LGARR.find(z=>x.g.endsWith(" · "+z.t)),l=z&&LETRA(z);if(l&&!(x.ex||"").includes("Letra:"))x.ex="Letra: "+l+" "+(x.ex||"")}{const g=glo(x.g);if(g&&!(x.ex||"").includes(g))x.ex="Qué es cada símbolo: "+g+" "+(x.ex||"")}const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
  function nueva(c){c=c||by(A.cola[0]);const E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
@@ -101,7 +107,7 @@
   let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}${regla(Q.c,Q.k)?`<div style="margin-top:6px;padding:6px 8px;border-left:3px solid var(--acc,#888);font-size:14px">📌 <b>Regla para recordar:</b> ${esc(regla(Q.c,Q.k))}</div>`:""}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
   V.innerHTML=(PM&&typeof mtBar=="function"?`<div class="card">${mtBar()}</div>`/* 7/12 (Luca: «ya no se ve la meta»): la barra de la meta va en Principal para cualquier tipo de tarjeta */:"")+(PM?`<div class="card"><b>🧭 Decisión</b> <span class="mut">· ${(()=>{const w=swOf(c);return w&&mtFinC(w)?"repaso espaciado: no suma a la meta (ya la terminaste)":"nueva: suma 1 a la meta"})()}</span></div>`:"")+`<div class="card"${PM?' style="display:none"':""}><div class="row between"><b>🧭 Decisiones</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Todas las decisiones clave: veredicto, tipo de enunciado, por dónde empezar, qué ejemplo elegir y qué justifica cada paso. En Principal salen como fichas, en la tanda del día.</p></div>
-   <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div><h2 style="margin:4px 0">${esc(c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""))}</h2>${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
+   <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div><h2 style="margin:4px 0">${esc(c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""))}</h2>${LETRA(c)?`<p style="margin:4px 0;font-size:14px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:6px">📄 <b>Letra:</b> ${esc(LETRA(c))}</p>`:""}${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
    ${c.vf&&Q.k!="vf"?`<p style="margin:4px 0"><span class="mut">Veredicto:</span> ${esc(c.vf)}</p>`:""}
    ${Q.k==1?`<p style="margin:4px 0"><span class="mut">Hay que mostrar:</span> ${esc(sl(c,0)[0])} <span class="mut">(${esc(AMT[TP(c)[0]][0])})</span></p>`:""}
    <div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ${Q.k=="jus"?"Elegí":Q.k=="vf"?"¿Verdadera o falsa?":Q.k=="cx"?"¿Qué ejemplo típico elegís?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
