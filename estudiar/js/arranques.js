@@ -116,17 +116,34 @@
   RT={inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
    maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
   RTC=c=>/\bcompleto\b/.test(c.t)&&["unico","todo"].includes(TP(c)[0])?"compl"/* 7/12 nota #185 */:/\bconsistente\b/.test(c.t)&&!/maximal/.test(c.t)&&TP(c)[0]=="existe"?"consist"/* nota #186 */:c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
-  regla=(c,k)=>k=="cam"?RG.cam:k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"";
+  regla=(c,k)=>(HIP[c.id]&&k!="cam"&&k!="vf"?"Parte de un ejercicio: lo probado antes es HIPÓTESIS. Escribí hipótesis y objetivo como fórmulas y buscá la que falta (muchas veces la hipótesis ya ES lo que falta). ":"")+(k=="cam"?RG.cam:k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"");
  /* QUÉ ES CADA SÍMBOLO (6/12, nota #175: «no me queda claro qué es K; ¿un tipo de similaridad?»): si el enunciado usa un símbolo que no se define
     en la tarjeta, la definición va arriba, a la vista (pestaña) y en la explicación (Principal). */
  /* LETRA DEL EJERCICIO (7/12, notas #180 y #181: «no sé cuál es α ni β, no está esa info en la tarjeta»): en las partes de examen (e…) se muestran
     las definiciones de la letra (α, β, Γ, la estructura…), sacadas de LGRAW: las líneas de la letra que no son partes («a.», «b)», «1.»…). */
  const LETRA=c=>{const m=/^arranque: ([A-Z][a-z]+\d\d|[12]P\d\d) (\d)([a-e])?/.exec(c.t||"");if(!m||typeof LGRAW=="undefined")return"";
    const r=LGRAW.find(r=>r.G.startsWith(m[1]+" · Ej. "+m[2])&&r.L&&r.L.length>1);if(!r)return"";
-   /* 7/12, nota #187 («está cortada la letra en donde lo dice»): sin recorte de largo (se cortaba la Observación 2), y las partes ANTERIORES
-      a la actual se muestran como «ya probadas», porque muchas partes se apoyan en las de antes (Jul26 4d usa 4c). */
-   const pa=x=>/^\s*([a-e])[\.\)]\s/.exec(x);
-   return r.L.slice(1).filter(x=>{const q=pa(x);if(q)return m[3]&&q[1]<m[3];return!/^\s*([ivx]+|\d)[\.\)]\s/.test(x)}).map(x=>pa(x)?"«parte "+pa(x)[1]+", ya probada: "+x.replace(/^\s*[a-e][\.\)]\s*/,"")+"»":x).join(" ")};
+   /* 7/12, nota #187: sin recorte de largo (se cortaba la Observación 2). Las partes del ejercicio NO van acá: lo que una parte anterior
+      probó va como HIPÓTESIS (HIP), escrito como fórmula. */
+   return r.L.slice(1).filter(x=>!/^\s*([a-e]|[ivx]+|\d)[\.\)]\s/.test(x)).join(" ")};
+ /* HIPÓTESIS DE CADA PARTE (7/12, Luca: «las tarjetas que son partes de un problema más grande hay que adaptarlas para específicamente lo que
+    pide… lo que ya probé ahora tiene que ser hipótesis. Pensar las cosas como fórmulas e identificar cuál es la que falta»). Para las partes
+    que usan otras, se escribe qué ya se tiene (como fórmula, con de qué parte sale) y el enunciado pasa a ser el OBJETIVO. Así, por
+    repetición, se asocia «con esta hipótesis, busco esto». Sale de las soluciones oficiales (qué parte cita cada una). */
+ const HIP={e2:["φ#φ para toda φ (parte a)"],
+  e7:["hay M con M ⊨ α y M ⊭ β, o sea β ∉ Th(Mod(α)) (parte a)","hay M con M ⊨ α y M ⊨ β (parte b)"],
+  e13:["v1(∆) = 1: v1 satisface a todo ∆ (parte b)"],
+  e14:["∆ ∪ {p0} es completo (parte c)"],
+  e19:["¬¬⊥ ⊢ ⊥ (la derivación de la parte b)"],
+  e21:["M1, con un solo elemento, cumple M1 ⊨ α (parte a)"],
+  e22:["α dice «a lo sumo 2 elementos» (parte a)","β dice «al menos 2 elementos distintos» (parte b)"],
+  e24:["M1 ⊨ Γ (parte a)"],
+  e26:["Cons(Γ) ⊆ Th({M1}) (parte b)","φ = (∀x)f(x) =′ x cumple φ ∉ Cons(Γ) (parte c)"],
+  e27:["Cons(Γ) ⊆ Th({M1}) (parte b)","Cons(Γ) ≠ Th({M1}) (parte d)"],
+  e36:["M1 ⊨ φ1 y M1 ⊨ φ2 (parte a)"],
+  e56:["Γ = {⊥}, Γ′ = ∅ cumplen ∥Γ∥ ⊆ ∥Γ′∥ (contraejemplo de la parte a)"],
+  e57:["Γ = {⊥}, Γ′ = ∅ cumplen ∥Γ∥ ⊆ ∥Γ′∥ (contraejemplo de la parte a)"],
+  e63:["hay φ, ψ con φ ⊨ ψ y ψ ⊭ φ (par de la parte a)"]};
  const GLO=[[/\bK′?\b|Th\(K/,"K (y K′): una CLASE de estructuras, o sea un conjunto de estructuras, todas del mismo tipo de similaridad. No es un tipo de similaridad. Th(K) = las sentencias verdaderas en TODAS las estructuras de K."],
   [/∥/,"∥Γ∥: el conjunto de los modelos de Γ (lo mismo que Mod(Γ))."]],
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
@@ -142,9 +159,9 @@
   let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}${regla(Q.c,Q.k)?`<div style="margin-top:6px;padding:6px 8px;border-left:3px solid var(--acc,#888);font-size:14px">📌 <b>Regla para recordar:</b> ${esc(regla(Q.c,Q.k))}</div>`:""}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]=="cam"?"Siguiente: qué camino":Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
   V.innerHTML=(PM&&typeof mtBar=="function"?`<div class="card">${mtBar()}</div>`/* 7/12 (Luca: «ya no se ve la meta»): la barra de la meta va en Principal para cualquier tipo de tarjeta */:"")+(PM?`<div class="card"><b>🧭 Decisión</b> <span class="mut">· ${(()=>{const w=swOf(c);return w&&mtFinC(w)?"repaso espaciado: no suma a la meta (ya la terminaste)":"nueva: suma 1 a la meta"})()}</span></div>`:"")+`<div class="card"${PM?' style="display:none"':""}><div class="row between"><b>🧭 Decisiones</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Todas las decisiones clave: veredicto, tipo de enunciado, por dónde empezar, qué ejemplo elegir y qué justifica cada paso. En Principal salen como fichas, en la tanda del día.</p></div>
-   <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div>${(()=>{const rx=Q.sel!=null?datoRx(c,Q.k):null,en=c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""),le=LETRA(c);
-    if(rx&&!new RegExp(rx.source).test(en+" "+le))console.warn("⚠ dato no encontrado en la tarjeta",c.id,Q.k);/* control: tarjeta incompleta */
-    return `<h2 style="margin:4px 0">${marca(en,rx)}</h2>`+(le?`<p style="margin:4px 0;font-size:14px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:6px">📄 <b>Letra:</b> ${marca(le,rx)}</p>`:"")})()}${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
+   <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div>${(()=>{const rx=Q.sel!=null?datoRx(c,Q.k):null,en=c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""),le=LETRA(c),hp=HIP[c.id]||[];
+    if(rx&&!new RegExp(rx.source).test(en+" "+le+" "+hp.join(" ")))console.warn("⚠ dato no encontrado en la tarjeta",c.id,Q.k);/* control: tarjeta incompleta */
+    return (hp.length?`<div style="margin:4px 0;padding:6px 8px;border-left:4px solid #16a34a;background:rgba(22,163,74,.08)">🧷 <b>Tenés (hipótesis, ya probado):</b><ul style="margin:2px 0 0 18px;padding:0">${hp.map(h=>`<li>${marca(h,rx)}</li>`).join("")}</ul></div><div class="lbl" style="margin-top:6px">🎯 Objetivo (lo que falta)</div>`:"")+`<h2 style="margin:4px 0">${marca(en,rx)}</h2>`+(le?(hp.length?`<details style="margin:4px 0;font-size:14px"><summary>📄 Datos de la letra</summary>${marca(le,rx)}</details>`:`<p style="margin:4px 0;font-size:14px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:6px">📄 <b>Letra:</b> ${marca(le,rx)}</p>`):"")})()}${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
    ${c.vf&&Q.k!="vf"?`<p style="margin:4px 0"><span class="mut">Veredicto:</span> ${esc(c.vf)}</p>`:""}
    ${Q.k==1?`<p style="margin:4px 0"><span class="mut">Hay que mostrar:</span> ${esc(sl(c,0)[0])} <span class="mut">(${esc(AMT[TP(c)[0]][0])})</span></p>`:""}
    <div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ${Q.k=="jus"?"Elegí":Q.k=="cam"?"¿Qué camino conviene acá: modelos o derivaciones?":Q.k=="vf"?"¿Verdadera o falsa?":Q.k=="cx"?"¿Qué ejemplo típico elegís?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
