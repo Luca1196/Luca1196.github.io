@@ -28,7 +28,7 @@
   TP=c=>c.tp?[c.tp,c.alt||[]]:AMA[c.id]||["inc",[]]/* tipo: en el dato (e1…) o en AMA (a1…) */,
   mez=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  /* Tipos de enunciado → cómo se empieza (la misma tabla que va plegada en las fichas de Principal) */
- const AMT={inc:["una inclusión (A ⊆ B)","sea x ∈ A: un elemento cualquiera del de la izquierda"],igu:["una igualdad de conjuntos (A = B)","⊆ y ⊇, o una cadena de ⇔ con la pertenencia"],
+ const AMT={consmax:["que Cons(Σ) es consistente maximal","muestro que Σ es completo (Cons de un completo es maximal)"]/* 7/12, Luca: «usar completo para llegar a maximal es un tipo de arranque en sí mismo, porque es muy específico» */,inc:["una inclusión (A ⊆ B)","sea x ∈ A: un elemento cualquiera del de la izquierda"],igu:["una igualdad de conjuntos (A = B)","⊆ y ⊇, o una cadena de ⇔ con la pertenencia"],
   todo:["un «para todo» (toda φ, toda v)","tomo uno cualquiera: sea φ (o v) cualquiera"],vacio:["que algo NO existe (vacío, ninguna derivación)","supongo que existe y llego a un absurdo"],
   unico:["que hay exactamente uno","supongo dos distintos y llego a un absurdo (o tomo uno cualquiera y fuerzo cada pieza)"],existe:["que algo existe (⊭, consistente, no maximal, una correspondencia)","propongo un testigo: un modelo, un conjunto, una función"],
   cons:["una consecuencia Γ ⊨ φ","sea v ∈ Mod(Γ)"],maxi:["consistente maximal","consistente (doy un modelo) y, si φ ∉ Γ, Γ ∪ {φ} es inconsistente"],
@@ -79,7 +79,7 @@
     - camino: la pista (AMC[id][2], o la del grupo de la pista);
     - veredicto y ejemplo: la condición que hay que cumplir (lo que viene después de «¿» o «Demuestre»).
     datoRx(c,k) da la expresión; si no aparece en la tarjeta, se avisa en la consola («⚠ dato») y el simulador lo cuenta: es una tarjeta incompleta. */
- const DATT={inc:/⊆|están en|contiene| = PROP/,igu:/ = (?!∅)/,todo:/para to(do|da)|\(∀[φv]\)|cualquier|todas|toda |completo|⊨|v\(p\) = 1/,vacio:/no existe|¿Existe|NO|⊬|∅/,unico:/únic[ao]|un solo|exactamente|completo/,existe:/[Ee]xiste|Dé |consistente|⊭|no es (consistente )?maximal|∃|∉|≠ ∅/,
+ const DATT={consmax:/Cons\([^)]*\)[^.]*maximal/,inc:/⊆|están en|contiene| = PROP/,igu:/ = (?!∅)/,todo:/para to(do|da)|\(∀[φv]\)|cualquier|todas|toda |completo|⊨|v\(p\) = 1/,vacio:/no existe|¿Existe|NO|⊬|∅/,unico:/únic[ao]|un solo|exactamente|completo/,existe:/[Ee]xiste|Dé |consistente|⊭|no es (consistente )?maximal|∃|∉|≠ ∅/,
    cons:/⊨/,maxi:/maximal/,teo:/teoría/,der:/⊢|inconsistente/,sem:/Mod\(Γ\) = ∅|sin modelos/,cad:/maximal|completo|∥Γ∥ ⊆ ∥Γ′∥|Γ′? (consistente|maximal)|= Th|∩|Existe/,contra:/consistente|⊬/,iff:/⇔/,eq:/ eq /,
    falsa:/¿.*\?/,cadeq:/equivalencias|eq/,corr:/⊨/,leer:/:=|α|β|φ1|K =|Γ =/,verif:/M1|∈ Mod/,casos:/◦, •, △|tres/,chain:/⊨ φ ↔ ψ|⊭/},
   PRX={[PNS]:/consistente|⊭ ⊥|⊬|∉ Cons/,[PVA]:/v1\(pi\) = 0|pi → ¬pi|\(pi → pi\+1\)|valuaci[óo]n|un solo modelo|completo/,[PDC]:/¬¬⊥|⊥|\(∀x\)¬P\(x\)|¬φ/},
@@ -99,7 +99,7 @@
  /* REGLAS PARA RECORDAR (6/12, Luca: «las reglas para recordar deben aparecer en las tarjetas luego de contestar»). Una regla por grupo de tipos
     (salen de sus errores del 6/12: igualdad vs inclusión, y qué camino tomar según la hipótesis) y una por etapa. Se muestran en la devolución,
     después de responder, y se agregan a la explicación de la misma tarjeta en Principal. */
- const RG={igu:"«=»: si un lado es trivial, queda una inclusión; si no, ⊆ y ⊇ (o cadena de ⇔).",
+ const RG={consmax:"Cons(Σ) maximal → mostrá Σ completo.",igu:"«=»: si un lado es trivial, queda una inclusión; si no, ⊆ y ⊇ (o cadena de ⇔).",
   camino:"Hipótesis con derivación → derivo; con modelos → semántica.",
   existe:"«Existe» o afirmación falsa → proponé un testigo o un contraejemplo. Probá primero los típicos: ⊥ y ¬⊥, ∅, {⊥}, un elemento, P = ∅.",
   prop:"Si tenés maximal, completo o teoría, usá lo que ya sabés de eso.",
@@ -114,7 +114,7 @@
   compl:"Completo ⇔ una sola valuación. No completo: dos modelos distintos.",
   cam:"No se deriva o hay valuaciones → modelos. Reglas que chocan → derivación.",
   jus:"¿Qué cambió? Definición abierta → «def.»; ⊢→⊨ corrección; ⊨→⊢ completitud."},
-  RT={inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
+  RT={consmax:"consmax",inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
    maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
   RTC=c=>/\bcompleto\b/.test(c.t)&&["unico","todo"].includes(TP(c)[0])?"compl"/* 7/12 nota #185 */:/\bconsistente\b/.test(c.t)&&!/maximal/.test(c.t)&&TP(c)[0]=="existe"?"consist"/* nota #186 */:c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
   regla=(c,k)=>(HIP[c.id]&&k!="cam"&&k!="vf"?"Lo de partes anteriores es hipótesis: fijate si ya es lo que falta. ":"")+(k=="ho"||k=="hf"?"":k=="cam"?RG.cam:k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"");
@@ -150,7 +150,7 @@
     hf = comparar con lo que TENÉS (hipótesis) y decidir qué FALTA (muchas veces nada: la hipótesis ya es la fórmula).
     Formato: [pregunta, correcta, por qué, [distractor, por qué no], …]. */
  const HF={
- e14:[["Cons(∆ ∪ {ψ}) consistente maximal ⇔ …","∆ ∪ {ψ} completo","Cons de un completo es consistente maximal (práctico 5, ej. 7).",["∆ ∪ {ψ} consistente maximal","Pide de más: alcanza completo."],["∆ ∪ {ψ} consistente","No alcanza: tiene que ser completo."]],
+ e14:[null,
   ["Tenés ∆ ∪ {p0} completo. ψ = …","p0","La parte c ya lo da.",["una ψ que deje una sola valuación","Eso es rehacer la parte c."],["¬p0","∆ ∪ {¬p0} no es lo que probaste."]]],
  e13:[["∆ ∪ {p0} completo ⇔ …","una sola valuación lo satisface","Caracterización semántica (práctico 5, ej. 17).",["∆ ∪ {p0} deriva todo","Eso es inconsistente."],["contiene φ o ¬φ para toda φ","Eso es maximal."]],
   ["Tenés v1(∆) = 1. La valuación es…","v1 pero con p0 = 1","En ∆ no aparece p0, así que sigue satisfaciendo ∆.",["v1","v1(p0) = 0."],["la que hace todo 1","Rompe ¬p1 ∈ ∆."]]],
@@ -181,7 +181,7 @@
   [/∥/,"∥Γ∥: el conjunto de los modelos de Γ (lo mismo que Mod(Γ))."]],
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
  SWC.forEach(x=>{if(!x.arr)return;{const z=LGARR.find(z=>x.g.endsWith(" · "+z.t)),l=z&&LETRA(z);if(l&&!(x.ex||"").includes("Letra:"))x.ex="Letra: "+l+" "+(x.ex||"")}{const g=glo(x.g);if(g&&!(x.ex||"").includes(g))x.ex="Qué es cada símbolo: "+g+" "+(x.ex||"")}const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
- function nueva(c){c=c||by(A.cola[0]);const E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */if(HF[c.id]&&!c.jus){E.length=0;if(c.vf)E.push("vf");E.push("ho","hf")}else if(AMC[c.id]){const p=E.indexOf(0)>=0?E.indexOf(0)+1:E.indexOf("vf")+1;E.splice(p,0,"cam")}/* 7/12 (Luca: «la idea era AGREGAR una decisión»): el camino va DESPUÉS de qué hay que mostrar y antes del arranque; no reemplaza ninguna etapa */
+ function nueva(c){c=c||by(A.cola[0]);const E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */if(HF[c.id]&&!c.jus){E.length=0;if(c.vf)E.push("vf");E.push(HF[c.id][0]?"ho":1,"hf")}else if(AMC[c.id]){const p=E.indexOf(0)>=0?E.indexOf(0)+1:E.indexOf("vf")+1;E.splice(p,0,"cam")}/* 7/12 (Luca: «la idea era AGREGAR una decisión»): el camino va DESPUÉS de qué hay que mostrar y antes del arranque; no reemplaza ninguna etapa */
  Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
