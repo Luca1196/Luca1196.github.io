@@ -12,7 +12,7 @@
    - Al elegir: ✓/✗, por qué va la correcta y, si te equivocaste, por qué no va la tuya. La tabla de tipos queda plegada abajo.
    - Cola sin fechas, como las flashcards: bien → vuelve al 60 % de la cola; mal → 3 lugares más adelante. Estado en localStorage «ar1»
      ({cola, st: {id: [aciertos, intentos]}, hoy: [fecha, bien, total]}), sincronizado (KEYS de sync.js). */
-(()=>{if(typeof LGARR=="undefined")return;const KEY="ar1";let A=null,Q=null;
+(()=>{if(typeof LGARR=="undefined")return;const KEY="ar1";let A=null,Q=null,PM=false/* PM: la tarjeta se está jugando dentro de Principal */;
  /* REPETICIÓN ESPACIADA Y MEZCLA (6/12, Luca: «sí, intercalalas; que funcionen con spaced repetition»). La pestaña usa la MISMA repetición
     espaciada que la tanda de Principal (S2.kr con kDue/krRec, intervalos KRI): responder acá cuenta como un repaso de esa tarjeta. Orden de la cola
     al abrir: (1) las vencidas, las más atrasadas primero; (2) las nuevas, intercalando partes de examen (e…) y pruebas teóricas (a…) para que haya
@@ -91,15 +91,15 @@
   [/∥/,"∥Γ∥: el conjunto de los modelos de Γ (lo mismo que Mod(Γ))."]],
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
  SWC.forEach(x=>{if(!x.arr)return;{const g=glo(x.g);if(g&&!(x.ex||"").includes(g))x.ex="Qué es cada símbolo: "+g+" "+(x.ex||"")}const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
- function nueva(){const c=by(A.cola[0]),E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
+ function nueva(c){c=c||by(A.cola[0]);const E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
  const TABLA=()=>{const ok=Q&&Q.sel!=null&&Q.k!="vf"&&Q.k!="cx"&&Q.k!="jus"?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&Q.k!="vf"&&Q.k!="cx"&&Q.k!="jus"&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
   return Object.entries(AMT).map(([k,[a,b]])=>`<tr style="${k==ok?"background:var(--okbg);font-weight:600":k==bad?"background:var(--badbg)":""}"><td style="padding:3px 6px">${esc(a)}</td><td style="padding:3px 6px">${esc(b)}</td></tr>`).join("")};
- function draw(){if(!Q&&!A.cola.length){V.innerHTML=`<div class="card"><b>🧭 Decisiones</b><p>✓ No te queda nada pendiente para hoy: cada tarjeta vuelve cuando le toca el repaso.</p><button class="btn pri big" data-am="todo">Seguir practicando igual</button></div>`;return}if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
+ function draw(){if(!PM&&!Q&&!A.cola.length){V.innerHTML=`<div class="card"><b>🧭 Decisiones</b><p>✓ No te queda nada pendiente para hoy: cada tarjeta vuelve cuando le toca el repaso.</p><button class="btn pri big" data-am="todo">Seguir practicando igual</button></div>`;return}if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
   const bt=Q.o.map((o,i)=>{let cl="btn opt";if(Q.sel!=null){if(o.ok)cl+=" ok";else if(i==Q.sel)cl+=" no"}return`<button class="${cl}" data-am="o" data-v="${i}">${esc(o.t)}</button>`}).join("");
   let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}${regla(Q.c,Q.k)?`<div style="margin-top:6px;padding:6px 8px;border-left:3px solid var(--acc,#888);font-size:14px">📌 <b>Regla para recordar:</b> ${esc(regla(Q.c,Q.k))}</div>`:""}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
-  V.innerHTML=`<div class="card"><div class="row between"><b>🧭 Decisiones</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
+  V.innerHTML=(PM?`<div class="card"><b>🧭 Decisión</b> <span class="mut">· ${(()=>{const w=swOf(c);return w&&mtFinC(w)?"repaso espaciado: no suma a la meta (ya la terminaste)":"nueva: suma 1 a la meta"})()}</span></div>`:"")+`<div class="card"${PM?' style="display:none"':""}><div class="row between"><b>🧭 Decisiones</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Todas las decisiones clave: veredicto, tipo de enunciado, por dónde empezar, qué ejemplo elegir y qué justifica cada paso. En Principal salen como fichas, en la tanda del día.</p></div>
    <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div><h2 style="margin:4px 0">${esc(c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""))}</h2>${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
    ${c.vf&&Q.k!="vf"?`<p style="margin:4px 0"><span class="mut">Veredicto:</span> ${esc(c.vf)}</p>`:""}
@@ -115,12 +115,18 @@
   /* 6/12: responder las dos preguntas TERMINA la tarjeta para la meta (con o sin errores, como en Principal): misma marca S2.cf y fecha en S2.mt.fd */
   {const sw=SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
+  if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
   A.cola.shift();if(!Q.bien)A.cola.splice(Math.min(3,A.cola.length),0,c.id);sv();Q=null;draw()}
- window.amOpen=function(){ld();Q=null;draw()};
+ window.amOpen=function(){PM=false;ld();Q=null;draw()};
+ /* 6/12 (Luca: «son los de múltiple opción metidos en fichas y no suben el contador; quiero que la ventana principal muestre distintos tipos de
+    tarjetas, no que adapte todas a fichas»): en Principal, una tarjeta de decisión (c.arr) se juega en SU formato, múltiple opción, con la misma
+    devolución y regla para recordar. Al terminar marca la tarjeta (meta, repetición espaciada) y Principal sigue con swNew(). nucleo.js la llama
+    desde swDraw. */
+ window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});
  document.addEventListener("click",e=>{if(TAB!=11||!e.target.closest("#cpc"))return;e.stopImmediatePropagation();e.preventDefault();const t=`[Decisiones · ${Q?Q.c.id+" · "+Q.c.t:"sin tarjeta"}]\n`+V.innerText;const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
- V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}});
+ V.addEventListener("click",ev=>{if(TAB!=11&&!PM)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}});
  /* tab(): el núcleo conoce 0–9 y flash.js agrega el 10; acá se envuelve para el 11, igual que en flash.js */
  {const _tab=tab;tab=function(i){const b=$("t11");if(b)b.className="btn tab"+(i==11?" on":"");if(i!=11)return _tab(i);_tab(5);if(SWM!=3)swMode(3);/* S2 = estado de Principal (meta), como en flash.js */TAB=11;
    ["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9","t10"].forEach(j=>{const x=$(j);if(x)x.className="btn tab"});const y=$("t11");if(y)y.className="btn tab on";amOpen()};
