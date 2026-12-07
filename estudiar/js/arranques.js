@@ -59,6 +59,25 @@
    caso=k==0?"Acá hay que mostrar: "+sl(c,0)[0]+". "+sl(c,0)[1]:"Acá se empieza: "+sl(c,1)[0]+". "+sl(c,1)[1];
   return mez([{t:AMT[tp][k],ok:1,r:caso,tp}].concat(otros.map(t=>({t:AMT[t][k],tp:t,r:k==0?"Ese tipo es otro: "+AMT[t][0]+" se empieza con «"+AMT[t][1]+"»; acá no aplica.":"Ese arranque es para "+AMT[t][0]+"."}))))}
  /* Etapas: [vf,] tipo (0), arranque (1). Con veredicto (partes de examen de V o F), primero se decide si es verdadera o falsa. */
+ /* REGLAS PARA RECORDAR (6/12, Luca: «las reglas para recordar deben aparecer en las tarjetas luego de contestar»). Una regla por grupo de tipos
+    (salen de sus errores del 6/12: igualdad vs inclusión, y qué camino tomar según la hipótesis) y una por etapa. Se muestran en la devolución,
+    después de responder, y se agregan a la explicación de la misma tarjeta en Principal. */
+ const RG={igu:"Ante un «=»: ¿uno de los lados es trivial? → queda una inclusión (o un «para todo»). Si no: ¿cada paso se lee en las dos direcciones? → cadena de ⇔; si no, ⊆ y ⊇ por separado.",
+  camino:"Mirá qué te da la hipótesis: una derivación → trabajás con derivaciones; modelos → semántica, y cruzás con completitud (⊨ → ⊢) o corrección (⊢ → ⊨); hay que mostrar que algo NO existe → absurdo; un «no deriva» difícil directo → contrarrecíproco.",
+  existe:"«Existe» o afirmación falsa → proponé un testigo o un contraejemplo. Probá primero los típicos: ⊥ y ¬⊥, ∅, {⊥}, un elemento, P = ∅.",
+  prop:"Si la hipótesis tiene una propiedad con resultados conocidos (maximal, completo, teoría), pasala primero a esa propiedad (maximal ⇒ completo ⇒ un solo modelo).",
+  todo:"Un «para todo» (toda φ, toda v, todo modelo) → tomá uno cualquiera y no elijas nada concreto.",
+  leer:"Antes de armar o verificar una estructura, traducí cada fórmula a palabras: qué exige y cuántos elementos pide.",
+  casos:"Si son pocas opciones posibles, revisalas todas: análisis de casos.",
+  eq:"Equivalencia: una v cualquiera y las cláusulas, o una cadena de equivalencias conocidas si la letra lo sugiere.",
+  vf:"Antes de probar, buscá un contraejemplo típico rápido (⊥ y ¬⊥, ∅, {⊥}). Si aparece, es FALSA; si todos fallan por la misma razón, esa razón es la prueba.",
+  cx:"Elegí el ejemplo típico que cumple TODAS las condiciones a la vez: descartá los que rompen una.",
+  jus:"Mirá qué cambió entre la línea anterior y esta: se abrió una definición → «def. X»; se pasó de ⊢ a ⊨ → corrección; de ⊨ a ⊢ → completitud; se calculó un conectivo → «cláusula»; no hay casos que revisar → vacuamente."},
+  RT={inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
+   maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"todo",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
+  RTC=c=>["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
+  regla=(c,k)=>k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"";
+ SWC.forEach(x=>{if(!x.arr)return;const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
  function nueva(){const c=by(A.cola[0]),E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
@@ -66,7 +85,7 @@
   return Object.entries(AMT).map(([k,[a,b]])=>`<tr style="${k==ok?"background:var(--okbg);font-weight:600":k==bad?"background:var(--badbg)":""}"><td style="padding:3px 6px">${esc(a)}</td><td style="padding:3px 6px">${esc(b)}</td></tr>`).join("")};
  function draw(){if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
   const bt=Q.o.map((o,i)=>{let cl="btn opt";if(Q.sel!=null){if(o.ok)cl+=" ok";else if(i==Q.sel)cl+=" no"}return`<button class="${cl}" data-am="o" data-v="${i}">${esc(o.t)}</button>`}).join("");
-  let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
+  let fb="";if(Q.sel!=null){const s=Q.o[Q.sel],g=Q.o.find(o=>o.ok);fb=`<div class="card" style="margin-top:8px"><b>${s.ok?"✓ Bien.":"✗ No."}</b> ${s.ok?"":esc(s.r)+"<br>"}<b>Va:</b> ${esc(g.t)}. ${esc(g.r)}${regla(Q.c,Q.k)?`<div style="margin-top:6px;padding:6px 8px;border-left:3px solid var(--acc,#888);font-size:14px">📌 <b>Regla para recordar:</b> ${esc(regla(Q.c,Q.k))}</div>`:""}</div><button class="btn pri big" data-am="sig" style="margin-top:8px">${Q.i<Q.E.length-1?(Q.E[Q.i+1]==0?"Siguiente: qué tipo es":Q.E[Q.i+1]=="cx"?"Siguiente: qué ejemplo":"Siguiente: cómo empezás"):"Otra tarjeta"}</button>`}
   V.innerHTML=`<div class="card"><div class="row between"><b>🧭 Decisiones</b><span class="mut">hoy ${h[1]}/${h[2]} bien · esta tarjeta ${st[0]}/${st[1]}</span></div>
    <p class="mut" style="margin:6px 0 0;font-size:13px">Todas las decisiones clave: veredicto, tipo de enunciado, por dónde empezar, qué ejemplo elegir y qué justifica cada paso. En Principal salen como fichas, en la tanda del día.</p></div>
    <div class="card"><div class="lbl">${c.jus?"Decisión dentro de un ejercicio":"Hay que probar"}</div><h2 style="margin:4px 0">${esc(c.jus?c.p.replace(/^Ejercicio: /,""):c.t.replace(/^arranque: /,""))}</h2>
