@@ -941,7 +941,7 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
  LGARR.push(...SEL)}
 
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
-SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1}});
+SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1;if(/ · decisión: /.test(c.g))c.jus=1/* lgEx no conserva el campo jus: se marca por título */}});
 
 /* FUERA DE LA META (6/12, Luca aceptó el recorte para llegar al 8/12): no cuentan para la meta (siguen en el Árbol y se pueden practicar):
    - inducción (tema lg1): Luca la domina y no quiere que se insista (30/11);
@@ -950,3 +950,10 @@ SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){
    Para devolver algo a la meta, se quita su línea de acá. */
 var LGFUERA=(()=>{const usa=new Set();SWC.filter(c=>c.s=="lg"&&/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /.test(c.g)&&c.pre).forEach(c=>c.pre.forEach(x=>{const b=lgPrbBase(x);if(b)usa.add(b)}));
  return c=>c.s=="lg"&&(c.tm=="lg1"||/^(Tableau \d|Práctica · tableau |Árbol · Anotaciones)/.test(c.g)||(!!lgPrbBase(c)&&!usa.has(lgPrbBase(c))))})();
+
+/* META HASTA EL MIÉRCOLES 9/12 (6/12, Luca: «mi prioridad es saber cómo encarar cada ejercicio de aquí al miércoles. Cada tipo de ejercicio tiene
+   una o dos decisiones clave; en general solo la primera, que es por dónde empezar»). LGENMETA decide qué cuenta para la meta de Lógica: los
+   ARRANQUES (c.arr sin c.jus: veredicto, tipo, por dónde empezar, ejemplo típico) y las FLASHCARDS (conceptos). Los ejercicios, las pruebas y las
+   decisiones de justificación (c.jus) siguen en Principal y en Decisiones como práctica, sin contar. Para devolver los ejercicios a la meta, se
+   cambia esta función. */
+var LGENMETA=c=>c.s!="lg"||(!!c.arr&&!c.jus)||/^Flashcards/.test(c.g);

@@ -220,13 +220,13 @@ let SFORCE=null;
    primero las vencidas según kDue (la misma noción de «le toca» que las previas), las más atrasadas primero; después las nuevas; hasta ARRMAX.
    SDRILL marca que se está jugando la tanda: al terminar una tarjeta no se arma el resto de su paquete (ver el cierre de tarjeta). */
 const ARRMAX=10;/* 6/12: 8 → 10 al sumar las partes de examen (e1…) */let SDRILL=false;
-function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null;const K=S2.kok||{},A=SWC.filter(c=>c.arr),
+function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null;const K=S2.kok||{},A=SWC.filter(c=>c.arr&&!c.jus)/* 6/12: la tanda diaria es de arranques; las justificaciones, en la pestaña */,
   ven=A.filter(c=>K[c.id]&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a)),nue=A.filter(c=>!K[c.id]&&!(S2.kr||{})[c.id]),err=A.filter(c=>!K[c.id]&&(S2.kr||{})[c.id]&&kDue(c)>=0),L=ven.concat(err,nue).slice(0,ARRMAX);
  if(!L.length)return null;S2.arrD=TD();SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
 /* PRIMERO LAS DECISIONES (6/12, Luca: «mi prioridad es tener claras todas las decisiones y conceptos; luego los ejercicios son para practicar»).
    Después de la tanda del día, mientras quede alguna tarjeta de arranque SIN TERMINAR, Principal sigue con ellas (de a ARRMAX) antes que con los
    ejercicios. Cuando estén todas, vuelve el orden de siempre (exámenes primero) y los arranques quedan solo en la tanda diaria con repetición espaciada. */
-function arrPend(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const L=SWC.filter(c=>c.arr&&!mtFinC(c)).slice(0,ARRMAX);
+function arrPend(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const L=SWC.filter(c=>c.arr&&!c.jus&&!mtFinC(c)).slice(0,ARRMAX);
  if(!L.length)return null;SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
 const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
 function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
@@ -429,7 +429,7 @@ let MTCEL=0;
 /* 6/12 (Luca: «¿adaptaste la meta? El múltiple opción cuenta»): (1) las tarjetas de arranque (c.arr, ocultas para el elegidor) SÍ cuentan: se
    terminan en la tanda del día de Principal o respondiendo las dos preguntas en la pestaña Arranques (arranques.js marca S2.cf igual que las flashcards);
    (2) LGFUERA (logica-examen.js) saca de la meta lo que no es de examen o Luca ya domina. Para devolver algo a la meta se toca LGFUERA, no esto. */
-const mtCards=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),fuera=c=>typeof LGFUERA=="function"&&LGFUERA(c);return SWC.filter(c=>(!c.hid||c.arr)&&(!c.ln||c.pk)&&!bas(c)&&!fuera(c)).concat(typeof flCards=="function"?flCards():[])};/* los miembros de un paquete llevan ln y pk: cuentan. 29/11 (Luca: «que las flashcards cuenten para la racha y la meta»): se suman las flashcards (flash.js), que cuentan como terminadas al elegir «Fácil» (S2.cf["fl:id"]) */
+const mtCards=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),fuera=c=>(typeof LGFUERA=="function"&&LGFUERA(c))||(typeof LGENMETA=="function"&&!LGENMETA(c));return SWC.filter(c=>(!c.hid||c.arr)&&(!c.ln||c.pk)&&!bas(c)&&!fuera(c)).concat(typeof flCards=="function"?flCards():[])};/* los miembros de un paquete llevan ln y pk: cuentan. 29/11 (Luca: «que las flashcards cuenten para la racha y la meta»): se suman las flashcards (flash.js), que cuentan como terminadas al elegir «Fácil» (S2.cf["fl:id"]) */
 const mtFinC=c=>{if((S2.cf||{})[c.id]||(S2.kok||{})[c.id])return true;const B=BST(),own=c.pk||c,st=B[own.id]||(own.then&&B[own.then.id]);
  if(c.steps.every((_,i)=>swBox(c,i)>0))return!!(S2.seen||{})[c.id];return!!st&&!!(S2.seen||{})[c.id]&&c.steps.every((_,i)=>(c.id+":"+i) in S2.box)};
 const pcCardsOf=c=>{const r=[c].concat(c.pack||[]);let t=c.then;while(t&&!r.includes(t)){r.push(t);t=t.then}return r};
