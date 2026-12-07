@@ -127,6 +127,8 @@
   e54:[["nocompl","Para que la teoría no sea completa, busco…","No completo ⇔ hay dos modelos distintos."]],
   e64:[["incons","Para que Γ ⊨ σ y Γ ⊨ ¬σ, busco…","Sin modelos, Γ ⊨ todo (vacuamente)."]],
   e65:[["nocompl","Para que Γ ⊭ σ y Γ ⊭ ¬σ, busco…","Γ no decide σ: un modelo con σ y otro sin σ."]]};
+ const fichasDe=c=>{const m=/^arranque: (\S+) (\d)([a-e])?/.exec(c.t||"");if(!m||c.jus)return[];const re=new RegExp("^"+m[1]+" · Ej\\. "+m[2]+"\\b[^·]*· "+(m[3]?m[3]+"\\)":""));
+   return SWC.filter(z=>z.s=="lg"&&!z.arr&&!z.jus&&re.test(z.g)&&!(typeof LGFUERA=="function"&&LGFUERA(z)))};window.amFichasDe=fichasDe;
  function opts(c,k){if(k=="cam"){const [ok,pista]=AMC[c.id];return[{t:CAM.sem,ok:ok=="sem",r:ok=="sem"?pista:"No conviene acá. "+pista},{t:CAM.sin,ok:ok=="sin",r:ok=="sin"?pista:"No conviene acá. "+pista}].map(o=>o.ok?o:{t:o.t,r:o.r}).sort(()=>Math.random()-.5)}
   if(k=="jus"){const z=c.sl.find(z=>typeof z!="string");return mez([{t:z[0],ok:1,r:z[1]}].concat(z.slice(3).map(w=>({t:w[0],r:w[1]}))))}
   if(k=="cx"){const [ok,no]=AMX[c.id],ex=new Set([ok].concat(no)),G=ok=="sentfuera"?["sentfuera","botpar","incons","vacio","cons0","letras"]:["uno","pvacio","ptodo","id","swap"].includes(ok)?["uno","pvacio","ptodo","dos","id","swap","vacio","incons"]:["botpar","bot1","taut1","incons","vacio","v0","v1","letras","cons0","dos"],/* distractores del mismo mundo (fórmulas o estructuras): si no, se descartan solos */
@@ -252,7 +254,10 @@
   /* 7/12 (Luca: «deben sumar solo cuando hago todos sus pasos bien; si no, vuelven en un rato con repetición espaciada»): la tarjeta queda
      TERMINADA (meta) solo si todas sus etapas salieron bien. Si no: repetición espaciada a 0 y vuelve en la misma sesión (AMRET en Principal,
      3 lugares después en la pestaña). */
-  if(!Q.bien&&PM){const w=swOf(c);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}}
+  if(!Q.bien&&PM){const w=swOf(c);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}
+   /* 7/12 (Luca: «me parece una buena idea para que pongas en Principal»): si fallás la decisión de una parte de examen, la tarjeta de
+      ejercicio (fichas) de esa misma parte sale ENSEGUIDA, para practicar justo donde está el hueco. */
+   const fx=fichasDe(c);if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
