@@ -20,7 +20,7 @@
     que vuelva a vencer. Sin nada pendiente, se puede seguir practicando igual. */
  const SWOF={},swOf=c=>SWOF[c.id]||(SWOF[c.id]=SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t))),
   mezcla=(a,b)=>{const o=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(i<a.length)o.push(a[i]);if(i<b.length)o.push(b[i])}return o},
-  armaCola=todo=>{const R=S2.kr||{},D=[],N=[],J=[];LGARR.forEach(c=>{const w=swOf(c);if(!w)return;const due=kDue(w);if(todo||!R[w.id]||due>=0)(c.jus?J:R[w.id]?D:N).push([c,due])});
+  armaCola=todo=>{const R=S2.kr||{},D=[],N=[],J=[];LGARR.forEach(c=>{const w=swOf(c);if(!w)return;const due=kDue(w);if(todo||!R[w.id]||due>=0)(c.jus||(window.LGARRFUERA&&LGARRFUERA.has(c.id))?J:R[w.id]?D:N).push([c,due])/* 7/12: las que no son de examen, al final con las de práctica */});
    D.sort((x,y)=>y[1]-x[1]);const ne=N.filter(x=>x[0].id[0]=="e").map(x=>x[0].id),na=N.filter(x=>x[0].id[0]!="e").map(x=>x[0].id);return D.map(x=>x[0].id).concat(mezcla(ne,na),J.map(x=>x[0].id))};
  const ld=()=>{try{A=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){A=null}A=A||{};A.st=A.st||{};A.cola=armaCola(false);const t=TD();if(!A.hoy||A.hoy[0]!=t)A.hoy=[t,0,0]},
   sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}},by=i=>LGARR.find(c=>c.id==i),
@@ -52,7 +52,7 @@
     en fichas cómo se arma la respuesta»). En las partes que se resuelven con un ejemplo o contraejemplo de la cátedra, una etapa más: ¿cuál elegís?
     AMXP: los ejemplos típicos. AMX: tarjeta → [el que va, los que también servirían (nunca se ofrecen)]. */
  const AMXP={botpar:"el par φ = ⊥, ψ = ¬⊥ (una nunca vale, la otra siempre)",bot1:"⊥ (no vale en ninguna)",taut1:"¬⊥ (vale en todas)",incons:"Γ = {⊥} (sin modelos: implica todo)",
-  vacio:"Γ = ∅ (todas las estructuras son modelo)",uno:"un universo de un solo elemento",pvacio:"P = ∅ (ningún elemento cumple P)",ptodo:"P = todo el universo",
+  vacio:"Γ = ∅ (todas las estructuras son modelo)",uno:"un universo de un solo elemento",pvacio:"P = ∅ (ningún elemento cumple P)",ptodo:"P = todo el universo (U, f y c, cualesquiera)",
   v0:"la valuación que hace 0 a todas las letras",v1:"la valuación que hace 1 a todas las letras",dos:"dos estructuras (o valuaciones) que difieren en un átomo",
   letras:"el conjunto de todas las letras {p0, p1, …}",cons0:"Cons(∅): las tautologías",id:"la función identidad",swap:"el intercambio de dos elementos"},
   AMX={e2:["taut1",[]],e3:["taut1",[]],e4:["bot1",[]],e6:["ptodo",["uno"]],e7:["dos",[]],e17:["letras",["v0","v1"]],e18:["taut1",["botpar"]],e32:["swap",[]],e34:["id",[]],
