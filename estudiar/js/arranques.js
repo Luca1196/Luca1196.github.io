@@ -28,10 +28,13 @@
   TP=c=>c.tp?[c.tp,c.alt||[]]:AMA[c.id]||["inc",[]]/* tipo: en el dato (e1…) o en AMA (a1…) */,
   mez=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  /* Tipos de enunciado → cómo se empieza (la misma tabla que va plegada en las fichas de Principal) */
- const AMT={consmax:["que Cons(Σ) es consistente maximal","muestro que Σ es completo (Cons de un completo es maximal)"]/* 7/12, Luca: «usar completo para llegar a maximal es un tipo de arranque en sí mismo, porque es muy específico» */,inc:["una inclusión (A ⊆ B)","sea x ∈ A: un elemento cualquiera del de la izquierda"],igu:["una igualdad de conjuntos (A = B)","⊆ y ⊇, o una cadena de ⇔ con la pertenencia"],
+ /* CRITERIO DE ARRANQUES (7/12, acordado con Luca): dos arranques son distintos si la primera línea usa una HERRAMIENTA distinta:
+    (1) abrir la definición del objetivo; (2) usar un resultado que traduce el objetivo (cada resultado es su propio arranque);
+    (3) usar la hipótesis o una parte anterior; (4) dar un testigo o contraejemplo; (5) suponer lo contrario. Un tipo no mezcla herramientas. */
+ const AMT={dosdist:["que no hay dos distintos (unicidad por absurdo)","supongo dos distintos y llego a un absurdo"],compl:["que Σ es completo","muestro que una sola valuación lo satisface (completo ⇔ un solo modelo)"],consist:["que Σ es consistente","doy un modelo de Σ (con modelo no deriva ⊥, por corrección)"],consmax:["que Cons(Σ) es consistente maximal","muestro que Σ es completo (Cons de un completo es maximal)"]/* 7/12, Luca: «usar completo para llegar a maximal es un tipo de arranque en sí mismo, porque es muy específico» */,inc:["una inclusión (A ⊆ B)","sea x ∈ A: un elemento cualquiera del de la izquierda"],igu:["una igualdad de conjuntos (A = B)","⊆ y ⊇, o una cadena de ⇔ con la pertenencia"],
   todo:["un «para todo» (toda φ, toda v)","tomo uno cualquiera: sea φ (o v) cualquiera"],vacio:["que algo NO existe (vacío, ninguna derivación)","supongo que existe y llego a un absurdo"],
-  unico:["que hay exactamente uno","supongo dos distintos y llego a un absurdo (o tomo uno cualquiera y fuerzo cada pieza)"],existe:["que algo existe (⊭, consistente, no maximal, una correspondencia)","propongo un testigo: un modelo, un conjunto, una función"],
-  cons:["una consecuencia Γ ⊨ φ","sea v ∈ Mod(Γ)"],maxi:["consistente maximal","consistente (doy un modelo) y, si φ ∉ Γ, Γ ∪ {φ} es inconsistente"],
+  unico:["que hay exactamente uno","tomo uno cualquiera que cumpla y fuerzo cada pieza"],existe:["que algo existe (⊭, no maximal, una correspondencia)","propongo un testigo: un modelo, un conjunto, una función"],
+  cons:["una consecuencia Γ ⊨ φ","sea v ∈ Mod(Γ)"],maxi:["que Γ es consistente maximal (por definición)","abro la definición: consistente, y si φ ∉ Γ, Γ ∪ {φ} es inconsistente"],
   teo:["que un conjunto es teoría","sea φ con Γ ⊢ φ, y llego a φ ∈ Γ"],der:["un ⊢ cuando la hipótesis es otra derivación","parto de la derivación que da la hipótesis"],
   sem:["un ⊢ cuando lo que tengo son modelos","muestro el ⊨ y uso completitud"],cad:["algo que sale de una propiedad ya probada de la hipótesis (ej.: maximal ⇒ completo)","paso la hipótesis a esa propiedad (ej.: Γ maximal ⇒ Γ completo) y sigo desde ahí"]/* 6/12 (nota #173: «no puedo saber a priori que sale de algo anterior; si se refiere a usar que es completo, eso tiene que aparecer como opción»): el tipo y el arranque nombran QUÉ propiedad se usa, no «resultados anteriores» */,
   contra:["un «no deriva» difícil de mostrar directo","contrarrecíproco: supongo que sí deriva"],iff:["un ⇔ entre dos afirmaciones","las dos direcciones (⇒ y ⇐)"],
@@ -44,10 +47,10 @@
   verif:["que una estructura CONCRETA cumple algo","abro la definición y verifico en esa estructura"],
   casos:["que ninguna de pocas opciones sirve","análisis de casos: reviso cada opción"],
   chain:["una implicación que sale abriendo definiciones","cadena desde la hipótesis, abriendo una definición por paso"]},
- AMA={a1:["todo",["igu","inc"]],a2:["vacio",[]],a3:["sem",[]],a4:["inc",[]],a5:["todo",[]],a6:["unico",[]],a7:["todo",[]],a8:["inc",["igu"]],a9:["igu",["iff"]],a10:["iff",["igu"]],
+ AMA={a1:["todo",["igu","inc"]],a2:["vacio",[]],a3:["sem",[]],a4:["inc",[]],a5:["todo",[]],a6:["dosdist",["unico"]],a7:["todo",[]],a8:["inc",["igu"]],a9:["igu",["iff"]],a10:["iff",["igu"]],
   a11:["cad",["unico"]],a12:["der",[]],a13:["vacio",["existe","contra"]],a14:["maxi",["existe"]],a15:["maxi",["existe"]],a16:["inc",[]],a17:["teo",[]],a18:["teo",[]],a19:["inc",[]],
   a20:["contra",["iff"]],a21:["inc",[]],a22:["contra",["existe","vacio"]],a23:["inc",[]],a24:["existe",[]],a25:["existe",[]],a26:["igu",["iff"]],a27:["igu",["cad"]],a28:["inc",[]],
-  a29:["eq",["todo"]],a30:["cons",["todo","corr"]]/* 7/12 nota #179: derivar y usar corrección también sirve: no se ofrece como equivocada */,a31:["existe",[]],a32:["existe",["vacio"]]};
+  a29:["eq",["todo"]],a30:["cons",["todo","corr"]]/* 7/12 nota #179: derivar y usar corrección también sirve: no se ofrece como equivocada */,a31:["existe",[]],a32:["consist",["vacio"]]};
  /* EJEMPLO TÍPICO (6/12, nota #174: «los contraejemplos clásicos también deben estar en múltiple opción: las decisiones clave en múltiple opción, y
     en fichas cómo se arma la respuesta»). En las partes que se resuelven con un ejemplo o contraejemplo de la cátedra, una etapa más: ¿cuál elegís?
     AMXP: los ejemplos típicos. AMX: tarjeta → [el que va, los que también servirían (nunca se ofrecen)]. */
@@ -79,7 +82,7 @@
     - camino: la pista (AMC[id][2], o la del grupo de la pista);
     - veredicto y ejemplo: la condición que hay que cumplir (lo que viene después de «¿» o «Demuestre»).
     datoRx(c,k) da la expresión; si no aparece en la tarjeta, se avisa en la consola («⚠ dato») y el simulador lo cuenta: es una tarjeta incompleta. */
- const DATT={consmax:/Cons\([^)]*\)[^.]*maximal/,inc:/⊆|están en|contiene| = PROP/,igu:/ = (?!∅)/,todo:/para to(do|da)|\(∀[φv]\)|cualquier|todas|toda |completo|⊨|v\(p\) = 1/,vacio:/no existe|¿Existe|NO|⊬|∅/,unico:/únic[ao]|un solo|exactamente|completo/,existe:/[Ee]xiste|Dé |consistente|⊭|no es (consistente )?maximal|∃|∉|≠ ∅/,
+ const DATT={dosdist:/un solo|único|exactamente/,compl:/completo/,consist:/consistente/,consmax:/Cons\([^)]*\)[^.]*maximal/,inc:/⊆|están en|contiene| = PROP/,igu:/ = (?!∅)/,todo:/para to(do|da)|\(∀[φv]\)|cualquier|todas|toda |completo|⊨|v\(p\) = 1/,vacio:/no existe|¿Existe|NO|⊬|∅/,unico:/únic[ao]|un solo|exactamente|completo/,existe:/[Ee]xiste|Dé |consistente|⊭|no es (consistente )?maximal|∃|∉|≠ ∅/,
    cons:/⊨/,maxi:/maximal/,teo:/teoría/,der:/⊢|inconsistente/,sem:/Mod\(Γ\) = ∅|sin modelos/,cad:/maximal|completo|∥Γ∥ ⊆ ∥Γ′∥|Γ′? (consistente|maximal)|= Th|∩|Existe/,contra:/consistente|⊬/,iff:/⇔/,eq:/ eq /,
    falsa:/¿.*\?/,cadeq:/equivalencias|eq/,corr:/⊨/,leer:/:=|α|β|φ1|K =|Γ =/,verif:/M1|∈ Mod/,casos:/◦, •, △|tres/,chain:/⊨ φ ↔ ψ|⊭/},
   PRX={[PNS]:/consistente|⊭ ⊥|⊬|∉ Cons/,[PVA]:/v1\(pi\) = 0|pi → ¬pi|\(pi → pi\+1\)|valuaci[óo]n|un solo modelo|completo/,[PDC]:/¬¬⊥|⊥|\(∀x\)¬P\(x\)|¬φ/},
@@ -114,7 +117,7 @@
   compl:"Completo ⇔ una sola valuación. No completo: dos modelos distintos.",
   cam:"No se deriva o hay valuaciones → modelos. Reglas que chocan → derivación.",
   jus:"¿Qué cambió? Definición abierta → «def.»; ⊢→⊨ corrección; ⊨→⊢ completitud."},
-  RT={consmax:"consmax",inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
+  RT={dosdist:"camino",compl:"compl",consist:"consist",consmax:"consmax",inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
    maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
   RTC=c=>/\bcompleto\b/.test(c.t)&&["unico","todo"].includes(TP(c)[0])?"compl"/* 7/12 nota #185 */:/\bconsistente\b/.test(c.t)&&!/maximal/.test(c.t)&&TP(c)[0]=="existe"?"consist"/* nota #186 */:c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
   regla=(c,k)=>(HIP[c.id]&&k!="cam"&&k!="vf"?"Lo de partes anteriores es hipótesis: fijate si ya es lo que falta. ":"")+(k=="ho"||k=="hf"?"":k=="cam"?RG.cam:k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"");
