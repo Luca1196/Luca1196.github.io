@@ -52,7 +52,7 @@
     en fichas cómo se arma la respuesta»). En las partes que se resuelven con un ejemplo o contraejemplo de la cátedra, una etapa más: ¿cuál elegís?
     AMXP: los ejemplos típicos. AMX: tarjeta → [el que va, los que también servirían (nunca se ofrecen)]. */
  const AMXP={botpar:"el par φ = ⊥, ψ = ¬⊥ (una nunca vale, la otra siempre)",bot1:"⊥ (no vale en ninguna)",taut1:"¬⊥ (vale en todas)",incons:"Γ = {⊥} (sin modelos: implica todo)",
-  vacio:"Γ = ∅ (todas las estructuras son modelo)",uno:"un universo de un solo elemento",pvacio:"P = ∅ (ningún elemento cumple P)",ptodo:"P = todo el universo (U, f y c, cualesquiera)",
+  vacio:"Γ = ∅ (todas las estructuras son modelo)",uno:"un universo de un solo elemento",pvacio:"el predicado P es VACÍO: P = ∅ (ningún elemento cumple P)",ptodo:"el predicado P es TODO el universo: P = U (vale para todos los elementos; U, f y c, cualesquiera)",
   v0:"la valuación que hace 0 a todas las letras",v1:"la valuación que hace 1 a todas las letras",dos:"dos estructuras (o valuaciones) que difieren en un átomo",
   letras:"el conjunto de todas las letras {p0, p1, …}",cons0:"Cons(∅): las tautologías",id:"la función identidad",swap:"el intercambio de dos elementos"},
   AMX={e2:["taut1",[]],e3:["taut1",[]],e4:["bot1",[]],e6:["ptodo",["uno"]],e7:["dos",[]],e17:["letras",["v0","v1"]],e18:["taut1",["botpar"]],e32:["swap",[]],e34:["id",[]],
