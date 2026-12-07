@@ -81,10 +81,12 @@
   vf:"Antes de probar, buscá un contraejemplo típico rápido (⊥ y ¬⊥, ∅, {⊥}). Si aparece, es FALSA; si todos fallan por la misma razón, esa razón es la prueba.",
   cx:"Elegí el ejemplo típico que cumple TODAS las condiciones a la vez: descartá los que rompen una.",
   cons:"Γ ⊨ φ se prueba, por defecto, con modelos: sea v (o M) un modelo cualquiera de Γ y llegá a que φ vale. Derivar y usar corrección también sirve y es lo mismo de válido: conviene cuando las hipótesis se combinan directo con reglas (∀, →, ∧) y la derivación es corta (nota #179).",
+  consist:"Consistente = NO deriva ⊥ (definición). Probarlo directo es difícil: se da un modelo, y por corrección no puede derivar ⊥. Al revés, para INconsistente se deriva ⊥ (o se muestra que no tiene modelos y se usa completitud).",
+  compl:"Completo = consistente y decide toda φ (Γ ⊢ φ o Γ ⊢ ¬φ) (definición) ⇔ tiene EXACTAMENTE UN modelo (resultado probado). Para probar completo, lo más corto suele ser ver que hay una sola valuación; para «no completo», dar dos modelos que difieran.",
   jus:"Mirá qué cambió entre la línea anterior y esta: se abrió una definición → «def. X»; se pasó de ⊢ a ⊨ → corrección; de ⊨ a ⊢ → completitud; se calculó un conectivo → «cláusula»; no hay casos que revisar → vacuamente."},
   RT={inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
    maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
-  RTC=c=>c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
+  RTC=c=>/\bcompleto\b/.test(c.t)&&["unico","todo"].includes(TP(c)[0])?"compl"/* 7/12 nota #185 */:/\bconsistente\b/.test(c.t)&&!/maximal/.test(c.t)&&TP(c)[0]=="existe"?"consist"/* nota #186 */:c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
   regla=(c,k)=>k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"";
  /* QUÉ ES CADA SÍMBOLO (6/12, nota #175: «no me queda claro qué es K; ¿un tipo de similaridad?»): si el enunciado usa un símbolo que no se define
     en la tarjeta, la definición va arriba, a la vista (pestaña) y en la explicación (Principal). */
