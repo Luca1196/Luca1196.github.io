@@ -134,6 +134,7 @@
     «afirmación falsa» (el veredicto mismo), la etapa del tipo pregunta el tipo ESTRUCTURAL del enunciado. */
  /* 7/12 (nota #198): avisos de lectura donde la letra cambia una condición respecto de la parte anterior */
  const AVISO={e34:"Acá solo se pide φ: ψ ya no está (la identidad vuelve a servir)."};
+ const EXQ=c=>/¿Existe|¿\(∃/.test(c.t||"")||TP(c)[0]=="existe";
  const ST0={e2:"chain",e5:"cons",e7:"maxi",e27:"maxi",e39:"cons",e40:"maxi",e42:"maxi",e55:"inc",e57:"chain",e59:"cons",e61:"cons",e63:"cons",e64:"todo",e65:"todo",e67:"cons",e68:"cons",e72:"cons"};
  function opts(c,k){if(k=="cam"){const [ok,pista]=AMC[c.id];return[{t:CAM.sem,ok:ok=="sem",r:ok=="sem"?pista:"No conviene acá. "+pista},{t:CAM.sin,ok:ok=="sin",r:ok=="sin"?pista:"No conviene acá. "+pista}].map(o=>o.ok?o:{t:o.t,r:o.r}).sort(()=>Math.random()-.5)}
   if(k=="jus"){const z=c.sl.find(z=>typeof z!="string");return mez([{t:z[0],ok:1,r:z[1]}].concat(z.slice(3).map(w=>({t:w[0],r:w[1]}))))}
@@ -142,6 +143,8 @@
    return mez([{t:AMXP[ok],ok:1,r:"Es el ejemplo típico que lo resuelve: "+(sl(c,1)||[""])[0]+"."}].concat(otros.map(x=>({t:AMXP[x],r:AMXD[c.id]?AMXD[c.id][x]:"Con ese ejemplo no se cumple todo lo que hay que mostrar ("+(sl(c,0)||[""])[0]+")."}))))}
   if(typeof k=="string"&&k.startsWith("s")&&/^s\d$/.test(k)){const z=SUB[c.id][+k[1]],ex=new Set([TP(c)[0],...TP(c)[1],...SUB[c.id].map(w=>w[0]),"existe","falsa",...(z[0]=="nomax"?["maxi"]:[]),...(z[0]=="verif"?["corr","der","sem"]:[])]),o=mez(Object.keys(AMT).filter(t=>!ex.has(t)&&AMT[t][1]!=AMT[z[0]][1])).slice(0,3);return mez([{t:AMT[z[0]][1],ok:1,r:z[2]}].concat(o.map(t=>({t:AMT[t][1],r:"Ese arranque es para "+AMT[t][0]+"."}))))}
   if(k=="ho"||k=="hf"||k=="hg"){const z=HF[c.id][k=="ho"?0:k=="hf"?1:2];return mez([{t:z[1],ok:1,r:z[2]}].concat(z.slice(3).map(w=>({t:w[0],r:w[1]}))))}
+  /* 8/12 (Luca: «es raro utilizar contraejemplo contra una pregunta»): en un «¿existe…?» se buscan ejemplos que la CUMPLAN */
+  if(k=="bus"&&EXQ(c))return mez([{t:"pruebo ejemplos típicos (o algo de una parte anterior) a ver si alguno cumple",ok:1,r:"Si alguno cumple, es el testigo: VERDADERA. Si ninguno, sospecho que no y voy por el absurdo."},{t:"busco un contraejemplo",r:"En un «¿existe?» se busca algo que la cumpla, no que la rompa."},{t:"decido si es verdadera o falsa",r:"Sin probar ejemplos, el veredicto es una apuesta."},{t:"empiezo a demostrarla",r:"Primero probá los ejemplos típicos: es más rápido."}]);
   if(k=="bus")return mez([{t:"antes de probar, busco un contraejemplo típico o algo ya probado en una parte anterior",ok:1,r:"Si algo la rompe, es FALSA; si nada, seguramente es VERDADERA y se demuestra."},{t:"decido si es verdadera o falsa",r:"Sin buscar, el veredicto es una apuesta."},{t:"empiezo a demostrarla",r:"Si es falsa, perdés tiempo: primero buscá qué la rompe."},{t:"abro todas las definiciones",r:"Primero ver si un típico la rompe: es más rápido."}]);
   if(k=="vf"){const z=c.sl.find(z=>typeof z!="string"&&z[2]=="veredicto");return mez([{t:z[0],ok:1,r:z[1]},{t:z[3][0],r:z[3][1]}])}
   const [tp0,alt]=TP(c),tp=k==0&&ST0[c.id]||tp0,no=new Set([tp,tp0].concat(alt));
@@ -175,7 +178,7 @@
   RT={incons:"consist",nocompl:"compl",nomax:"compl",dosdist:"camino",compl:"compl",consist:"consist",consmax:"consmax",inc:"igu",igu:"igu",iff:"igu",vacio:"camino",sem:"camino",der:"camino",contra:"camino",corr:"camino",existe:"existe",falsa:"existe",unico:"camino",
    maxi:"prop",teo:"prop",cad:"prop",todo:"todo",cons:"cons",chain:"camino",leer:"leer",verif:"leer",casos:"casos",eq:"eq",cadeq:"eq"},
   RTC=c=>/\bcompleto\b/.test(c.t)&&["unico","todo"].includes(TP(c)[0])?"compl"/* 7/12 nota #185 */:/\bconsistente\b/.test(c.t)&&!/maximal/.test(c.t)&&TP(c)[0]=="existe"?"consist"/* nota #186 */:c.id[0]=="a"&&["todo","inc"].includes(TP(c)[0])&&/ = /.test(c.t)?"igu"/* solo enunciados teóricos tipo «X = Y» (no «v(p) = 1» de un ejercicio) *//* parece igualdad (Mod(∅) = todas, Γ = PROP): la regla del «=» es la que ayuda */:RT[TP(c)[0]],
-  regla=(c,k)=>(HIP[c.id]&&k!="cam"&&k!="vf"?"Lo de partes anteriores es hipótesis: fijate si ya es lo que falta. ":"")+(/^s\d$/.test(k)?RG[RT[SUB[c.id][+k[1]][0]]]||"":k=="ho"||k=="hf"||k=="hg"?"":k=="cam"?RG.cam:k=="bus"?RG.vf:k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"");
+  regla=(c,k)=>(HIP[c.id]&&k!="cam"&&k!="vf"?"Lo de partes anteriores es hipótesis: fijate si ya es lo que falta. ":"")+(/^s\d$/.test(k)?RG[RT[SUB[c.id][+k[1]][0]]]||"":k=="ho"||k=="hf"||k=="hg"?"":k=="cam"?RG.cam:k=="bus"?(EXQ(c)?"«¿Existe?»: probá ejemplos típicos que la cumplan; si ninguno, sospechá que no.":RG.vf):k=="vf"||k=="cx"||k=="jus"?RG[k]:RG[RTC(c)]||"");
  /* QUÉ ES CADA SÍMBOLO (6/12, nota #175: «no me queda claro qué es K; ¿un tipo de similaridad?»): si el enunciado usa un símbolo que no se define
     en la tarjeta, la definición va arriba, a la vista (pestaña) y en la explicación (Principal). */
  /* LETRA DEL EJERCICIO (7/12, notas #180 y #181: «no sé cuál es α ni β, no está esa info en la tarjeta»): en las partes de examen (e…) se muestran
