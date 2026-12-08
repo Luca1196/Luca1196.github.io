@@ -44,7 +44,7 @@
   cadeq:["una equivalencia «con una cadena de equivalencias conocidas»","reescribo paso a paso, una equivalencia conocida por paso"],
   corr:["un ⊨ que sale más fácil derivando","derivo desde las hipótesis y uso corrección"],
   leer:["«dé una estructura» o fórmulas que hay que entender primero","leo cada fórmula en palabras (qué exige, cuántos elementos)"],
-  verif:["que una estructura CONCRETA cumple algo","abro la definición y verifico en esa estructura"],
+  verif:["que una estructura CONCRETA cumple algo","uso la valuación: abro cada conectivo con su cláusula (máx, mín, 2.4.5) en esa estructura"],
   casos:["que ninguna de pocas opciones sirve","análisis de casos: reviso cada opción"],
   chain:["una implicación que sale abriendo definiciones","cadena desde la hipótesis, abriendo una definición por paso"]},
  AMA={a1:["todo",["igu","inc"]],a2:["vacio",[]],a3:["sem",[]],a4:["inc",[]],a5:["todo",[]],a6:["dosdist",["unico"]],a7:["todo",[]],a8:["inc",["igu"]],a9:["igu",["iff"]],a10:["iff",["igu"]],
