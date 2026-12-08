@@ -348,7 +348,7 @@
    <details class="card"${Q.sel!=null?" open":""}><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.i<Q.E.length-1){Q.i++;Q.k=Q.E[Q.i];Q.o=opts(Q.c,Q.k);Q.sel=null;draw();return}
-  const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}
+  const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}(A.ult||(A.ult={}))[c.id]=TD();if(!Q.bien)(A.fl||(A.fl={}))[c.id]=TD();
   /* 6/12 (Luca: «¿calculás tiempo con el múltiple opción?»): tiempo por tarjeta, de que aparece a que se pasa a la siguiente; tope de 3 min por
      tarjeta para no contar pausas. A.dias[fecha] = [tarjetas, bien, segundos] (lo leen diagnostico.py y el análisis de progreso). */
   {const sec=Math.min(180,Math.round((Date.now()-(Q.t0||Date.now()))/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(Q.bien)d[1]++;d[2]+=sec}
@@ -370,6 +370,20 @@
     tarjetas, no que adapte todas a fichas»): en Principal, una tarjeta de decisión (c.arr) se juega en SU formato, múltiple opción, con la misma
     devolución y regla para recordar. Al terminar marca la tarjeta (meta, repetición espaciada) y Principal sigue con swNew(). nucleo.js la llama
     desde swDraw. */
+ /* SEMANA DE REPASO (8/12, Luca: «todos los días quiero repasar todos los tipos»; «que todos los trucos y conceptos aparezcan equilibrados y no
+    repasar siempre lo mismo»). Del 10 al 15/12, cada día arma UNA vez su lista: una decisión de CADA tipo de enunciado (el tipo estructural),
+    eligiendo dentro del tipo la que hace más que no se ve y, a igualdad, la de menos aciertos; más las que fallaste el día anterior.
+    Se guarda en A.rp[fecha]; Principal la juega primero (swCriterio en nucleo.js). Fallar una la suma al día siguiente. */
+ const RP_INI="2026-12-10",RP_FIN="2026-12-15";
+ window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
+  if(!A.rp[t]){const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+   LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
+   const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
+   const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
+   const ayer=Object.keys(fl).filter(id=>fl[id]<t&&fl[id]>=RP_INI.replace("10","09")).map(by).filter(c=>c&&!pick.includes(c));
+   const L=pick.concat(ayer);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
+   A.rp[t]=L.map(c=>c.id);sv()}
+  const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});

@@ -230,6 +230,7 @@ let SREP=null;
 function swCriterio(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const m=mtHoy();
  /* 7/12: las falladas en esta sesión (AMRET, arranques.js) vuelven «en un rato»: 3 tarjetas después, nunca enseguida */
  const RET=(window.AMRET||[]).map(id=>SWC.find(c=>c.id==id)).filter(Boolean);window.AMRET=[];const FIC=(window.AMFIC||[]).map(id=>SWC.find(c=>c.id==id)).filter(Boolean);window.AMFIC=[];const conRet=L=>{const o=FIC.concat(L.filter(c=>!FIC.includes(c)));RET.forEach((c,i)=>{if(!o.includes(c))o.splice(Math.min(3+i,o.length),0,c)});return o};
+ {const RP=typeof amRepaso=="function"&&amRepaso();if(RP&&RP.length){const L=conRet(RP.filter(c=>!RET.includes(c)));if(L.length){SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}}}/* 8/12: semana de repaso primero */
  if(m&&m.done<m.goal){const L=conRet(SWC.filter(c=>c.arr&&!c.jus&&!mtFinC(c)&&!RET.includes(c)).slice(0,Math.min(ARRMAX,m.goal-m.done)));if(L.length){SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}}
  if(RET.length){SDRILL=true;SPACK=RET.slice(1);return{c:RET[0],i:0,only:false,built:[],err:0}}
  const R=S2.kr||{},X=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /,D=SWC.filter(c=>c.s=="lg"&&R[c.id]&&mtFinC(c)&&!(typeof LGFUERA=="function"&&LGFUERA(c))&&((c.arr&&!c.jus)||X.test(c.g))&&kDue(c)>=0).sort((a,b)=>kDue(b)-kDue(a));
