@@ -199,7 +199,8 @@
    const r=LGRAW.find(r=>r.G.startsWith(m[1]+" · Ej. "+m[2])&&r.L&&r.L.length>1);if(!r)return"";
    /* 7/12, nota #187: sin recorte de largo (se cortaba la Observación 2). Las partes del ejercicio NO van acá: lo que una parte anterior
       probó va como HIPÓTESIS (HIP), escrito como fórmula. */
-   return r.L.slice(1).filter(x=>!/^\s*([a-e]|[ivx]+|\d)[\.\)]\s/.test(x)).join(" ")};
+   /* 8/12 (Luca: «¿lo de cuál vale lo agregaste vos o ya estaba en el examen?»): la línea de ESTA parte va completa, como en el examen */
+   return r.L.slice(1).filter(x=>!/^\s*([a-e]|[ivx]+|\d)[\.\)]\s/.test(x)||(m[3]&&new RegExp("^\\s*"+m[3]+"[\\.\\)]\\s").test(x))).join(" ")};
  /* HIPÓTESIS DE CADA PARTE (7/12, Luca: «las tarjetas que son partes de un problema más grande hay que adaptarlas para específicamente lo que
     pide… lo que ya probé ahora tiene que ser hipótesis. Pensar las cosas como fórmulas e identificar cuál es la que falta»). Para las partes
     que usan otras, se escribe qué ya se tiene (como fórmula, con de qué parte sale) y el enunciado pasa a ser el OBJETIVO. Así, por
