@@ -397,7 +397,7 @@ $("otra").onclick = () => {
 const libroLink = () => `<a href="${LIBRO_URL}" target="_blank" rel="noopener"><i>${LIBRO}</i></a>`;
 function pintarTeorico() {
   const conArbol = typeof ARBOL !== "undefined";
-  const marca = { dominado: "⭐ Dominado", terminado: "✔ Practicado", empezado: "Empezado", disponible: "Sin practicar", bloqueado: "🔒 Sin practicar" };
+  const marca = { dominado: "⭐ Aprobado", terminado: "⭐ Aprobado", empezado: "Empezado", disponible: "Sin practicar", bloqueado: "🔒 Sin practicar" };
   $("teorico").innerHTML = TEMAS.map(t => `
     <article class="teo-tema" id="t-${t.id}" style="--c:${t.color}">
       <h3>${t.icono} ${t.nombre}</h3>

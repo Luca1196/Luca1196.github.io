@@ -1,4 +1,4 @@
-// ═════════ MODO PROGRESO: árbol de progreso tipo Duolingo con preguntas en formato Preguntados ═════════
+// ═════════ MODO PROGRESO (en la interfaz: «Aprendizaje»): árbol de progreso tipo Duolingo con preguntas en formato Preguntados ═════════
 // Depende de preguntas.js (TEMAS, PREGUNTAS, ORDEN_TEORIA, RETIRADAS, esDePrueba) y de juego.js (irA, guardado, temaPorId, abrirTeorico).
 //
 // DECISIONES DIDÁCTICAS (pedido de Luca, 28/11, siguiendo el skill «práctica tipo Duolingo»):
@@ -6,16 +6,26 @@
 // - Un solo árbol para toda la materia; los temas se distinguen por color y se pueden filtrar, pero las aristas entre temas
 //   se ven siempre.
 // - Tres niveles por tema, cada uno previa del siguiente:
-//   1. CONCEPTO (un nodo por sección del teórico, en el orden de ORDEN_TEORIA): la explicación de la sección arriba, abierta,
-//      y abajo todas las preguntas de esa sección.
+//   1. CONCEPTO (un nodo por sección del teórico, en el orden de ORDEN_TEORIA): todas las preguntas de esa sección, con el
+//      resumen de la sección como pista cerrada.
 //   2. REPASO DEL TEMA: 10 preguntas del tema, sin teoría a la vista. Prioriza las pendientes (falladas) y las menos vistas.
 //   3. PRUEBA DEL TEMA, estilo OUA: las preguntas reales de pruebas OUA del tema, completadas hasta 8 con otras del tema,
 //      sin teoría.
 //   Al final, un SIMULACRO de la 1ª etapa que mezcla todos los temas (15 preguntas, primero las reales).
 // - Previas entre temas: un tema empieza cuando terminaste los conceptos de los temas que necesita (PREVIAS_TEMA).
-// - Una previa se cumple con el bloque TERMINADO, con o sin errores. Sin errores = dominado (⭐).
-// - Al fallar (o con «No sé»), la pregunta no se repite enseguida: vuelve al final del bloque. Queda pendiente hasta acertarla
-//   dos veces seguidas, y alimenta «Repasar errores».
+// - SUBIDA DE DIFICULTAD (pedido de Luca, 8/12; RIGE DESDE el 16/12, ver DESDE_REGLAS_ESTRICTAS: no se le cambian las reglas
+//   a mitad de camino a quien ya estaba jugando. Antes de esa fecha vale lo de la línea siguiente.
+//   Reglas hasta el 15/12: la previa se cumple con el bloque terminado, con o sin errores (sin errores = ⭐); la fallada
+//   vuelve al final del bloque; el resumen va abierto arriba de cada pregunta de concepto. Motivo del cambio: una alumna con insuficiente pasó 24 bloques en una hora, porque cualquier
+//   bloque se terminaba fallando y reintentando la misma pregunta con la respuesta recién vista, y el resumen estaba
+//   abierto arriba de cada pregunta):
+//   · Un bloque se APRUEBA solo con el 100 %: todas bien al primer intento y sin abrir la pista. Aprobado = ⭐; es lo único
+//     que cumple una previa. Los registros viejos «terminado con errores» quedan como no aprobados (vuelven a bloquear).
+//   · Una pregunta fallada NO vuelve en el mismo bloque (sería memoria de corto plazo): queda pendiente y vuelve por
+//     repetición espaciada («Para repasar», «Repasar errores»).
+//   · Si no aprueba, puede reintentar enseguida; el bloque trae primero las pendientes, en otro orden.
+//   · En las tarjetas de concepto el resumen «en pocas palabras» va CERRADO, como pista. Si se abre antes de responder,
+//     la respuesta no cuenta como acierto (se anota como fallada, para repasarla) y el bloque no se aprueba.
 // - «No sé» cuenta como error y muestra la teoría de esa pregunta en la misma tarjeta.
 // - Sin reloj: es para aprender. El reloj queda para la ruleta.
 // - El modo se llama «Aprendizaje» en la interfaz (pedido de Luca, 30/11); en el código sigue siendo «progreso».
@@ -79,8 +89,16 @@ function guardarProgreso() { guardado.escribir("progreso", progreso); }
 /** Registro de un bloque: { visto: fecha, fin: terminado, ok: terminado sin errores alguna vez }. */
 function registroBloque(id) { return progreso.b[id] || {}; }
 /** Terminado = se respondieron todas sus preguntas (con o sin errores). Es lo que cumple las previas. */
-function estaTerminado(id) { return !!registroBloque(id).fin; }
-/** Dominado = alguna vez se terminó sin ningún error. */
+/** Fecha desde la que rigen las reglas estrictas del 8/12 (aprobar con 100 %, sin reintento en el bloque, pista cerrada). */
+const DESDE_REGLAS_ESTRICTAS = "2026-12-16";
+function reglasEstrictas() {
+  const d = new Date();
+  const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return hoy >= DESDE_REGLAS_ESTRICTAS;
+}
+/** Terminado: hasta el 15/12, terminado con o sin errores; desde el 16/12, aprobado (100 % al primer intento y sin pista). */
+function estaTerminado(id) { const r = registroBloque(id); return reglasEstrictas() ? !!r.ok : !!r.fin; }
+/** Dominado = alguna vez se terminó sin ningún error (con las reglas estrictas, coincide con terminado). */
 function estaDominado(id) { return !!registroBloque(id).ok; }
 function previasCumplidas(nodo) { return nodo.previas.every(estaTerminado); }
 /** "dominado" | "terminado" | "empezado" | "disponible" | "bloqueado" */
@@ -160,7 +178,7 @@ function priorizar(lista) {
 }
 function preguntasDelBloque(nodo) {
   const act = preguntasActivas();
-  if (nodo.tipo === "concepto") return mezclarAzar(act.filter(p => p.tema === nodo.tema && p.ref === nodo.seccion));
+  if (nodo.tipo === "concepto") return (reglasEstrictas() ? priorizar : mezclarAzar)(act.filter(p => p.tema === nodo.tema && p.ref === nodo.seccion));
   if (nodo.tipo === "repaso") return priorizar(act.filter(p => p.tema === nodo.tema)).slice(0, N_REPASO);
   if (nodo.tipo === "prueba") {
     const reales = act.filter(p => p.tema === nodo.tema && esDePrueba(p));
@@ -183,7 +201,7 @@ function pintarArbol() {
   const total = ARBOL.nodos.length;
   const term = ARBOL.nodos.filter(n => estaTerminado(n.id)).length;
   const dom = ARBOL.nodos.filter(n => estaDominado(n.id)).length;
-  $("arbol-resumen").textContent = `Terminados ${term}/${total} · ⭐ Dominados ${dom}`;
+  $("arbol-resumen").textContent = reglasEstrictas() ? `⭐ Aprobados ${dom}/${total}` : `Terminados ${term}/${total} · ⭐ Dominados ${dom}`;
   const pend = preguntasActivas().filter(p => preguntaPendiente(p.id)).length;
   $("repasar-errores").hidden = pend === 0;
   $("repasar-errores").textContent = `🔁 Repasar errores (${pend})`;
@@ -251,15 +269,18 @@ function mostrarFichaNodo(n) {
   const t = n.tema ? temaPorId(n.tema) : null;
   const tipo = { concepto: "Concepto", repaso: "Repaso del tema", prueba: "Prueba estilo OUA", simulacro: "Simulacro" }[n.tipo];
   const cant = n.tipo === "concepto" ? preguntasDelBloque(n).length : n.tipo === "repaso" ? N_REPASO : n.tipo === "prueba" ? N_PRUEBA : N_SIMULACRO;
-  const estTxt = { dominado: "⭐ Dominado", terminado: "✔ Terminado (con errores)", empezado: "Empezado", disponible: "Disponible", bloqueado: "🔒 Bloqueado" }[est];
+  const rb = registroBloque(n.id);
+  const estricta = reglasEstrictas();
+  const estTxt = { dominado: estricta ? "⭐ Aprobado" : "⭐ Dominado", terminado: "✔ Terminado (con errores)", disponible: "Disponible", bloqueado: "🔒 Bloqueado",
+    empezado: estricta && rb.int ? `✖ No aprobado (mejor intento: ${rb.mejor || 0}/${rb.int})` : "Empezado" }[est];
   const faltan = n.previas.filter(p => !estaTerminado(p)).map(p => ARBOL.porId[p].titulo);
   const f = $("ficha-nodo");
   f.style.setProperty("--c", t ? t.color : "#ffc83d");
   f.innerHTML = `<button class="cerrar" id="ficha-cerrar" aria-label="Cerrar">✕</button>
     <p class="ficha-tipo">${t ? t.icono + " " + t.nombre + " · " : ""}${tipo}</p>
     <h3></h3>
-    <p class="ficha-estado">${estTxt} · ${cant} preguntas</p>
-    ${faltan.length ? `<p class="ficha-previas">Antes conviene terminar: <span></span></p>` : ""}
+    <p class="ficha-estado">${estTxt} · ${cant} preguntas${estricta ? " · se aprueba con todas bien" : ""}</p>
+    ${faltan.length ? `<p class="ficha-previas">Antes conviene ${estricta ? "aprobar" : "terminar"}: <span></span></p>` : ""}
     ${n.tipo === "concepto" ? `<button class="btn chico" id="ficha-teorico">📖 Leer en el teórico</button>` : ""}
     <button class="btn primario" id="ficha-jugar">${est === "bloqueado" ? "Practicar igual" : estaTerminado(n.id) ? "Practicar de nuevo" : "Practicar"}</button>`;
   f.querySelector("h3").textContent = n.titulo;
@@ -280,7 +301,7 @@ function iniciarBloque(nodo) {
   guardarProgreso();
   // Sin tarjeta de lectura al empezar (pedido de Luca, 28/11): el desarrollo completo se lee con «📖 Leer en el teórico»
   // de la ficha del nodo, para que se familiaricen con el teórico; en cada pregunta queda el resumen corto arriba.
-  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [],
+  sesion = { nodo, cola: preguntas.slice(), total: preguntas.length, hechas: 0, errores: 0, fallidas: [], conPista: 0, estricta: reglasEstrictas(),
     desdeRepaso: 0, huboRepaso: false, repasadas: new Set(preguntas.map(p => p.id)) };
   irA("bloque");
   siguienteTarjeta();
@@ -289,7 +310,7 @@ function iniciarBloque(nodo) {
 function iniciarRepasoErrores() {
   const pend = priorizar(preguntasActivas().filter(p => preguntaPendiente(p.id))).slice(0, N_REPASO);
   if (!pend.length) return;
-  sesion = { nodo: { id: null, tipo: "errores", titulo: "Repasar errores" }, cola: pend, total: pend.length, hechas: 0, errores: 0, fallidas: [] };
+  sesion = { nodo: { id: null, tipo: "errores", titulo: "Repasar errores" }, cola: pend, total: pend.length, hechas: 0, errores: 0, fallidas: [], estricta: reglasEstrictas() };
   irA("bloque");
   siguienteTarjeta();
 }
@@ -298,7 +319,7 @@ $("repasar-errores").onclick = iniciarRepasoErrores;
 function iniciarRepasoDia() {
   const lista = listaRepasoDia().slice(0, N_REPASO);
   if (!lista.length) return;
-  sesion = { nodo: { id: null, tipo: "repasoDia", titulo: "Repaso del día" }, cola: lista, total: lista.length, hechas: 0, errores: 0, fallidas: [] };
+  sesion = { nodo: { id: null, tipo: "repasoDia", titulo: "Repaso del día" }, cola: lista, total: lista.length, hechas: 0, errores: 0, fallidas: [], estricta: reglasEstrictas() };
   irA("bloque");
   siguienteTarjeta();
 }
@@ -309,6 +330,7 @@ function siguienteTarjeta() {
   // Repaso intercalado (solo en bloques de concepto, entre medio: nunca después de la última pregunta).
   let p = null;
   sesion.esRepaso = false;
+  sesion.pista = false;
   if (sesion.nodo.tipo === "concepto" && sesion.desdeRepaso >= cadaCuantasRepaso(!sesion.huboRepaso)) {
     p = elegirRepaso(sesion.repasadas);
     sesion.desdeRepaso = 0;
@@ -326,7 +348,8 @@ function siguienteTarjeta() {
   tar.style.setProperty("--c", t.color);
   // Concepto + pregunta: en los nodos de concepto la explicación de la sección va arriba, abierta.
   const concepto = sesion.nodo.tipo === "concepto" && !sesion.esRepaso
-    ? `<details class="concepto" open><summary>📖 ${sec.titulo} · en pocas palabras</summary><p>${sec.texto}</p></details>` : "";
+    ? !sesion.estricta ? `<details class="concepto" open><summary>📖 ${sec.titulo} · en pocas palabras</summary><p>${sec.texto}</p></details>`
+    : `<details class="concepto pista"><summary>💡 Pista: ${sec.titulo} en pocas palabras <small>(si la abres, esta no cuenta)</small></summary><p>${sec.texto}</p></details>` : "";
   tar.innerHTML = `<div class="cabeza-tema">${t.icono} ${t.nombre}</div>${sesion.esRepaso || sesion.nodo.tipo === "repasoDia" ? `<p class="avance-preg repaso">🔁 Para repasar · una pregunta que ya viste antes</p>` : etiquetaAvance(p.id)}${concepto}
     <p class="pregunta"></p><div class="opciones"></div>
     <button class="btn nose">🤷 No sé</button><div class="feedback" hidden></div>`;
@@ -342,21 +365,27 @@ function siguienteTarjeta() {
     op.appendChild(b);
   });
   tar.querySelector(".nose").onclick = () => responderBloque(null, true);
+  const pista = tar.querySelector("details.pista");
+  if (pista) pista.addEventListener("toggle", () => { if (pista.open && !sesion.respondida) sesion.pista = true; });
   window.scrollTo(0, 0);
 }
 
 function responderBloque(iOriginal, noSe) {
   if (!sesion || sesion.respondida) return;
   sesion.respondida = true;
-  const p = sesion.actual, ok = iOriginal === 0;
+  const p = sesion.actual, acerto = iOriginal === 0;
+  const ok = acerto && !sesion.pista; // con la pista abierta, el acierto no cuenta: queda para repasar
   anotarRespuesta(p.id, ok);
-  if (sesion.esRepaso) { /* el repaso no cuenta para el bloque */ }
-  else if (ok) { sesion.hechas++; sesion.desdeRepaso++; }
-  else {
+  if (!sesion.esRepaso) { // el repaso intercalado no cuenta para el bloque
+    sesion.hechas++;
     sesion.desdeRepaso++;
-    sesion.errores++;
-    if (!sesion.fallidas.includes(p)) sesion.fallidas.push(p);
-    sesion.cola.push(p); // vuelve al final del bloque, no enseguida
+    if (!ok) {
+      sesion.errores++;
+      if (acerto) sesion.conPista++;
+      if (!sesion.fallidas.includes(p)) sesion.fallidas.push(p);
+      // Reglas estrictas: no vuelve en este bloque (vuelve por repetición espaciada). Antes: vuelve al final del bloque.
+      if (!sesion.estricta) { sesion.cola.push(p); sesion.hechas--; }
+    }
   }
   guardarProgreso();
   const tar = $("bloque-tarjeta");
@@ -368,10 +397,12 @@ function responderBloque(iOriginal, noSe) {
   });
   tar.querySelector(".nose").hidden = true;
   const fb = tar.querySelector(".feedback");
-  fb.className = "feedback " + (ok ? "bien" : "mal");
-  fb.innerHTML = `<p class="fb-titulo">${ok ? "✅ ¡Correcto!" : noSe ? "📖 Repasemos" : "❌ Incorrecto"}</p><p class="fb-exp"></p>`;
+  fb.className = "feedback " + (acerto ? "bien" : "mal");
+  fb.innerHTML = `<p class="fb-titulo">${ok ? "✅ ¡Correcto!" : acerto ? "✅ Correcto, pero con pista: no cuenta" : noSe ? "📖 Repasemos" : "❌ Incorrecto"}</p><p class="fb-exp"></p>`;
   fb.querySelector(".fb-exp").textContent = p.exp;
-  if (!ok) {
+  if (!acerto) {
+    const pista = tar.querySelector("details.pista");
+    if (pista) pista.open = true; // después de responder, la pista se abre sola para estudiar
     const t = temaPorId(p.tema), sec = t.teoria.find(s => s.id === p.ref);
     // «No sé» y los errores muestran la teoría de esa pregunta en la misma tarjeta (si no estaba ya arriba).
     if (sesion.nodo.tipo !== "concepto" || sesion.esRepaso) {
@@ -383,7 +414,7 @@ function responderBloque(iOriginal, noSe) {
     }
     const v = document.createElement("p");
     v.className = "fuente";
-    v.textContent = sesion.esRepaso ? "Va a volver a aparecer pronto para repasar." : "Esta pregunta vuelve al final del bloque.";
+    v.textContent = sesion.estricta || sesion.esRepaso ? "Va a volver a aparecer pronto para repasar." : "Esta pregunta vuelve al final del bloque.";
     fb.appendChild(v);
   }
   if (p.fuente) { const f = document.createElement("p"); f.className = "fuente"; f.textContent = "Fuente: " + p.fuente; fb.appendChild(f); }
@@ -399,30 +430,41 @@ function responderBloque(iOriginal, noSe) {
 
 function terminarBloque() {
   const s = sesion, n = s.nodo;
+  const bien = s.total - s.fallidas.length;
+  // Sin reglas estrictas el bloque se termina siempre; «aprobado» acá solo decide qué se muestra.
+  const aprobado = s.estricta === false ? true : s.errores === 0;
   if (n.id) {
     const r = registroBloque(n.id);
-    progreso.b[n.id] = { ...r, fin: true, ok: r.ok || s.errores === 0, visto: Date.now() };
+    progreso.b[n.id] = { ...r, fin: r.fin || aprobado, ok: r.ok || s.errores === 0, visto: Date.now(),
+      int: s.total, mejor: Math.max(r.mejor || 0, bien) };
     guardarProgreso();
   }
   $("bloque-barra").style.width = "100%";
   const tar = $("bloque-tarjeta");
   tar.style.setProperty("--c", n.tema ? temaPorId(n.tema).color : "#ffc83d");
-  const desbloqueados = n.id ? ARBOL.nodos.filter(x => x.previas.includes(n.id) && previasCumplidas(x)) : [];
-  tar.innerHTML = `<div class="cabeza-tema">${s.errores === 0 ? "⭐ ¡Sin errores!" : "✔ Bloque terminado"}</div>
+  const desbloqueados = n.id && aprobado ? ARBOL.nodos.filter(x => x.previas.includes(n.id) && previasCumplidas(x)) : [];
+  const pistas = s.conPista ? ` (${s.conPista} con pista)` : "";
+  const titulo = !n.id ? "✔ Repaso terminado" : !s.estricta ? (s.errores === 0 ? "⭐ ¡Sin errores!" : "✔ Bloque terminado")
+    : aprobado ? "⭐ ¡Aprobado!" : "✖ Todavía no aprobado";
+  tar.innerHTML = `<div class="cabeza-tema">${titulo}</div>
     <div class="resumen-bloque">
-      <p class="puntaje">${s.total - s.fallidas.length}/${s.total}</p>
-      <p class="detalle">preguntas bien al primer intento</p>
-      <p class="detalle">${s.errores === 0 ? "Respondiste todo bien al primer intento." : `Tuviste ${s.errores} ${s.errores === 1 ? "error" : "errores"}. Las preguntas falladas quedan en «Repasar errores» hasta que las aciertes dos veces seguidas.`}</p>
+      <p class="puntaje">${bien}/${s.total}</p>
+      <p class="detalle">bien al primer intento${s.estricta ? " y sin pista" : ""}</p>
+      <p class="detalle">${s.errores === 0 ? "Respondiste todo bien." : `Tuviste ${s.errores} ${s.errores === 1 ? "error" : "errores"}${pistas}. ${n.id && s.estricta ? "Para aprobar hay que acertar todas. " : ""}Las falladas vuelven para repasar hasta que las aciertes dos veces seguidas.`}</p>
       ${desbloqueados.length ? `<p class="detalle">🔓 Se habilitó: <b></b></p>` : ""}
-      <button class="btn primario" id="volver-arbol">Volver al árbol</button>
+      ${n.id && !aprobado ? `<button class="btn primario" id="reintentar">🔁 Reintentar</button>` : ""}
+      ${n.id && !aprobado && n.tipo === "concepto" ? `<button class="btn chico" id="leer-teorico">📖 Leer en el teórico</button>` : ""}
+      <button class="btn ${n.id && !aprobado ? "" : "primario"}" id="volver-arbol">Volver al árbol</button>
     </div>`;
   if (desbloqueados.length) tar.querySelector(".resumen-bloque b").textContent = desbloqueados.map(x => x.titulo).join(" · ");
   $("volver-arbol").onclick = abrirArbol;
+  if ($("reintentar")) $("reintentar").onclick = () => iniciarBloque(n);
+  if ($("leer-teorico")) $("leer-teorico").onclick = () => abrirTeorico(n.tema, n.seccion);
   sesion = null;
 }
 
 $("bloque-salir").onclick = () => {
-  if (sesion && sesion.hechas < sesion.total && !confirm("¿Salir del bloque? Lo que respondiste queda guardado, pero el bloque no cuenta como terminado.")) return;
+  if (sesion && sesion.hechas < sesion.total && !confirm("¿Salir del bloque? Lo que respondiste queda guardado, pero el bloque no cuenta como aprobado.")) return;
   sesion = null;
   abrirArbol();
 };
