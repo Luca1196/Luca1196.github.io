@@ -151,7 +151,7 @@
   const [tp0,alt]=TP(c),tp=k==0&&ST0[c.id]||tp0,no=new Set([tp,tp0].concat(alt));
    /* 7/12 (notas #192 y #195): «existe» (propongo un testigo) y «falsa» (doy un contraejemplo) usan la MISMA herramienta: nunca una como
       distractor de la otra. Y en una tarjeta de V/F, «una afirmación general que resulta FALSA» no se ofrece como tipo equivocado. */
-   if(c.vf)no.add("falsa");if(tp=="existe"||tp0=="existe")no.add("verif")/* nota #196: «estructura concreta» compite con «existe» cuando la estructura hay que proponerla */;
+   if(c.vf)no.add("falsa");if(["leer","existe"].includes(tp)||["leer","existe"].includes(tp0))no.add("casos")/* nota #199: con dos elementos revisar casos también sirve */;if(tp=="existe"||tp0=="existe")no.add("verif")/* nota #196: «estructura concreta» compite con «existe» cuando la estructura hay que proponerla */;
    /* misma herramienta en la primera línea (criterio de arranques): no compiten como opción equivocada entre sí */
    [["existe","falsa","consist","nocompl"],["vacio","incons"],["unico","dosdist","compl"],["inc","todo","cons","teo"]].forEach(g=>{if(g.includes(tp)||g.includes(tp0))g.forEach(x=>no.add(x))});
    const otros=mez(Object.keys(AMT).filter(t=>!no.has(t))).slice(0,3),
@@ -232,8 +232,9 @@
   ["¿φ = (∀x)f(x) =′ x está en Th({M1})?","sí: f es la identidad en M1","φ ∈ Th({M1}) y φ ∉ Cons(Γ): la vuelta falla.",["no: φ no vale en M1","En M1, F = id: f(x) = x vale."],["no se puede saber","Se verifica en M1 directamente."]]],
  e27:[["Para que Cons(Γ) no sea maximal, busco…","un consistente lo contiene estrictamente","Def. maximal.",["Cons(Γ) inconsistente","Tiene modelo."],["Cons(Γ) ⊆ Th({M1})","Falta estricto y consistente."]],
   ["Tenés Cons(Γ) ⊊ Th({M1}) (b y d). Para que Th({M1}) sirva de testigo, falta…","Th({M1}) consistente","Tiene el modelo M1.",["otra sentencia","b y d ya dan estricto."],["Th({M1}) ⊆ Cons(Γ)","Es falso (d)."]]],
- e36:[["M1 es la única ⇔ …","toda M que modele Γ es M1","Unicidad.",["M1 ⊨ Γ","Eso es la parte a."],["otro universo","Está fijo."]],
-  ["Tenés M1 ⊨ Γ (a). Falta…","M cualquiera ⊨ Γ ⇒ su P y su F son las de M1","Cada pieza queda forzada.",["verificar M1","Es la parte a."],["dar otra","Se pide unicidad."]]],
+ e36:[["M1 es la única ⇔ …","toda M que modele Γ es M1","Unicidad: tomo una cualquiera y fuerzo cada pieza.",["M1 ⊨ Γ","Eso es la parte a."],["otro universo","Está fijo."]],
+  ["M cualquiera ⊨ Γ. Primero fuerzo F: con P(a, a) (φ1) y ¬P(a, F(a)) (φ2)…","F(a) ≠ a: F intercambia ◦ y •","Si F(a) = a, φ2 pediría ¬P(a, a), y φ1 da P(a, a): choca.",["F es la identidad","Choca: φ1 da P(a, a) y φ2 pide ¬P(a, F(a))."],["F puede ser cualquiera","φ2 la restringe."]],
+  ["Con F el intercambio, P queda…","solo la diagonal: (◦, ◦) y (•, •)","φ1 pone la diagonal; ¬P(a, F(a)) saca los cruzados. Es M1.",["todos los pares","Rompe ¬P(a, F(a))."],["vacío","Rompe φ1: P(a, a)."]]],
  e57:[["Un contraejemplo sería…","Γ′ consistente y Γ inconsistente, con ∥Γ∥ ⊆ ∥Γ′∥","Contraejemplo.",["Γ′ inconsistente","Tiene que ser consistente."],["Γ consistente","Tiene que fallar."]],
   ["Tenés el par de a. Sirve…","Γ = {⊥}, Γ′ = ∅","∅ tiene modelos; {⊥} no.",["otro par","El de a sirve."],["Γ = ∅, Γ′ = {⊥}","No cumple ∥Γ∥ ⊆ ∥Γ′∥."]]],
  e63:[["Un contraejemplo sería…","φ ⊨ ψ y ¬φ ⊭ ¬ψ","Contraejemplo.",["φ ⊭ ψ","La hipótesis pide φ ⊨ ψ."],["¬φ ⊨ ¬ψ","Eso dice que la afirmación vale."]],
