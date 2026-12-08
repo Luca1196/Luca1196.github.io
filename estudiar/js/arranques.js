@@ -70,7 +70,7 @@
   PNS="Pista: hay que mostrar que algo NO se deriva (consistente, ⊬, ∉ Cons); probar «no existe derivación» directo es imposible en la práctica, así que va un modelo que lo rompa y corrección.",
   PVA="Pista: el conjunto está dado por valuaciones o estructuras concretas; mirar cuáles lo satisfacen es directo.",
   PDC="Pista: las fórmulas chocan directo con reglas (⊥, ¬¬⊥, un ∀ que se instancia): la derivación tiene pocas líneas.",
-  AMC={e9:["sem",PNS],e12:["sem",PNS],e25:["sem",PNS],e41:["sem",PNS],a13:["sem",PNS],e13:["sem",PVA],e49:["sem",PVA],e50:["sem",PVA],
+  AMC={e9:["sem",PNS],e12:["sem",PNS],e25:["sem",PNS],a13:["sem",PNS],e13:["sem",PVA],
    e60:["sem","Pista: ⊨ entre fórmulas de PROP sin hipótesis que se combinen: se lee en una valuación cualquiera."],e69:["sem","Pista: ϕ1 dice algo de TODOS los elementos (nadie cumple P): leído en una estructura, ϕ3 sale enseguida."],
    e64:["sem","Pista: Γ = {⊥} no tiene modelos: Γ ⊨ todo vale vacuamente, sin derivar nada."],a2:["sem","Pista: hay que mostrar que NO hay modelos: se supone uno y, por corrección, ⊥ valdría en él."],
    a3:["sem","Pista: la hipótesis habla de modelos (Mod(Γ) = ∅): se muestra Γ ⊨ ⊥ y se cruza con completitud."],a5:["sem",PVA],a6:["sem","Pista: la unicidad es de MODELOS: se suponen dos y se usa que Γ decide cada letra."],
@@ -87,7 +87,7 @@
    cons:/⊨/,maxi:/maximal/,teo:/teoría/,der:/⊢|inconsistente/,sem:/Mod\(Γ\) = ∅|sin modelos/,cad:/maximal|completo|∥Γ∥ ⊆ ∥Γ′∥|Γ′? (consistente|maximal)|= Th|∩|Existe/,contra:/consistente|⊬/,iff:/⇔/,eq:/ eq /,
    falsa:/¿.*\?/,cadeq:/equivalencias|eq/,corr:/⊨/,leer:/:=|α|β|φ1|K =|Γ =/,verif:/M1|∈ Mod|M ⊭ φ|→ ψ/,casos:/◦, •, △|tres/,chain:/⊨ φ ↔ ψ|⊭/},
   PRX={[PNS]:/consistente|⊭ ⊥|⊬|∉ Cons/,[PVA]:/v1\(pi\) = 0|pi → ¬pi|\(pi → pi\+1\)|valuaci[óo]n|un solo modelo|completo/,[PDC]:/¬¬⊥|⊥|\(∀x\)¬P\(x\)|¬φ/},
-  reE=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),datoRx=(c,k)=>/^s\d$/.test(k)?DATT[SUB[c.id][+k[1]][0]]||/completo|consistente/:k=="ho"?new RegExp(reE(c.t.replace(/^arranque: [^·]*· /,"").replace(/\.$/,""))):k=="hf"||k=="hg"?new RegExp((HIP[c.id]||[]).map(reE).join("|")||"$^"):k=="cam"?(AMC[c.id]&&(AMC[c.id][2]||PRX[AMC[c.id][1]]))||/consistente|completo|⊨|⊢/:k=="vf"||k=="cx"||k=="bus"?/(¿|Demuestre:? (?!las )(que )?|Dé |Pruebe )[^?.]*[?.]?/:k=="jus"?null:DATT[TP(c)[0]]||null,
+  reE=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),datoRx=(c,k)=>/^s\d$/.test(k)?DATT[SUB[c.id][+k[1]][0]]||/completo|consistente/:k=="ho"?new RegExp(reE(c.t.replace(/^arranque: [^·]*· /,"").replace(/\.$/,""))):k=="hf"||k=="hg"?(HIP[c.id]?new RegExp(HIP[c.id].map(reE).join("|")):HFD[c.id]||/$^/):k=="cam"?(AMC[c.id]&&(AMC[c.id][2]||PRX[AMC[c.id][1]]))||/consistente|completo|⊨|⊢/:k=="vf"||k=="cx"||k=="bus"?/(¿|Demuestre:? (?!las )(que )?|Dé |Pruebe )[^?.]*[?.]?/:k=="jus"?null:DATT[TP(c)[0]]||null,
   marca=(txt,rx)=>{const e=esc(txt);if(!rx)return e;const r=new RegExp(rx.source,"g");return e.replace(r,m=>`<mark style="background:#fde68a;text-decoration:underline">${m}</mark>`)};
  /* 7/12 (Luca sobre 1P26 4a: «es una buena explicación de por qué no era correcta, pero no está tan completo en la tarjeta»): cada ejemplo
     equivocado dice en una línea QUÉ condición rompe, en esa tarjeta. Tres distractores fijos por tarjeta. */
@@ -123,7 +123,7 @@
   e53:[["compl","Para que Γ sea completo, busco…","Completo ⇔ una sola valuación lo satisface."]],
   e29:[["verif","Tenés M ⊭ φ. Para M ⊨ φ → ψ, lo más corto es…","Cláusula del → (2.4.5): antecedente falso ⇒ vale. Derivar y usar corrección sirve, pero es más largo."]],
   e18:[["consist","Para que Γ2 sea consistente, busco…","Consistente ⇔ tiene un modelo."],["incons","Para que ∆2 sea inconsistente, busco…","Inconsistente ⇔ no tiene modelos."]],
-  e41:[["consist","Para que {α, β, γ} sea consistente, busco…","Consistente ⇔ tiene un modelo."]],
+  e49:[["compl","Para que Γ ∪ ∆c sea completo, busco…","Completo ⇔ una sola valuación lo satisface."]],
   e40:[["nomax","Para que Th(K) no sea maximal, busco…","Th(K) es teoría: no maximal ⇔ no decide alguna σ."],["nocompl","Para que no decida σ, busco…","Dos estructuras de K: σ vale en una y falla en otra."]],
   e42:[["nomax","Para que Th(Mod({α, β})) no sea maximal, busco…","Es teoría: no maximal ⇔ no decide alguna σ."],["nocompl","Para que no decida σ, busco…","Dos modelos de α y β: σ vale en uno y falla en otro."]],
   e54:[["nocompl","Para que la teoría no sea completa, busco…","No completo ⇔ hay dos modelos distintos."]],
@@ -135,7 +135,8 @@
     «afirmación falsa» (el veredicto mismo), la etapa del tipo pregunta el tipo ESTRUCTURAL del enunciado. */
  /* 7/12 (nota #198): avisos de lectura donde la letra cambia una condición respecto de la parte anterior */
  const AVISO={e34:"Acá solo se pide φ: ψ ya no está (la identidad vuelve a servir)."};
- const EXQ=c=>/¿Existe|¿\(∃/.test(c.t||"")||TP(c)[0]=="existe";
+ const EXQ=c=>(/¿Existe|¿\(∃/.test(c.t||"")&&!/∈ Th/.test(c.t||""))||["existe","consist"].includes(TP(c)[0]);
+ const HFD={e38:/\(∀x\)\(∀y\)\(∀z\)[^?]*|Th\(K\)|a lo sumo 2 elementos/,e72:/¬p ∧ \(¬q ∨ r\)|φ2 ⊨ φ3/};
  const ST0={e2:"chain",e5:"cons",e7:"maxi",e27:"maxi",e39:"cons",e40:"maxi",e42:"maxi",e55:"inc",e57:"chain",e59:"cons",e61:"cons",e63:"cons",e64:"todo",e65:"todo",e67:"cons",e68:"cons",e72:"cons"};
  function opts(c,k){if(k=="cam"){const [ok,pista]=AMC[c.id];return[{t:CAM.sem,ok:ok=="sem",r:ok=="sem"?pista:"No conviene acá. "+pista},{t:CAM.sin,ok:ok=="sin",r:ok=="sin"?pista:"No conviene acá. "+pista}].map(o=>o.ok?o:{t:o.t,r:o.r}).sort(()=>Math.random()-.5)}
   if(k=="jus"){const z=c.sl.find(z=>typeof z!="string");return mez([{t:z[0],ok:1,r:z[1]}].concat(z.slice(3).map(w=>({t:w[0],r:w[1]}))))}
@@ -151,7 +152,7 @@
   const [tp0,alt]=TP(c),tp=k==0&&ST0[c.id]||tp0,no=new Set([tp,tp0].concat(alt));
    /* 7/12 (notas #192 y #195): «existe» (propongo un testigo) y «falsa» (doy un contraejemplo) usan la MISMA herramienta: nunca una como
       distractor de la otra. Y en una tarjeta de V/F, «una afirmación general que resulta FALSA» no se ofrece como tipo equivocado. */
-   if(c.vf)no.add("falsa");if(["leer","existe"].includes(tp)||["leer","existe"].includes(tp0))no.add("casos")/* nota #199: con dos elementos revisar casos también sirve */;if(tp=="existe"||tp0=="existe")no.add("verif")/* nota #196: «estructura concreta» compite con «existe» cuando la estructura hay que proponerla */;
+   if(c.vf)no.add("falsa");if(tp=="cons"||tp0=="cons")no.add("verif")/* revisión 8/12: con un modelo cualquiera también se calcula por cláusulas */;if(["leer","existe"].includes(tp)||["leer","existe"].includes(tp0))no.add("casos")/* nota #199: con dos elementos revisar casos también sirve */;if(tp=="existe"||tp0=="existe")no.add("verif")/* nota #196: «estructura concreta» compite con «existe» cuando la estructura hay que proponerla */;
    /* misma herramienta en la primera línea (criterio de arranques): no compiten como opción equivocada entre sí */
    [["existe","falsa","consist","nocompl"],["vacio","incons"],["unico","dosdist","compl"],["inc","todo","cons","teo"]].forEach(g=>{if(g.includes(tp)||g.includes(tp0))g.forEach(x=>no.add(x))});
    const otros=mez(Object.keys(AMT).filter(t=>!no.has(t))).slice(0,3),
@@ -232,6 +233,10 @@
   ["¿φ = (∀x)f(x) =′ x está en Th({M1})?","sí: f es la identidad en M1","φ ∈ Th({M1}) y φ ∉ Cons(Γ): la vuelta falla.",["no: φ no vale en M1","En M1, F = id: f(x) = x vale."],["no se puede saber","Se verifica en M1 directamente."]]],
  e27:[["Para que Cons(Γ) no sea maximal, busco…","un consistente lo contiene estrictamente","Def. maximal.",["Cons(Γ) inconsistente","Tiene modelo."],["Cons(Γ) ⊆ Th({M1})","Falta estricto y consistente."]],
   ["Tenés Cons(Γ) ⊊ Th({M1}) (b y d). Para que Th({M1}) sirva de testigo, falta…","Th({M1}) consistente","Tiene el modelo M1.",["otra sentencia","b y d ya dan estricto."],["Th({M1}) ⊆ Cons(Γ)","Es falso (d)."]]],
+ e38:[0,["Leo α = (∀x)(∀y)(∀z)(x =′ y ∨ y =′ z ∨ x =′ z) en palabras…","a lo sumo 2 elementos: Mod(α) = K","De tres elementos, dos son iguales.",["exactamente 2 elementos","No obliga a tener 2: uno solo también cumple."],["al menos 2 elementos","Al revés: limita, no exige."]],
+  ["Con Mod(α) = K, uso…","Cons(Γ) = Th(Mod(Γ)): queda Th(K)","Resultado del curso (con corrección y completitud).",["completitud sola","Da ⊨ ⇒ ⊢, no la igualdad de conjuntos."],["mostrar las dos inclusiones a mano","Sirve, pero el resultado lo da directo."]]],
+ e72:[0,["Para φ2 ⊭ φ3 busco una v con…","v(φ2) = 1 y v(φ3) = 0","Def. ⊨: un modelo de φ2 donde φ3 falla.",["v(φ2) = 0","Tiene que ser modelo de φ2."],["v(φ3) = 1","φ3 tiene que fallar."]],
+  ["φ3 = ¬p ∧ (¬q ∨ r) se cae fácil con…","v(p) = 1","¬p da 0 y el ∧ cae; con p = 1, φ2 = (1 ↔ 1) = 1.",["v(p) = 0","Entonces ¬p = 1 y hay que mirar el resto."],["v(q) = 0","¬q ∨ r da 1: φ3 no cae por ahí."]]],
  e36:[["M1 es la única ⇔ …","toda M que modele Γ es M1","Unicidad: tomo una cualquiera y fuerzo cada pieza.",["M1 ⊨ Γ","Eso es la parte a."],["otro universo","Está fijo."]],
   ["M cualquiera ⊨ Γ. Primero fuerzo F: con P(a, a) (φ1) y ¬P(a, F(a)) (φ2)…","F(a) ≠ a: F intercambia ◦ y •","Si F(a) = a, φ2 pediría ¬P(a, a), y φ1 da P(a, a): choca.",["F es la identidad","Choca: φ1 da P(a, a) y φ2 pide ¬P(a, F(a))."],["F puede ser cualquiera","φ2 la restringe."]],
   ["Con F el intercambio, P queda…","solo la diagonal: (◦, ◦) y (•, •)","φ1 pone la diagonal; ¬P(a, F(a)) saca los cruzados. Es M1.",["todos los pares","Rompe ¬P(a, F(a))."],["vacío","Rompe φ1: P(a, a)."]]],
