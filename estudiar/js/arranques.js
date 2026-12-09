@@ -209,6 +209,40 @@
   ["pa",S("Con v(φ) = 1, falta ψ → (φ ∧ ψ). Si v(ψ) = 1…","φ ∧ ψ vale 1: vale","Y si v(ψ) = 0, vale por antecedente falso.",[["falla","Con los dos en 1, el ∧ da 1."],["depende de v1","v es cualquiera."]])]],
  e74:[["tipo","gen"],["bus","gen"],["vf","gen"],["ar","gen"],
   ["pa",S("v(φ ∨ ψ) = 1. Para (φ → ψ) → ψ, separo según…","v(ψ): si es 1, vale; si es 0, v(φ) = 1","Con v(φ) = 1 y v(ψ) = 0, φ → ψ da 0 y el → de afuera vale.",[["v(φ → ψ) = 1 siempre","Falla con φ = 1, ψ = 0."],["v1","Es para toda v con v(φ2) = 1."]])]]};
+ /* 9/12 (Luca: «cada paso se compone de 3 sub pasos: qué miro, en qué pienso, qué escribo»; «pasalo a las demás»). Cada etapa muestra
+    👀 Miro (el dato o lo ya escrito que dispara el paso), 💭 Pienso (la pregunta puente) y ✍️ Escribo (la línea de la hoja = las opciones).
+    MP["id:n"] = [miro, pienso] para las etapas propias de ALG; MPG da los de las etapas genéricas y de las tarjetas viejas. */
+ const MP={
+ "e48:1":["Γ ∩ ∆b, con Γ consistente","¿Dónde queda una intersección respecto de Γ?"],"e48:2":["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}","¿Hay alguna valuación que cumpla todas?"],
+ "e49:1":["«Γ ∪ ∆c completo»","¿Qué es completo en valuaciones?"],"e49:2":["(pi → pi+1) ∧ (¬pi → ¬pi+1)","¿Qué relación obliga entre pi y pi+1?"],"e49:3":["dos valuaciones; quiero una","¿Qué fórmula agregada descarta una de las dos?"],"e49:5":["todo 0 y todo 1; me quedo con una","¿Qué fórmula falla en todo 0 y vale en todo 1?"],
+ "e50:1":["«Γ completo»","¿Qué es completo en valuaciones?"],"e50:2":["pi → ¬pi","¿Con qué valor de pi la → da 1?"],"e50:3":["cada pi obligada a 0","¿Cuántas valuaciones quedan?"],
+ "e51:1":["«Γ no es maximal»; ya sé consistente y completo","¿Qué otra propiedad de maximal puede fallar?"],"e51:2":["pi → ¬pi equivale a ¬pi","¿Qué deriva Γ que no tiene esa forma?"],
+ "e52:1":["Γ3 consistente maximal","¿Qué fórmulas están en cualquier maximal?"],"e52:2":["Cons(Γ)","¿Qué tiene Cons de cualquier conjunto?"],
+ "e53:1":["«completo»","¿Qué es completo en valuaciones?"],"e53:2":["«no es teoría»","¿Qué tiene que cumplir una teoría?"],"e53:5":["{p0, p1, …}: solo letras","¿Qué regla arma algo que no es una letra?"],
+ "e54:1":["«Γ no completo»","¿Qué es no completo en modelos?"],"e54:2":["«Γ teoría»","¿Qué conjunto es teoría siempre?"],
+ "e55:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?"],"e56:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?"],
+ "e56:4":["α ∈ Cons(Γ′) y ∥Γ∥ ⊆ ∥Γ′∥","¿Cómo paso de los modelos de Γ′ a los de Γ, y de ⊨ a ⊢?"],
+ "e57:1":["«consistente ⇒ consistente» con ∥Γ∥ ⊆ ∥Γ′∥","¿Qué tiene que cumplir y qué tiene que fallar?"],"e57:2":["el par de la parte a","¿Γ′ tiene modelos y Γ no?"],
+ "e58:1":["Γ′ maximal","¿Cuántas valuaciones tiene un maximal?"],"e58:2":["∥Γ∥ ⊆ ∥Γ′∥ = {v0}","¿Qué subconjuntos tiene un conjunto de un elemento?"],"e58:3":["∥Γ∥ = ∅ o ∥Γ∥ = {v0}","¿Qué es no tener modelos, y qué es tener uno solo?"],
+ "e59:1":["φ ⊨ ψ y ⊨ φ ∨ ψ","Si v(φ) = 1, ¿qué pasa con ψ? ¿Y si v(φ) = 0?"],
+ "e60:4":["⊨ φ y φ ⊨ ψ, con v cualquiera","¿Qué valor tiene v(φ), y qué dice entonces φ ⊨ ψ?"],
+ "e62:4":["⊨ φ ↔ ψ","¿Qué dice la cláusula del ↔ en una M?"],
+ "e63:1":["«φ ⊨ ψ ⇒ ¬φ ⊨ ¬ψ»","¿Qué tiene que cumplir y qué tiene que fallar?"],"e63:2":["el par de la parte a","¿Cumple φ ⊨ ψ y rompe ¬φ ⊨ ¬ψ?"],
+ "e64:1":["Γ ⊨ σ y Γ ⊨ ¬σ","¿Cuándo valen σ y ¬σ en todos los modelos a la vez?"],
+ "e65:1":["Γ ⊭ ¬σ y Γ ⊭ σ","¿Qué modelos hacen falta para las dos?"],"e65:3":["Γ = ∅: todas las estructuras","¿Qué σ vale en unas y falla en otras?"],
+ "e66:3":["Γ ⊭ σ1 ∨ σ2","¿Qué dice ⊭ por definición?"],"e66:4":["M ⊭ σ1 ∨ σ2","¿Cuándo es falso un ∨?"],
+ "e67:2":["Γ = ∅, σ1 = ⊥, σ2 = ¬⊥","¿Cuánto valen ⊥ y ⊥ ∨ ¬⊥ en cualquier modelo?"],
+ "e68:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],"e69:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],"e70:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],
+ "e69:4":["P = ∅ y ϕ3 = (∃x)P(x) → P(c)","¿Qué vale el antecedente?"],"e70:3":["ϕ2 = P(c) y P = ∅","¿Puede c estar en P?"],
+ "e71:2":["v(p) = 1 y φ1 = p ∨ (q ↔ r)","¿Qué da un ∨ con un lado en 1?"],"e71:3":["v(p) = 1 y φ2 = (p ∨ q) ↔ (p ∨ r)","¿Cuánto vale cada lado del ↔?"],
+ "e72:1":["«φ2 ⊭ φ3»","¿Qué dice ⊭ por definición?"],"e72:2":["φ3 = ¬p ∧ (¬q ∨ r)","¿Qué letra hace caer el ∧ de una?"],
+ "e73:2":["φ → (ψ → (φ ∧ ψ)), con v cualquiera","¿De qué depende el → de afuera?"],"e73:3":["v(φ) = 1; falta ψ → (φ ∧ ψ)","¿Qué pasa con v(ψ) = 1 y con v(ψ) = 0?"],
+ "e74:4":["v(φ ∨ ψ) = 1 y (φ → ψ) → ψ","¿De qué valor depende el → de afuera?"]};
+ const MPG={0:["la pregunta de la letra: ¿existe?, ¿para todo?, ¿=?, ¿⊆?, ¿V o F?","¿Qué me piden mostrar?"],1:["el tipo que elegí","¿Con qué línea arranca ese tipo?"],
+  bus:["las partes anteriores y los ejemplos típicos","¿Ya tengo algo que sirva antes de probar?"],cx:["lo que tiene que cumplir y lo que tiene que fallar","¿Qué ejemplo típico cumple la hipótesis y rompe la tesis?"],
+  vf:["lo que encontré en los pasos anteriores","¿Lo prueba o lo refuta?"],cam:["si la letra habla de modelos o de derivaciones","¿Qué camino es más corto: valuaciones o derivar?"],
+  jus:["el paso que acabo de escribir","¿Qué regla o resultado lo justifica?"],s:["la condición de la letra","¿Qué pide esa condición, traducida?"],h:["lo que tengo y el objetivo","¿Qué me falta para llegar?"],x:["la última línea que escribí","¿Qué paso sigue?"]};
+ const mpOf=(c,k)=>{if(/^A\d+$/.test(k)){const z=MP[c.id+":"+k.slice(1)];if(z)return z}const g=/^s\d$/.test(k)?"s":/^x\d$/.test(k)?"x":["ho","hf","hg","hh"].includes(k)?"h":k;if(g===1)return["el tipo: "+AMT[TP(c)[0]][0],MPG[1][1]];return MPG[g]||null};
  const ALGK={tipo:0,bus:"bus",cx:"cx",vf:"vf",ar:1};
  const algE=c=>ALG[c.id].map(([k,z],i)=>z==="gen"?ALGK[k]:"A"+i).filter(x=>x!==undefined);
  const algS=(c,k)=>ALG[c.id][+k.slice(1)][1];
@@ -344,7 +378,7 @@
     return (hp.length?`<div style="margin:4px 0;padding:6px 8px;border-left:4px solid #16a34a;background:rgba(22,163,74,.08)">🧷 <b>Tenés (hipótesis, ya probado):</b><ul style="margin:2px 0 0 18px;padding:0">${hp.map(h=>`<li>${marca(h,rx)}</li>`).join("")}</ul></div><div class="lbl" style="margin-top:6px">🎯 Objetivo (lo que falta)</div>`:"")+`<h2 style="margin:4px 0">${marca(en,rx)}</h2>`+(le?(hp.length?`<details style="margin:4px 0;font-size:14px"><summary>📄 Datos de la letra</summary>${marca(le,rx)}</details>`:`<p style="margin:4px 0;font-size:14px;padding:6px 8px;border:1px solid var(--line,#ccc);border-radius:6px">📄 <b>Letra:</b> ${marca(le,rx)}</p>`):"")})()}${glo(c.t)?`<p class="mut" style="margin:2px 0;font-size:13px">📖 ${esc(glo(c.t))}</p>`:""}
    ${AVISO[c.id]?`<p style="margin:4px 0;font-weight:600">⚠ ${esc(AVISO[c.id])}</p>`:""}${c.vf&&Q.E.indexOf("vf")>=0&&Q.E.indexOf("vf")<Q.i?`<p style="margin:4px 0"><span class="mut">Veredicto:</span> ${esc(c.vf)}</p>`:""}
    ${Q.k==1?`<p style="margin:4px 0"><span class="mut">Hay que mostrar:</span> ${esc(sl(c,0)[0])} <span class="mut">(${esc(AMT[TP(c)[0]][0])})</span></p>`:""}
-   <div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ${Q.k=="jus"?"Elegí":Q.k=="cam"?"¿Qué camino conviene acá: modelos o derivaciones?":Q.k=="bus"?"Antes de probar, ¿qué hacés?":Q.k=="vf"?"¿Verdadera o falsa?":/^A\d+$/.test(Q.k)?esc(algS(c,Q.k).q):/^x\d$/.test(Q.k)?esc(XTRA[c.id][+Q.k[1]][0]):HK[Q.k]!=null?esc(HF[c.id][HK[Q.k]][0]):/^s\d$/.test(Q.k)?esc(SUB[c.id][+Q.k[1]][1]):Q.k=="cx"?"¿Qué ejemplo típico elegís?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
+   ${(()=>{const z=mpOf(c,Q.k);return z?`<div style="margin-top:8px;font-size:14px;line-height:1.5"><div>👀 <b>Miro:</b> ${esc(z[0])}</div><div>💭 <b>Pienso:</b> ${esc(z[1])}</div></div>`:""})()}<div class="lbl" style="margin-top:8px">${Q.i+1}/${Q.E.length} · ✍️ Escribo · ${Q.k=="jus"?"Elegí":Q.k=="cam"?"¿Qué camino conviene acá: modelos o derivaciones?":Q.k=="bus"?"Antes de probar, ¿qué hacés?":Q.k=="vf"?"¿Verdadera o falsa?":/^A\d+$/.test(Q.k)?esc(algS(c,Q.k).q):/^x\d$/.test(Q.k)?esc(XTRA[c.id][+Q.k[1]][0]):HK[Q.k]!=null?esc(HF[c.id][HK[Q.k]][0]):/^s\d$/.test(Q.k)?esc(SUB[c.id][+Q.k[1]][1]):Q.k=="cx"?"¿Qué ejemplo típico elegís?":Q.k==0?"¿Qué tipo de enunciado es? (qué hay que mostrar)":"¿Cómo se empieza?"}</div>${bt}${fb}${typeof cardNote=="function"?cardNote():""}</div>
    <details class="card"${Q.sel!=null?" open":""}><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.i<Q.E.length-1){Q.i++;Q.k=Q.E[Q.i];Q.o=opts(Q.c,Q.k);Q.sel=null;draw();return}
