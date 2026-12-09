@@ -14,6 +14,8 @@ final class Config {
     static final int LIMITE_DEFECTO = 3;
     static final String KEY_LIMITE = "limiteMin";
     static final String KEY_ULTIMO_DISPARO = "ultimoDisparo";
+    /** Hora del último «latido» del servicio de accesibilidad (cada 30 s mientras corre). */
+    static final String KEY_LATIDO = "latido";
 
     static int limiteMin(android.content.Context c) {
         return c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)

@@ -81,7 +81,19 @@ public class MainActivity extends Activity {
             dibujar();
         });
         lista.addView(interruptor);
-        texto(!acc ? "Falta el paso 1" : (activo ? "✅ Activa" : "⏸ En pausa"), 16);
+        long latido = prefs.getLong(Config.KEY_LATIDO, 0);
+        long hace = (System.currentTimeMillis() - latido) / 1000;
+        boolean corriendo = acc && latido > 0 && hace < 90;
+        if (!acc) texto("Falta el paso 1", 16);
+        else if (!corriendo) {
+            texto("⚠️ El sistema detuvo el servicio"
+                    + (latido > 0 ? " (última señal hace " + (hace < 3600 ? hace / 60 + " min" : hace / 3600 + " h") + ")" : "")
+                    + ". En Accesibilidad, desactivá y volvé a activar Repaso redes.", 16);
+            Button reactivar = new Button(this);
+            reactivar.setText("Ir a Accesibilidad");
+            reactivar.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+            lista.addView(reactivar);
+        } else texto(activo ? "✅ Activa y funcionando" : "⏸ En pausa", 16);
         texto("Si la meta diaria de /estudiar ya está cumplida, no te interrumpe."
                 + (Meta.cumplidaGuardada(this) ? "\n🔥 Hoy ya la cumpliste: libre." : ""), 14);
         espacio();
@@ -101,7 +113,8 @@ public class MainActivity extends Activity {
         d.setTextIsSelectable(true);
         lista.addView(d);
         Button refrescar = new Button(this);
-        refrescar.setText("Actualizar diagnóstico");
+        refrescar.setText("Actualizar diagnóstico (" + new java.text.SimpleDateFormat("HH:mm:ss",
+                java.util.Locale.US).format(new java.util.Date()) + ")");
         refrescar.setOnClickListener(v -> dibujar());
         lista.addView(refrescar);
     }

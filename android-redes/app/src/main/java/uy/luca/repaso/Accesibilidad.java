@@ -52,8 +52,15 @@ public class Accesibilidad extends AccessibilityService {
     private boolean consultando = false;
     private View tapa = null;
 
+    private long ultimoLatido = 0;
+
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            long t = System.currentTimeMillis();
+            if (t - ultimoLatido > 30000) {
+                ultimoLatido = t;
+                getSharedPreferences(Config.PREFS, MODE_PRIVATE).edit().putLong(Config.KEY_LATIDO, t).apply();
+            }
             revisar();
             handler.postDelayed(this, INTERVALO_MS);
         }
@@ -95,6 +102,11 @@ public class Accesibilidad extends AccessibilityService {
     }
 
     @Override public void onInterrupt() { }
+
+    @Override public boolean onUnbind(Intent intent) {
+        Diag.anotar(this, "accesibilidad desconectada por el sistema", System.currentTimeMillis());
+        return super.onUnbind(intent);
+    }
 
     @Override public void onDestroy() {
         handler.removeCallbacks(tick);

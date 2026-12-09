@@ -15,7 +15,7 @@ final class Diag {
 
     static synchronized void anotar(Context c, String txt, long cuando) {
         SharedPreferences p = c.getSharedPreferences(Config.PREFS, Context.MODE_PRIVATE);
-        String linea = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(cuando)) + "  " + txt;
+        String linea = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(new Date(cuando)) + "  " + txt;
         String[] viejas = p.getString(KEY, "").split("\n");
         StringBuilder sb = new StringBuilder(linea);
         for (int i = 0; i < viejas.length && i < MAX - 1; i++) {
