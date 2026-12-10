@@ -534,7 +534,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   }
   /* 10/12 (Luca: «lo de hacer el ejercicio de fichas que sea luego de hacer correctamente un múltiple opción, no luego de un error»): si la
      decisión de una parte de examen salió BIEN, enseguida sale la tarjeta de fichas de esa misma parte, para escribir lo que se acaba de decidir. */
-  if(Q.bien&&PM&&!SINFICHAS(c)){const fx=fichasDe(c);if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
+  if(Q.bien&&PM&&!SINFICHAS(c)){const fx=fichasDe(c);if(fx.length){fx.forEach(z=>(window.AMFICS=window.AMFICS||new Set()).add(z.id));/* nucleo.js: no siguen con el resto del paquete */if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
