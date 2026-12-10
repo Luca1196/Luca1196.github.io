@@ -551,9 +551,12 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const RP_INI="2026-12-10",RP_FIN="2026-12-15";
  /* 10/12: estado del repaso de hoy para la barra de Principal (nucleo.js mtBar): cuántas del repaso de hoy ya hiciste */
  const PIND=5;
+ /* 10/12 (notas #230 y #231): marcadas FIJAS, que salen todos los días del repaso (dos veces, como las marcadas) hasta el examen: las decisiones
+    de 2P26 4a (M1 ∈ Mod(Γ)) y 4b (Cons(Γ) ⊆ Th({M1})) y las pisaditas de notación t27–t30 (Mod, Cons, Th). */
+ window.LGPINFIJO=["e23","e24","t27","t28","t29","t30"];
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
-  if(!A.rp[t]||A.rpv!==3){A.rpv=3;const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==4){A.rpv=4;/* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
    const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
    const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
@@ -561,7 +564,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    /* 10/12 (Luca: «que repase todos los recursos, versitos y pisaditas, y no vea siempre el mismo»): cada día 4 pisaditas teóricas, las que
       hace más que no se ven (en 6 días pasan las 22); y dentro de cada tipo, la decisión menos vista (rota su versito). */
    const TT=LGARR.filter(c=>/^t\d/.test(c.id)&&swOf(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b))).slice(0,4);
-   const PIN=Object.keys(A.pin||{}).map(by).filter(c=>c&&swOf(c));
+   const PIN=[...new Set(Object.keys(A.pin||{}).concat(window.LGPINFIJO||[]))].map(by).filter(c=>c&&swOf(c));
    /* 10/12 (Luca: «que los marcados aparezcan más seguido»): las marcadas salen dos veces por día (al principio y al final del repaso) durante
       PIND días; si se fallan, vuelven a contar desde PIND. */
    const L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
