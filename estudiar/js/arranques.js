@@ -356,7 +356,13 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
     múltiple opción; en un contraejemplo las fichas no aportan nada nuevo»): si la parte se resuelve dando un ejemplo (contraejemplo, testigo,
     σ que no decide) o es FALSA, su tarjeta de fichas no sale (ni sola ni después de la decisión). Quedan las de pruebas y cadenas, y las de «doy un modelo» (verificar el modelo es escritura formal). */
  const SINFICHAS=c=>!!SALC[c.id]&&(["para","testigo","maxq"].includes(SALC[c.id][0])||TP(c)[0]=="falsa"||c.tp=="falsa");
- window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c).forEach(z=>{z.hid=1;AMSINF.push(z.g)}))}catch(e){}
+ /* 10/12 noche (nota #229, Luca: «otra vez pasamos a la parte b en fichas cuando no habíamos pasado en múltiple opción»): una tarjeta de fichas
+   de una parte de examen que tiene decisión NO sale sola. Si Principal la elige (swPick, nucleo.js), en su lugar sale la DECISIÓN de esa parte;
+   al acertarla, sig() pone enseguida sus fichas (AMFIC / SPACK). Así siempre: múltiple opción primero, fichas después. No se excluye la tarjeta
+   de fichas del elegidor, para que las que faltan para la meta sigan llegando (por medio de su decisión). */
+{const DEC=new Map();try{LGARR.filter(c=>!c.jus).forEach(c=>fichasDe(c).forEach(z=>{if(!DEC.has(z.id))DEC.set(z.id,c)}))}catch(e){}
+ window.LGDECDE=z=>{const c=DEC.get(z.id);return c?SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t))||null:null}}
+window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c).forEach(z=>{z.hid=1;AMSINF.push(z.g)}))}catch(e){}
  const salEj=c=>{const m=/^arranque: \S+ (\d)/.exec(c.t);return m?+m[1]:0},
   salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),pool=Object.keys(SALT).filter(k=>k!=ok&&!al.includes(k)&&(SALT[k][0]==0||SALT[k][0]==ej));
    return mez([{t:SALT[ok][1],ok:1,r:"Esa es la señal de esta letra."}].concat(mez(pool).slice(0,3).map(k=>({t:SALT[k][1],r:"Esa señal no está en esta letra."}))))};

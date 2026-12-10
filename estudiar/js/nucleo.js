@@ -274,7 +274,7 @@ function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
  /* Prioridad (pedido 12/11, sin fechas): lo que hace MÁS TIEMPO que no ves. Nunca vista = máxima prioridad.
     El tiempo transcurrido se multiplica por lo flojo (cajas bajas) y por los pendientes de error; se elige al azar entre las 3 primeras para no ser predecible. */
  const SE=S2.seen||(S2.seen={}),now=Date.now(),sc=c=>{const st=SE[c.id];const weak=(c.kq&&c.pack&&S2.kok&&[c].concat(c.pack).some(x=>S2.kok[x.id])?4:0)+1+c.steps.reduce((a,_,i)=>a+Math.max(0,3-swBox(c,i))+(PD.has(c.id+":"+i)?6:0),0)/c.steps.length;return(st?(now-st):1e12+Math.random()*1e9)*weak};
- const tm=Math.min(...pool.map(blkTier)),un=pool.filter(c=>blkTier(c)==tm),top=un.map(c=>[sc(c),c]).sort((a,b)=>b[0]-a[0]).slice(0,3),pk=top[Math.floor(Math.random()*top.length)][1];
+ const tm=Math.min(...pool.map(blkTier)),un=pool.filter(c=>blkTier(c)==tm),top=un.map(c=>[sc(c),c]).sort((a,b)=>b[0]-a[0]).slice(0,3),pk0=top[Math.floor(Math.random()*top.length)][1],pk=(typeof LGDECDE=="function"&&LGDECDE(pk0))||pk0;/* 10/12 nota #229: fichas de examen → primero su decisión (arranques.js) */
  /* paquete kit: si ya está aprobado se repasa entero; si quedó a medias, se retoma en la primera tarjeta que falta */
  /* AVISO DE REPASO (28/11, Luca: «sigo con 0 tarjetas hoy; si no suman porque ya están hechas, no deberían aparecer mientras hay pendientes»).
     Sale un repaso solo cuando en los temas marcados no queda NINGUNA tarjeta nueva disponible: las nuevas que faltan están bloqueadas porque piden
