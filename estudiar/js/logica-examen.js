@@ -971,6 +971,7 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
  ["«No existe X» se prueba…","suponiendo que existe y llegando a una contradicción","No existe: asumo por absurdo que existe.",["mostrando un ejemplo que no es X","Un ejemplo no descarta los demás."],["mostrando un testigo","Eso prueba que existe."]],
  ["La negación de «a lo sumo 2 elementos» es…","al menos 3 elementos","Si es hasta dos, la negación empieza en tres.",["a lo sumo 1","Eso también cumple «a lo sumo 2»."],["exactamente 2","Eso cumple «a lo sumo 2»."]],
  ["Γ ⊭ φ quiere decir…","hay un modelo de Γ donde φ falla","⊭: hay un modelo donde falla (negar «para todo» da «existe»).",["todo modelo de Γ hace falsa a φ","Negar «para todo» da «existe uno», no «para ninguno» (nota #223)."],["Γ ⊢ ¬φ","Eso es mucho más fuerte: ¬φ en todos los modelos."]],
+ ["v(pi → ¬pi) = 1 cuando…","v(pi) = 0","¬pi es el valor opuesto de pi: con pi = 1 queda 1 → 0 = 0 (nota #226).",["v(pi) = 1","Entonces ¬pi vale 0 y la → da 1 → 0 = 0."],["siempre: es tautología","Falla con pi = 1."]],
  ["Th({M}), de una sola estructura, es…","completo: en M cada σ vale o no vale","Una sola estructura decide todo.",["igual a Cons(∅)","Tiene mucho más que las tautologías."],["inconsistente","M es modelo."]]];
  T.forEach(([q,ok,r,w1,w2],i)=>LGARR.push({id:"t"+(i+1),k:"seq",jus:1,t:"decisión: Teórico · pisadita "+(i+1)+" · "+q,p:"Ejercicio: "+q,mo:1,sl:["",[ok,r,"teoría",w1,w2]]}))}
 

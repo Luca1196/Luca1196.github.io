@@ -406,8 +406,9 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
   ["Tenés v1(∆) = 1 y v(p0) = 1. La valuación es…","v1 pero con p0 = 1","En ∆ no aparece p0, así que sigue satisfaciendo ∆.",["v1","v1(p0) = 0."],["la que hace todo 1","Rompe ¬p1 ∈ ∆."]]],
  e7:[["Para que Cons(α) no sea maximal, busco…","hay σ ∉ Cons(α) con Cons(α) ∪ {σ} consistente","Def. maximal.",["Cons(α) inconsistente","Tiene modelos."],["hay σ y ¬σ en Cons(α)","Eso es inconsistente."]],
   ["Tenés a y b. σ = …","β","(a): β ∉ Cons(α). (b): con β sigue consistente.",["una sentencia nueva","a y b ya alcanzan."],["α","α ∈ Cons(α)."]]],
- e2:[["Un contraejemplo sería…","hay φ tautología, φ#ψ y ψ no contingencia","Contraejemplo que cumpla las hipótesis.",["ψ contingencia siempre","Eso dice que la afirmación vale."],["φ contingencia","Tiene que ser tautología."]],
-  ["Tenés φ#φ (a). φ = ψ = …","¬⊥","Tautología, y ¬⊥#¬⊥ por (a).",["⊥","No es tautología."],["p0","No es tautología."]]],
+ e2:[/* 10/12 nota #227 (Luca: «no coincide con la pregunta»): el segundo paso dice qué se busca y por qué ψ = φ */
+  ["El contraejemplo tiene que cumplir…","φ tautología, φ#ψ y ψ no contingencia","Las hipótesis sí (φ tautología, φ#ψ), la conclusión no (ψ no contingencia).",["ψ contingencia","Eso es la conclusión: tiene que fallar."],["φ contingencia","La hipótesis pide φ tautología."]],
+  ["Por (a), φ#φ vale siempre: tomo ψ = φ. Entonces ψ también es tautología (no contingencia). Para φ elijo una tautología:","¬⊥","¬⊥ es tautología; con ψ = ¬⊥, ¬⊥#¬⊥ vale por (a) y ψ no es contingencia.",["⊥","Es contradicción: no cumple «φ tautología»."],["p0","Es contingencia: no cumple «φ tautología»."]]],
  e19:[["∆3 no maximal: alcanza con…","∆3 ⊢ ⊥","Maximal pide consistente.",["∆3 ⊬ ⊥","Eso es consistente."],["Γ3 ⊢ ⊥","Γ3 es consistente."]],
   ["Tenés ¬¬⊥ ⊢ ⊥ (b). Falta…","¬¬⊥ ∈ ∆3","¬⊥ ∈ Γ3 (maximal tiene los teoremas).",["⊥ ∈ Γ3","Γ3 es consistente."],["otra derivación","Es la de b."]]],
  e21:[["Mb ⊨ α y Mb ⊭ β ⇔ …","un solo elemento","α: a lo sumo 2; no β: no hay 2 distintos.",["2 elementos","Vale β."],["3 elementos","Falla α."]],
