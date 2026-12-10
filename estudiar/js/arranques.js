@@ -189,10 +189,9 @@
  e63:[["tipo","gen"],/* 9/12 nota #219 (Luca: «esa parte sobra»): sin «un contraejemplo sería…»; va directo al par de la parte a */
   ["tg",S("Tengo el par de la parte a: φ = ⊥, ψ = ¬⊥. ¿Sirve?","sí: ¬⊥ ⊭ ¬¬⊥","Negar da vuelta los papeles.",[["no, busco otro","El de a sirve."],["φ = ¬⊥, ψ = ⊥","No cumple φ ⊨ ψ."]])],["vf","gen"]],
  e64:[["tipo","gen"],["tr",S("Γ ⊨ σ y Γ ⊨ ¬σ a la vez pasa si…","Γ no tiene modelos","Sin modelos, Γ ⊨ todo (vacuamente).",[["Γ es completo","Decide, pero no las dos."],["σ es tautología","Entonces ¬σ falla en los modelos."]],"Sin modelos, Γ ⊨ todo.")],["cx","gen"],["vf","gen"]],
- e65:[["tipo","gen"],/* 9/12 nota #220 (Luca: «totalmente degenerada de pasos»): cadena hipótesis → conclusión → busco → veredicto */
-  ["tr",S("Γ ⊭ ¬σ dice…","hay un modelo de Γ donde σ vale","Def. ⊭: un modelo donde ¬σ falla, o sea, donde σ vale.",[["Γ ⊨ σ","⊭ ¬σ pide un modelo, no todos."],["Γ ⊢ ¬σ","Es al revés: ¬σ falla en un modelo."]])],
-  ["fa",S("Para Γ ⊨ σ falta…","que σ valga en TODOS los modelos: falla si Γ no decide σ","Un modelo con σ no alcanza: puede haber otro sin σ.",[["nada: ya hay un modelo con σ","⊨ pide todos los modelos."],["que Γ no tenga modelos","Entonces Γ ⊭ ¬σ no valdría."]],"Modelos o valuaciones, igual: no decide = uno lo cumple y otro no.")],
-  ["pa",S("Con Γ = ∅, σ = …","P(a)","Vale en una estructura con a ∈ P y falla en otra con a ∉ P.",[["(∀x)(P(x) ∨ ¬P(x))","Vale en todas: Γ la decide."],["⊥","Falla en todas: Γ ⊨ ¬⊥."]])],["vf","gen"]],
+ e65:[["tipo","gen"],/* 10/12: la cadena de la conversación corta con Luca: candidato → Γ = ∅ → σ contingente → veredicto */
+  ["pa",S("El Γ más fácil que no decide nada es…","∅: solo deriva las tautologías","{⊥} deriva todo: decide σ y ¬σ, y la hipótesis Γ ⊭ ¬σ ya fallaría.",[["{⊥}","Deriva todo: Γ ⊨ ¬σ y la hipótesis falla."],["un Γ completo","Decide todo."]],"Con ∅, ⊨ es tautología.")],
+  ["pa",S("Con Γ = ∅, σ tiene que ser…","contingente, como P(a): ni tautología ni contradicción","Si σ es tautología, ∅ ⊨ σ y la conclusión vale; si es contradicción, ∅ ⊨ ¬σ y la hipótesis falla.",[["cualquiera que no sea tautología","σ = ⊥ no sirve: ∅ ⊨ ¬⊥ y la hipótesis falla."],["una tautología","Entonces ∅ ⊨ σ: la conclusión vale."]],"Un contraejemplo cumple el antecedente.")],["vf","gen"]],
  e66:[["tipo","gen"],["bus","gen"],["vf","gen"],["ar",S("Arranco desde Γ ⊭ σ1 ∨ σ2…","hay M ⊨ Γ con M ⊭ σ1 ∨ σ2","Def. ⊭.",[["Γ ⊢ ¬(σ1 ∨ σ2)","⊭ no es derivar la negación."],["toda M ⊨ Γ cumple M ⊭ σ1 ∨ σ2","⊭ pide una, no todas."]],"⊭: hay un modelo donde falla.")],
   ["pa",S("M ⊭ σ1 ∨ σ2 da…","M ⊭ σ1 y M ⊭ σ2: Γ ⊭ σ1","Cláusula del ∨ (2.4.5): el mismo M sirve.",[["M ⊭ σ1 o M ⊭ σ2","Del ∨ falso salen las dos."],["M ⊨ σ1","El ∨ sería verdadero."]])]],
  e67:[["tipo","gen"],["cx","gen"],["pa",S("Con Γ = ∅, σ1 = ⊥, σ2 = ¬⊥…","Γ ⊭ ⊥, pero Γ ⊨ ⊥ ∨ ¬⊥","⊥ ∨ ¬⊥ vale siempre: la conclusión falla.",[["Γ ⊭ ⊥ ∨ ¬⊥","⊥ ∨ ¬⊥ vale siempre."],["Γ ⊨ ⊥","∅ tiene modelos."]])],["vf","gen"]],
@@ -246,9 +245,7 @@
  "e62:4":["⊨ φ ↔ ψ","¿Qué dice la cláusula del ↔ en una M?",["que φ y ψ son sentencias","M cualquiera"],["¿φ y ψ son la misma fórmula?","¿φ y ψ valen en M?"]],
  "e63:1":["el par de la parte a","¿Cumple φ ⊨ ψ y rompe ¬φ ⊨ ¬ψ?",["φ y ψ son fórmulas cualesquiera","¬φ y ¬ψ"],["¿Es inconsistente?","¿φ y ψ son equivalentes?"]],
  "e64:1":["Γ ⊨ σ y Γ ⊨ ¬σ","¿Cuándo valen σ y ¬σ en todos los modelos a la vez?",["que Γ es cualquiera","que σ es sentencia"],["¿σ es tautología?","¿Γ es completo?"]],
- "e65:1":["Γ ⊭ ¬σ, la hipótesis","¿Qué pide ⊭ por definición?",["que Γ y σ son cualesquiera","que σ es una sentencia"],["¿Cómo derivo σ desde Γ?","¿Qué es ⊢ ¬σ?"]],
- "e65:2":["Γ ⊨ σ, la conclusión","¿Alcanza un modelo con σ, o puede haber otro donde σ falle?",["que σ es una sentencia","que Γ y σ son cualesquiera"],["¿Cómo derivo σ desde Γ?","¿Γ es inconsistente?"]],
- "e65:3":["Γ = ∅: todas las estructuras son modelo","¿Qué σ cumple alguna estructura y otra no?",["que σ es una sentencia","que Γ y σ son cualesquiera"],["¿Qué σ vale en todas las estructuras?","¿Qué σ falla en todas?"]],
+ "e65:2":["Γ = ∅ y las dos condiciones sobre σ","¿Qué σ rompe la hipótesis y cuál rompe la conclusión?",["que σ es una sentencia","el tipo de similaridad"],["¿σ tiene que ser tautología?","¿Cómo derivo σ desde ∅?"]],
  "e66:3":["Γ ⊭ σ1 ∨ σ2","¿Qué dice ⊭ por definición?",["Γ ⊭ σ1, la tesis","que σ1 y σ2 son sentencias"],["¿Cómo derivo ¬(σ1 ∨ σ2)?","¿Γ es inconsistente?"]],
  "e66:4":["M ⊭ σ1 ∨ σ2","¿Cuándo es falso un ∨?",["Γ ⊭ σ1, la tesis","que σ1 y σ2 son sentencias"],["¿Cuándo es verdadero un ∨?","¿Qué dice ⊭ σ1 ∧ σ2?"]],
  "e67:2":["Γ = ∅, σ1 = ⊥, σ2 = ¬⊥","¿Cuánto valen ⊥ y ⊥ ∨ ¬⊥ en cualquier modelo?",["que σ1 y σ2 son sentencias","Γ ⊭ σ1 o Γ ⊭ σ2"],["¿Γ tiene modelos?","¿¬⊥ es contradicción?"]],
@@ -292,6 +289,9 @@
  /* 10/12 (Luca: «sí», en todas): la salida ya decide el tipo y el arranque genérico: se sacan esas etapas (y «antes de probar» si la salida es la parte anterior) */
  /* 10/12 (Luca: «sí»): cuando la salida es buscar algo (contraejemplo, testigo), el paso siguiente es qué tiene que cumplir el candidato. */
  const CAND={
+  e53:S("El candidato Γ tiene que cumplir…","una sola valuación (completo) y derivar algo que no tiene (no teoría)","Las dos condiciones a la vez.",[["ser maximal","Maximal es teoría: no sirve."],["no tener modelos","Inconsistente no es completo."]]),
+  e54:S("El candidato Γ tiene que cumplir…","ser Cons de algo (teoría) y tener dos modelos distintos (no completo)","Las dos condiciones a la vez.",[["tener un solo modelo","Eso es completo."],["no tener modelos","Inconsistente: Cons de él es todo, completo."]]),
+  e65:S("El contraejemplo Γ, σ tiene que cumplir…","Γ ⊭ ¬σ y Γ ⊭ σ: Γ no decide σ","La hipótesis sí, la conclusión no.",[["Γ ⊨ σ","Eso es la conclusión: tiene que fallar."],["Γ ⊨ ¬σ y Γ ⊭ σ","Entonces la hipótesis falla."]]),
   e5:S("Para β ∉ Th(Mod(α)), el candidato M tiene que cumplir…","M ⊨ α y M ⊭ β","Un modelo de α donde β falla.",[["M ⊭ α y M ⊭ β","Tiene que ser modelo de α."],["M ⊨ β","β tiene que fallar."]]),
   e6:S("El candidato Mb tiene que cumplir…","Mb ⊨ α y Mb ⊨ β","Estar en la intersección es ser modelo de los dos.",[["Mb ⊨ α o Mb ⊨ β","La intersección pide los dos."],["Mb ⊨ α ∧ ¬β","β tiene que valer."]]),
   e25:S("Para φ ∉ Cons(Γ), el candidato M tiene que cumplir…","M ⊨ Γ y M ⊭ φ","Un modelo de Γ donde φ falla.",[["M ⊭ Γ y M ⊭ φ","Tiene que ser modelo de Γ."],["M ⊨ ¬Γ","Tiene que cumplir Γ."]]),
@@ -301,6 +301,9 @@
   e59:S("El contraejemplo φ, ψ tiene que cumplir…","φ ⊨ ψ y ⊨ φ ∨ ψ, pero ⊭ φ","Las hipótesis sí, la conclusión no.",[["⊭ φ ∨ ψ","Las hipótesis tienen que valer."],["⊭ ψ","Con las hipótesis, ⊨ ψ siempre vale."]]),
   e61:S("El contraejemplo φ, ψ tiene que cumplir…","φ ⊨ ψ y ψ ⊭ φ","La hipótesis sí, la conclusión no.",[["φ ⊭ ψ","La hipótesis tiene que valer."],["ψ ⊨ φ","Eso dice que vale."]]),
   e67:S("El contraejemplo Γ, σ1, σ2 tiene que cumplir…","Γ ⊭ σ1 (o Γ ⊭ σ2) y Γ ⊨ σ1 ∨ σ2","El antecedente sí, el consecuente no.",[["Γ ⊭ σ1 ∨ σ2","Eso es el consecuente: tiene que fallar."],["Γ ⊨ σ1 y Γ ⊨ σ2","El antecedente tiene que valer."]])};
+ /* 10/12 (Luca: «se te habían escapado algunas que seguían con muchos pasos»): etapas que repiten lo que ya dijeron la salida o el candidato */
+ const SALDROP={e7:["ho"],e27:["ho"],e40:["s0"],e42:["s0"],e17:["s0"],e53:["A1","M2","P2","A2"],e54:["A1","M2","P2","A2"],e55:["A1"],e56:["A1","M1","P1"],
+  e49:["A1","M1","P1","A3","M3","P3"],e50:["A1","M1","P1"],e58:["A1","M1","P1"]};
  const salEj=c=>{const m=/^arranque: \S+ (\d)/.exec(c.t);return m?+m[1]:0},
   salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),pool=Object.keys(SALT).filter(k=>k!=ok&&!al.includes(k)&&(SALT[k][0]==0||SALT[k][0]==ej));
    return mez([{t:SALT[ok][1],ok:1,r:"Esa es la señal de esta letra."}].concat(mez(pool).slice(0,3).map(k=>({t:SALT[k][1],r:"Esa señal no está en esta letra."}))))};
@@ -432,8 +435,9 @@
   glo=t=>GLO.filter(([r])=>r.test(t)).map(([,d])=>d).join(" ");
  SWC.forEach(x=>{if(!x.arr)return;{const z=LGARR.find(z=>x.g.endsWith(" · "+z.t)),l=z&&LETRA(z);if(l&&!(x.ex||"").includes("Letra:"))x.ex="Letra: "+l+" "+(x.ex||"")}{const g=glo(x.g);if(g&&!(x.ex||"").includes(g))x.ex="Qué es cada símbolo: "+g+" "+(x.ex||"")}const c=LGARR.find(z=>x.g.endsWith(" · "+z.t));if(!c)return;const r=c.jus?RG.jus:RG[RTC(c)];if(r&&!(x.ex||"").includes("Regla para recordar"))x.ex=(x.ex||"")+" · Regla para recordar: "+r});
  function nueva(c){c=c||by(A.cola[0]);const E=c.jus?["jus"]:/* decisión dentro de un ejercicio: una sola pregunta */(c.vf?["vf"]:[]).concat(c.vf=="FALSA"&&TP(c)[0]=="falsa"?(AMX[c.id]?["cx"]:[1]):AMX[c.id]?[0,"cx"]:[0,1]);/* con ejemplo típico, la etapa «¿cuál ejemplo?» reemplaza a «¿cómo se empieza?» (el arranque ES elegir el ejemplo) *//* si ya dijiste FALSA y el tipo es «afirmación falsa», preguntar el tipo sería regalarlo */if(SUB[c.id]&&!c.jus){const ss=SUB[c.id].map((_,i)=>"s"+i),p=E.indexOf("cx")>=0?E.indexOf("cx"):E.indexOf(1);p>=0?E.splice(p,0,...ss):E.push(...ss)}/* 8/12 (nota #207): la traducción va antes del arranque o del ejemplo *//* 7/12 (Luca): primero se TRADUCEN las condiciones (completo ⇔ una valuación, consistente ⇔ modelo) y recién después se elige el ejemplo */if(HF[c.id]&&!c.jus){E.length=0;if(c.vf)E.push("vf");E.push(HF[c.id][0]===0?0:HF[c.id][0]?"ho":1,"hf");if(HF[c.id][2])E.push("hg");if(HF[c.id][3])E.push("hh");if(!c.vf&&E[0]!==0&&TP(c)[0]!="falsa")E.unshift(0)}else if(AMC[c.id]){const p=E.indexOf(0)>=0?E.indexOf(0)+1:E.indexOf("vf")+1;E.splice(p,0,"cam")}/* 7/12 (Luca: «la idea era AGREGAR una decisión»): el camino va DESPUÉS de qué hay que mostrar y antes del arranque; no reemplaza ninguna etapa *//* 7/12 17:51 (Luca: «decidir si es verdadera o falsa antes de razonar no es el orden lógico; primero tenía que buscar si había un contraejemplo»): las V/F arrancan con «busco un contraejemplo típico»; si es FALSA, el veredicto va DESPUÉS de encontrarlo; si es VERDADERA, va después de buscar. */if(c.vf&&!c.jus){const R=E.filter(x=>x!="vf"&&!(c.vf=="FALSA"&&x===1&&TP(c)[0]=="falsa"));E.length=0;/* 7/12 (nota #195): un «¿existe…?» con respuesta no se prueba por absurdo: no lleva la etapa «antes de probar, busco qué la rompe» */const NB=TP(c)[0]=="vacio"||(/¿Existe/.test(c.t)&&c.vf=="FALSA")/* nota #197 */;/* 7/12 20:02 (Luca: «lo primero siempre es identificar el tipo de ejercicio; luego seguir las decisiones importantes en orden») */const T0=R.includes(0)||!!ST0[c.id],SS=R.filter(x=>typeof x=="string"&&/^s\d$/.test(x)),R2=R.filter(x=>x!==0&&!SS.includes(x));if(T0)E.push(0);E.push(...SS)/* 8/12 (nota #208): las traducciones de las condiciones van justo después del tipo, antes de buscar ejemplos */;if(!NB)E.push("bus");if(c.vf=="FALSA")E.push(...R2,"vf");else E.push("vf",...R2)}if(XTRA[c.id]&&!c.jus){const xs=XTRA[c.id].map((_,i)=>"x"+i),pv=E.indexOf("vf");c.vf=="FALSA"&&pv>=0?E.splice(pv,0,...xs):E.push(...xs)}if(ALG[c.id]&&!c.jus){E.length=0;E.push(...algE(c))}
- if(SALC[c.id]&&!c.jus){E.unshift("sal");if(CAND[c.id])E.splice(1,0,"cand");{const i=E.indexOf("vf");if(i>=0){E.splice(i,1);E.push("vf")}}{const m=E.find(k=>/^M\d+$/.test(k));if(m){const n=m.slice(1);E.splice(E.indexOf(m),1);E.splice(E.indexOf("P"+n),1)}}/* 10/12 (Luca): la salida ya decide el miro y el pienso del primer paso *//* 10/12 nota #222 (Luca: «estar en la tarjeta 2 decidiendo si es verdadera parece obsoleto»): el veredicto va siempre al final */for(const z of [0,1,"bus","cam"]){const i=E.indexOf(z);if(i>=0)E.splice(i,1)}}
- Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()}}
+ if(/^a\d/.test(c.id)&&!c.jus&&E.length>1){const i=E.indexOf(0);if(i>=0)E.splice(i,1)}/* 10/12: en las tarjetas de teoría (a…) el enunciado nombra el tipo: la pregunta del tipo se contestaba copiando */
+ if(SALC[c.id]&&!c.jus){E.unshift("sal");if(CAND[c.id])E.splice(1,0,"cand");{const i=E.indexOf("vf");if(i>=0){E.splice(i,1);E.push("vf")}}{const d=SALDROP[c.id]||[];for(let i=E.length-1;i>=0;i--)if(d.includes(E[i]))E.splice(i,1)}{const m=E.find(k=>/^[AMP]\d+$/.test(k));if(m&&m[0]=="M"){const n=m.slice(1);E.splice(E.indexOf(m),1);E.splice(E.indexOf("P"+n),1)}}/* 10/12 (Luca): la salida ya decide el miro y el pienso del primer paso *//* 10/12 nota #222 (Luca: «estar en la tarjeta 2 decidiendo si es verdadera parece obsoleto»): el veredicto va siempre al final */for(const z of [0,1,"bus","cam"]){const i=E.indexOf(z);if(i>=0)E.splice(i,1)}}
+ Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()};window.AMQ=Q}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
  const TABLA=()=>{const ok=Q&&Q.sel!=null&&!["sal","cand","vf","cx","jus","cam"].includes(Q.k)?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&!["sal","cand","vf","cx","jus","cam"].includes(Q.k)&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
@@ -464,7 +468,10 @@
    /* 7/12 (Luca: «me parece una buena idea para que pongas en Principal»): si fallás la decisión de una parte de examen, la tarjeta de
       ejercicio (fichas) de esa misma parte sale ENSEGUIDA, para practicar justo donde está el hueco. */
    /* 7/12 16:44 (Luca: «lo dejamos para luego del miércoles»): apagado hasta el 10/12 */
-   const fx=new Date().toLocaleDateString("sv")>="2026-12-10"?fichasDe(c):[];if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
+  }
+  /* 10/12 (Luca: «lo de hacer el ejercicio de fichas que sea luego de hacer correctamente un múltiple opción, no luego de un error»): si la
+     decisión de una parte de examen salió BIEN, enseguida sale la tarjeta de fichas de esa misma parte, para escribir lo que se acaba de decidir. */
+  if(Q.bien&&PM){const fx=fichasDe(c);if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
@@ -479,6 +486,8 @@
     eligiendo dentro del tipo la que hace más que no se ve y, a igualdad, la de menos aciertos; más las que fallaste el día anterior.
     Se guarda en A.rp[fecha]; Principal la juega primero (swCriterio en nucleo.js). Fallar una la suma al día siguiente. */
  const RP_INI="2026-12-10",RP_FIN="2026-12-15";
+ /* 10/12: estado del repaso de hoy para la barra de Principal (nucleo.js mtBar): cuántas del repaso de hoy ya hiciste */
+ window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
   if(!A.rp[t]){const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
