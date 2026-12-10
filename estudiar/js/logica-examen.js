@@ -160,7 +160,11 @@ const LGLETRA=ls=>ls.length?`<div class="lgl" style="border:2px solid currentCol
 /* 5/12 (nota #163 de Luca: «la decisión más importante era elegir el ejemplo estándar adecuado; deberían estar varios y elegir el útil»): en los
    casilleros de contraejemplo (φ, ψ, Γ, σ…) hay varios ejemplos estándar como fichas; solo uno sirve. Los que también servirían NO se ofrecen
    (la tarjeta sigue con el elegido), así ninguna equivocada está bien en el examen. */
-function lgFix(G,c){if(!(c.k=="seq"||c.k=="est")||!c.sl||/corrección y completitud/.test(c.t))return c;/* la tarjeta que pide el NOMBRE desde la flecha no lleva la frase (la regalaría) */const S2=/qué equivalencia|misma rama o dos ramas/.test(c.t),sp=/^Teórico/.test(G)&&!S2;
+const LGSINDUP=[];
+function lgFix(G,c){/* 10/12 (Luca: «sé todos los pasos, lo veo, lo elijo, está mal porque tenía otra anotación»): en una cadena no se ofrece una
+   ficha equivocada con la MISMA fórmula que un paso correcto y otra justificación (lo que se entrena es el paso, no adivinar la etiqueta). */
+ if(c.k=="cad"&&c.no&&c.st){const fo=t=>String(t).split(/\s{3,}/).pop().trim(),ok=new Set(c.st.map(fo).concat([String(c.ini||"").trim()]));const no=c.no.filter(d=>!ok.has(fo(d[0])));if(no.length!=c.no.length){LGSINDUP.push(G+" · "+c.t);return Object.assign({},c,{no})}return c}
+ if(!(c.k=="seq"||c.k=="est")||!c.sl||/corrección y completitud/.test(c.t))return c;/* la tarjeta que pide el NOMBRE desde la flecha no lleva la frase (la regalaría) */const S2=/qué equivalencia|misma rama o dos ramas/.test(c.t),sp=/^Teórico/.test(G)&&!S2;
  const fx=(t,w)=>{if(LGCC[t])return[LGCC[t],w];const m=sp&&/^([^:]{1,40}?): (.+)$/.exec(t);return m?[m[1],m[2][0].toUpperCase()+m[2].slice(1)+". "+(w||"")]:[t,w]};
  /* «A: B» con DOS decisiones (qué ley y qué queda; qué pide y si abre ramas): se parte en dos casilleros seguidos */
  if(S2){const out=[];c.sl.forEach(z=>{const m=typeof z!="string"&&/^(.+?): (.+)$/.exec(z[0]);if(!m){out.push(z);return}
