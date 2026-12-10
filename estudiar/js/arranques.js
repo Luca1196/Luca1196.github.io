@@ -352,6 +352,11 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
  /* 10/12 (Luca: «se te habían escapado algunas que seguían con muchos pasos»): etapas que repiten lo que ya dijeron la salida o el candidato */
  const SALDROP={e7:["ho"],e27:["ho"],e40:["s0"],e42:["s0"],e17:["s0"],e53:["A1","M2","P2","A2"],e67:["A2"],e54:["A1","M2","P2","A2"],e55:["A1"],e56:["A1","M1","P1"],
   e49:["A1","M1","P1","A3","M3","P3"],e50:["A1","M1","P1"],e58:["A1","M1","P1"]};
+ /* 10/12 (Luca: «los de fichas tienen como único objetivo cuidar la formalidad de la escritura y los pasos cuando no está cubierta en el
+    múltiple opción; en un contraejemplo las fichas no aportan nada nuevo»): si la parte se resuelve dando un ejemplo (contraejemplo, testigo,
+    σ que no decide) o es FALSA, su tarjeta de fichas no sale (ni sola ni después de la decisión). Quedan las de pruebas y cadenas, y las de «doy un modelo» (verificar el modelo es escritura formal). */
+ const SINFICHAS=c=>!!SALC[c.id]&&(["para","testigo","maxq"].includes(SALC[c.id][0])||TP(c)[0]=="falsa"||c.tp=="falsa");
+ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c).forEach(z=>{z.hid=1;AMSINF.push(z.g)}))}catch(e){}
  const salEj=c=>{const m=/^arranque: \S+ (\d)/.exec(c.t);return m?+m[1]:0},
   salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),pool=Object.keys(SALT).filter(k=>k!=ok&&!al.includes(k)&&(SALT[k][0]==0||SALT[k][0]==ej));
    return mez([{t:SALT[ok][1],ok:1,r:"Esa es la señal de esta letra."}].concat(mez(pool).slice(0,3).map(k=>({t:SALT[k][1],r:"Esa señal no está en esta letra."}))))};
@@ -522,7 +527,7 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
   }
   /* 10/12 (Luca: «lo de hacer el ejercicio de fichas que sea luego de hacer correctamente un múltiple opción, no luego de un error»): si la
      decisión de una parte de examen salió BIEN, enseguida sale la tarjeta de fichas de esa misma parte, para escribir lo que se acaba de decidir. */
-  if(Q.bien&&PM){const fx=fichasDe(c);if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
+  if(Q.bien&&PM&&!SINFICHAS(c)){const fx=fichasDe(c);if(fx.length){if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
