@@ -943,6 +943,36 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
   for(const j of L){if(SEL.filter(x=>x.sl[1][0]==j.sl[1][0]).length>=q)break;if(!SEL.includes(j))SEL.push(j)}});
  LGARR.push(...SEL)}
 
+/* PISADITAS TEÓRICAS (10/12, Luca: «las flashcards ya no las voy a usar… prefiero múltiple opción teóricas basadas en mis dificultades y
+   preguntas teóricas»; «ajustá el spaced repetition para que repase todos los recursos, versitos y pisaditas, y no vea siempre el mismo»).
+   Cada una: la pregunta, la correcta con su porqué y el versito, y dos trampas que son errores reales de Luca (sobre todo de dirección:
+   barras contra fórmulas, para qué lado va la inclusión, el antecedente). Se juegan como decisión de una sola pregunta (jus) y entran al
+   repaso diario, de a 4, las que hace más que no se ven (arranques.js, amRepaso). */
+{const T=[
+ ["∥Γ∥ es…","el conjunto de valuaciones que hacen verdadero a Γ: Mod(Γ)","Barras: valuaciones.",["el conjunto de fórmulas de Γ","Eso es Γ; las barras son sus modelos."],["las consecuencias de Γ","Eso es Cons(Γ)."]],
+ ["Si Γ ⊆ Γ′ (fórmulas), entonces…","∥Γ′∥ ⊆ ∥Γ∥: más fórmulas, menos modelos","Todo modelo de Γ′ cumple en particular las de Γ.",["∥Γ∥ ⊆ ∥Γ′∥","Al revés: Γ′ pide más, tiene menos modelos."],["∥Γ∥ = ∥Γ′∥","Agregar fórmulas puede sacar modelos."]],
+ ["Si ∥Γ∥ ⊆ ∥Γ′∥, entonces…","Cons(Γ′) ⊆ Cons(Γ)","Menos modelos, más consecuencias.",["Cons(Γ) ⊆ Cons(Γ′)","Al revés: Γ tiene menos modelos, más consecuencias."],["Γ ⊆ Γ′","El dato es sobre modelos, no sobre fórmulas."]],
+ ["∥Γ∥ = ∅ quiere decir…","Γ es inconsistente","Inconsistente: no tiene modelos.",["Γ = ∅","∥∅∥ son todas las valuaciones."],["Γ es completo","Completo tiene un modelo."]],
+ ["Si ∥Γ∥ = ∅, ¿por qué Γ ⊨ ⊥?","si no, habría un modelo de Γ con v(⊥) = 0, y no hay ninguno","Sin modelos, todo vale (por absurdo).",["porque ⊥ es tautología","⊥ es contradicción."],["porque Γ ⊢ ⊥ por corrección","Corrección va de ⊢ a ⊨; acá todavía no tenés ⊢."]],
+ ["∥Γ∥ ⊆ {v0} implica…","∥Γ∥ = ∅ o {v0}: Γ inconsistente o completo","Dentro de un solo modelo: o ninguno, o ese.",["Γ es completo","También puede no tener modelos."],["Γ es maximal","Completo no implica maximal."]],
+ ["Un Γ consistente es completo cuando…","fija cada pi: le queda una sola valuación","Completo: fija cada pi, queda una sola valuación.",["tiene infinitos modelos","Con dos modelos ya no decide alguna pi."],["deriva todas las letras pi","Alcanza con fijarlas: pi o ¬pi."]],
+ ["Γ no es completo cuando…","alguna pi queda libre: dos modelos difieren en ella","No completo: dos modelos que difieren.",["no tiene modelos","Eso es inconsistente."],["tiene un solo modelo","Eso es completo."]],
+ ["Consistente maximal implica…","teoría y completo","Maximal ⇒ teoría y completo.",["solo completo","También es teoría."],["inconsistente","Maximal es consistente."]],
+ ["{pi | i ∈ ℕ} es…","completo pero no teoría, así que no maximal","Deriva p0 ∧ p1, que no está.",["consistente maximal","No es teoría."],["no completo","Fija cada pi en 1: una sola valuación."]],
+ ["Cons(∅) es…","las tautologías: una teoría que no es completa","Cons de lo que sea es teoría; ∅ no fija ninguna pi.",["vacío","Siempre tiene las tautologías."],["consistente maximal","No decide p0."]],
+ ["Cons(Γ) y Th(K) son siempre…","teorías","Cons y Th: teoría.",["completos","Cons(∅) no lo es."],["consistentes","Cons({⊥}) es todo PROP."]],
+ ["Cons(Γ) = …","Th(Mod(Γ))","Cons es Th de los modelos.",["Mod(Th(Γ))","Eso da estructuras, no fórmulas."],["Th(Γ)","Th se aplica a estructuras, no a fórmulas."]],
+ ["¿Qué fórmulas están en todo Cons y en todo maximal?","las tautologías","Las tautologías están siempre.",["las letras pi","Dependen del conjunto."],["ninguna fija","Las tautologías se derivan de cualquier conjunto."]],
+ ["Un subconjunto de un consistente es…","consistente: el mismo modelo sirve","Adentro de un consistente, todo es consistente.",["puede ser inconsistente","Tiene el modelo del conjunto grande."],["completo","Puede perder fórmulas que fijaban letras."]],
+ ["Corrección dice…","si Γ ⊢ φ, entonces Γ ⊨ φ","Todo lo que se deriva vale.",["si Γ ⊨ φ, entonces Γ ⊢ φ","Esa es completitud."],["si ⊢ φ, entonces φ ∈ Γ","Derivar no es pertenecer."]],
+ ["Completitud dice…","si Γ ⊨ φ, entonces Γ ⊢ φ","Todo lo que vale se deriva.",["si Γ ⊢ φ, entonces Γ ⊨ φ","Esa es corrección."],["Γ es completo","Es el teorema, no la propiedad de un conjunto."]],
+ ["∅ ⊨ φ quiere decir…","φ es tautología","Con ∅, ⊨ es tautología.",["φ es contradicción","∅ ⊨ ¬φ sería eso."],["φ ∈ ∅","∅ no tiene fórmulas; ⊨ habla de modelos."]],
+ ["Un contraejemplo de «A ⇒ B» tiene que…","cumplir A y romper B","Un contraejemplo cumple el antecedente.",["romper A","Si A falla, la implicación vale: no refuta nada."],["romper A y B","Con A falso no refuta."]],
+ ["«No existe X» se prueba…","suponiendo que existe y llegando a una contradicción","No existe: asumo por absurdo que existe.",["mostrando un ejemplo que no es X","Un ejemplo no descarta los demás."],["mostrando un testigo","Eso prueba que existe."]],
+ ["La negación de «a lo sumo 2 elementos» es…","al menos 3 elementos","Si es hasta dos, la negación empieza en tres.",["a lo sumo 1","Eso también cumple «a lo sumo 2»."],["exactamente 2","Eso cumple «a lo sumo 2»."]],
+ ["Th({M}), de una sola estructura, es…","completo: en M cada σ vale o no vale","Una sola estructura decide todo.",["igual a Cons(∅)","Tiene mucho más que las tautologías."],["inconsistente","M es modelo."]]];
+ T.forEach(([q,ok,r,w1,w2],i)=>LGARR.push({id:"t"+(i+1),k:"seq",jus:1,t:"decisión: Teórico · pisadita "+(i+1)+" · "+q,p:"Ejercicio: "+q,mo:1,sl:["",[ok,r,"teoría",w1,w2]]}))}
+
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
 SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1;if(/ · decisión: /.test(c.g))c.jus=1/* lgEx no conserva el campo jus: se marca por título */}});
 
