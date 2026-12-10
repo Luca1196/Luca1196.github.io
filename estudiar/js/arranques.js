@@ -186,11 +186,13 @@
  e61:[["tipo","gen"],["cx","gen"],["vf","gen"]],
  e62:[["tipo","gen"],["bus","gen"],["vf","gen"],["ar","gen"],
   ["pa",S("⊨ φ ↔ ψ en una M cualquiera dice…","M ⊨ φ ⇔ M ⊨ ψ","Cláusula del ↔ (2.4.5).",[["M ⊨ φ y M ⊨ ψ","El ↔ no pide que valgan."],["φ = ψ","Solo valen igual."]])]],
- e63:[["tipo","gen"],["tr",S("Un contraejemplo sería…","φ ⊨ ψ y ¬φ ⊭ ¬ψ","Cumple la hipótesis y rompe la conclusión.",[["φ ⊭ ψ","La hipótesis pide φ ⊨ ψ."],["¬φ ⊨ ¬ψ","Eso dice que vale."]])],
+ e63:[["tipo","gen"],/* 9/12 nota #219 (Luca: «esa parte sobra»): sin «un contraejemplo sería…»; va directo al par de la parte a */
   ["tg",S("Tengo el par de la parte a: φ = ⊥, ψ = ¬⊥. ¿Sirve?","sí: ¬⊥ ⊭ ¬¬⊥","Negar da vuelta los papeles.",[["no, busco otro","El de a sirve."],["φ = ¬⊥, ψ = ⊥","No cumple φ ⊨ ψ."]])],["vf","gen"]],
  e64:[["tipo","gen"],["tr",S("Γ ⊨ σ y Γ ⊨ ¬σ a la vez pasa si…","Γ no tiene modelos","Sin modelos, Γ ⊨ todo (vacuamente).",[["Γ es completo","Decide, pero no las dos."],["σ es tautología","Entonces ¬σ falla en los modelos."]],"Sin modelos, Γ ⊨ todo.")],["cx","gen"],["vf","gen"]],
- e65:[["tipo","gen"],["tr",S("Γ ⊭ ¬σ y Γ ⊭ σ a la vez pasa si…","Γ no decide σ: un modelo con σ y otro sin σ","Def. ⊭: hay un modelo donde falla.",[["Γ no tiene modelos","Entonces Γ ⊨ todo."],["Γ es completo","Decidiría σ."]],"No completo: alguna pi sin valor fijo, dos modelos que difieren en ella.")],["cx","gen"],
-  ["pa",S("Con Γ = ∅, σ = …","P(a)","Vale en una estructura con a ∈ P y falla en otra.",[["(∀x)(P(x) ∨ ¬P(x))","Es válida: Γ la decide."],["⊥","Γ ⊨ ¬⊥: la decide."]],"Mirá el tipo de similaridad: un símbolo que la hipótesis no usa da una σ que no se decide.")],["vf","gen"]],
+ e65:[["tipo","gen"],/* 9/12 nota #220 (Luca: «totalmente degenerada de pasos»): cadena hipótesis → conclusión → busco → veredicto */
+  ["tr",S("Γ ⊭ ¬σ dice…","hay un modelo de Γ donde σ vale","Def. ⊭: un modelo donde ¬σ falla, o sea, donde σ vale.",[["Γ ⊨ σ","⊭ ¬σ pide un modelo, no todos."],["Γ ⊢ ¬σ","Es al revés: ¬σ falla en un modelo."]])],
+  ["fa",S("Para Γ ⊨ σ falta…","que σ valga en TODOS los modelos: falla si Γ no decide σ","Un modelo con σ no alcanza: puede haber otro sin σ.",[["nada: ya hay un modelo con σ","⊨ pide todos los modelos."],["que Γ no tenga modelos","Entonces Γ ⊭ ¬σ no valdría."]],"Modelos o valuaciones, igual: no decide = uno lo cumple y otro no.")],
+  ["pa",S("Con Γ = ∅, σ = …","P(a)","Vale en una estructura con a ∈ P y falla en otra con a ∉ P.",[["(∀x)(P(x) ∨ ¬P(x))","Vale en todas: Γ la decide."],["⊥","Falla en todas: Γ ⊨ ¬⊥."]])],["vf","gen"]],
  e66:[["tipo","gen"],["bus","gen"],["vf","gen"],["ar",S("Arranco desde Γ ⊭ σ1 ∨ σ2…","hay M ⊨ Γ con M ⊭ σ1 ∨ σ2","Def. ⊭.",[["Γ ⊢ ¬(σ1 ∨ σ2)","⊭ no es derivar la negación."],["toda M ⊨ Γ cumple M ⊭ σ1 ∨ σ2","⊭ pide una, no todas."]],"⊭: hay un modelo donde falla.")],
   ["pa",S("M ⊭ σ1 ∨ σ2 da…","M ⊭ σ1 y M ⊭ σ2: Γ ⊭ σ1","Cláusula del ∨ (2.4.5): el mismo M sirve.",[["M ⊭ σ1 o M ⊭ σ2","Del ∨ falso salen las dos."],["M ⊨ σ1","El ∨ sería verdadero."]])]],
  e67:[["tipo","gen"],["cx","gen"],["pa",S("Con Γ = ∅, σ1 = ⊥, σ2 = ¬⊥…","Γ ⊭ ⊥, pero Γ ⊨ ⊥ ∨ ¬⊥","⊥ ∨ ¬⊥ vale siempre: la conclusión falla.",[["Γ ⊭ ⊥ ∨ ¬⊥","⊥ ∨ ¬⊥ vale siempre."],["Γ ⊨ ⊥","∅ tiene modelos."]])],["vf","gen"]],
@@ -211,32 +213,58 @@
  /* 9/12 (Luca: «cada paso se compone de 3 sub pasos: qué miro, en qué pienso, qué escribo»; «pasalo a las demás»). Cada etapa muestra
     👀 Miro (el dato o lo ya escrito que dispara el paso), 💭 Pienso (la pregunta puente) y ✍️ Escribo (la línea de la hoja = las opciones).
     MP["id:n"] = [miro, pienso] para las etapas propias de ALG; MPG da los de las etapas genéricas y de las tarjetas viejas. */
- const MP={
- "e48:1":["Γ ∩ ∆b, con Γ consistente","¿Dónde queda una intersección respecto de Γ?"],"e48:2":["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}","¿Hay alguna valuación que cumpla todas?"],
- "e49:1":["«Γ ∪ ∆c completo»","¿Qué es completo en valuaciones?"],"e49:2":["(pi → pi+1) ∧ (¬pi → ¬pi+1)","¿Qué relación obliga entre pi y pi+1?"],"e49:3":["dos valuaciones; quiero una","¿Qué fórmula agregada descarta una de las dos?"],"e49:5":["todo 0 y todo 1; me quedo con una","¿Qué fórmula falla en todo 0 y vale en todo 1?"],
- "e50:1":["«Γ completo»","¿Qué es completo en valuaciones?"],"e50:2":["pi → ¬pi","¿Con qué valor de pi la → da 1?"],"e50:3":["cada pi obligada a 0","¿Cuántas valuaciones quedan?"],
- "e51:1":["«Γ no es maximal»; ya sé consistente y completo","¿Qué otra propiedad de maximal puede fallar?"],"e51:2":["pi → ¬pi equivale a ¬pi","¿Qué deriva Γ que no tiene esa forma?"],
- "e52:1":["Γ3 consistente maximal","¿Qué fórmulas están en cualquier maximal?"],"e52:2":["Cons(Γ)","¿Qué tiene Cons de cualquier conjunto?"],
- "e53:1":["«completo»","¿Qué es completo en valuaciones?"],"e53:2":["«no es teoría»","¿Qué tiene que cumplir una teoría?"],"e53:5":["{p0, p1, …}: solo letras","¿Qué regla arma algo que no es una letra?"],
- "e54:1":["«Γ no completo»","¿Qué es no completo en modelos?"],"e54:2":["«Γ teoría»","¿Qué conjunto es teoría siempre?"],
- "e55:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?"],"e56:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?"],
- "e56:4":["α ∈ Cons(Γ′) y ∥Γ∥ ⊆ ∥Γ′∥","¿Cómo paso de los modelos de Γ′ a los de Γ, y de ⊨ a ⊢?"],
- "e57:1":["«consistente ⇒ consistente» con ∥Γ∥ ⊆ ∥Γ′∥","¿Qué tiene que cumplir y qué tiene que fallar?"],"e57:2":["el par de la parte a","¿Γ′ tiene modelos y Γ no?"],
- "e58:1":["Γ′ maximal","¿Cuántas valuaciones tiene un maximal?"],"e58:2":["∥Γ∥ ⊆ ∥Γ′∥ = {v0}","¿Qué subconjuntos tiene un conjunto de un elemento?"],"e58:3":["∥Γ∥ = ∅ o ∥Γ∥ = {v0}","¿Qué es no tener modelos, y qué es tener uno solo?"],
- "e59:1":["φ ⊨ ψ y ⊨ φ ∨ ψ","Si v(φ) = 1, ¿qué pasa con ψ? ¿Y si v(φ) = 0?"],
- "e60:1":["las hipótesis φ ⊨ ψ y ⊨ φ ∨ ψ, las mismas de la parte anterior","¿Qué probé ya con estas mismas hipótesis?",["⊨ φ, la hipótesis nueva de esta parte"],["¿Qué dice ⊨ φ en una v cualquiera?"]],
- "e62:4":["⊨ φ ↔ ψ","¿Qué dice la cláusula del ↔ en una M?"],
- "e63:1":["«φ ⊨ ψ ⇒ ¬φ ⊨ ¬ψ»","¿Qué tiene que cumplir y qué tiene que fallar?"],"e63:2":["el par de la parte a","¿Cumple φ ⊨ ψ y rompe ¬φ ⊨ ¬ψ?"],
- "e64:1":["Γ ⊨ σ y Γ ⊨ ¬σ","¿Cuándo valen σ y ¬σ en todos los modelos a la vez?"],
- "e65:1":["Γ ⊭ ¬σ y Γ ⊭ σ","¿Qué modelos hacen falta para las dos?"],"e65:3":["Γ = ∅: todas las estructuras","¿Qué σ vale en unas y falla en otras?"],
- "e66:3":["Γ ⊭ σ1 ∨ σ2","¿Qué dice ⊭ por definición?"],"e66:4":["M ⊭ σ1 ∨ σ2","¿Cuándo es falso un ∨?"],
- "e67:2":["Γ = ∅, σ1 = ⊥, σ2 = ¬⊥","¿Cuánto valen ⊥ y ⊥ ∨ ¬⊥ en cualquier modelo?"],
- "e68:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],"e69:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],"e70:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?"],
- "e69:4":["P = ∅ y ϕ3 = (∃x)P(x) → P(c)","¿Qué vale el antecedente?"],"e70:3":["ϕ2 = P(c) y P = ∅","¿Puede c estar en P?"],
- "e71:2":["v(p) = 1 y φ1 = p ∨ (q ↔ r)","¿Qué da un ∨ con un lado en 1?"],"e71:3":["v(p) = 1 y φ2 = (p ∨ q) ↔ (p ∨ r)","¿Cuánto vale cada lado del ↔?"],
- "e72:1":["«φ2 ⊭ φ3»","¿Qué dice ⊭ por definición?"],"e72:2":["φ3 = ¬p ∧ (¬q ∨ r)","¿Qué letra hace caer el ∧ de una?"],
- "e73:2":["φ → (ψ → (φ ∧ ψ)), con v cualquiera","¿De qué depende el → de afuera?"],"e73:3":["v(φ) = 1; falta ψ → (φ ∧ ψ)","¿Qué pasa con v(ψ) = 1 y con v(ψ) = 0?"],
- "e74:4":["v(φ ∨ ψ) = 1 y (φ → ψ) → ψ","¿De qué valor depende el → de afuera?"]};
+ const MP={/* [miro, pienso, trampas del miro, trampas del pienso]. 9/12 (nota #220, Luca: «vuelve a pasar lo de "eso va en otro paso", hay veces
+    que pensás las cosas antes»): las opciones incorrectas son SOLO trampas propias del paso (errores reales), nunca lo de otros pasos ni de otras tarjetas. */
+ "e48:1":["Γ ∩ ∆b, con Γ consistente","¿Dónde queda una intersección respecto de Γ?",["∆b, que puede ser cualquiera","que se pide inconsistente"],["¿Qué fórmulas puede tener ∆b?","¿Cómo derivo ⊥?"]],
+ "e48:2":["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}","¿Hay alguna valuación que cumpla todas?",["∆b, que puede ser cualquiera","la pregunta «¿existe ∆b?»"],["¿Cómo derivo ⊥ desde Γ?","¿Cuántas fórmulas tiene Γ?"]],
+ "e49:1":["«Γ ∪ ∆c completo»","¿Qué es completo en valuaciones?",["«existe ∆c»","que Γ es infinito"],["¿Qué es maximal?","¿Cómo derivo cada φ?"]],
+ "e49:2":["(pi → pi+1) ∧ (¬pi → ¬pi+1)","¿Qué relación obliga entre pi y pi+1?",["que Γ es infinito","que ∆c es cualquiera"],["¿Es tautología?","¿Cómo derivo pi+1?"]],
+ "e49:3":["dos valuaciones; quiero una","¿Qué fórmula agregada descarta una de las dos?",["que Γ es infinito","que Γ es consistente"],["¿Cómo agrego todas las letras?","¿Qué fórmula descarta las dos?"]],
+ "e49:5":["todo 0 y todo 1; me quedo con una","¿Qué fórmula falla en todo 0 y vale en todo 1?",["que ∆c puede ser infinito","que Γ es consistente"],["¿Qué fórmula vale en las dos?","¿Qué fórmula falla en las dos?"]],
+ "e50:1":["«Γ completo»","¿Qué es completo en valuaciones?",["que Γ es infinito","«Γ consistente», la parte anterior"],["¿Qué es maximal?","¿Cómo derivo cada φ?"]],
+ "e50:2":["pi → ¬pi","¿Con qué valor de pi la → da 1?",["que Γ es infinito","que v0 da 0 a todo"],["¿Es tautología?","¿Cómo derivo ¬pi?"]],
+ "e50:3":["cada pi obligada a 0","¿Cuántas valuaciones quedan?",["que Γ es infinito","pi → ¬pi"],["¿Γ es teoría?","¿Qué deriva Γ?"]],
+ "e51:1":["«Γ no es maximal»; ya sé consistente y completo","¿Qué otra propiedad de maximal puede fallar?",["que Γ es infinito","que v0 es su única valuación"],["¿Γ es inconsistente?","¿Γ no es completo?"]],
+ "e51:2":["pi → ¬pi equivale a ¬pi","¿Qué deriva Γ que no tiene esa forma?",["que Γ es infinito","que v0 es su única valuación"],["¿Qué fórmula de Γ no se deriva?","¿Γ deriva ⊥?"]],
+ "e52:1":["Γ3 consistente maximal","¿Qué fórmulas están en cualquier maximal?",["que Γ3 es infinito","Γ = {pi → ¬pi}"],["¿Qué letras tiene Γ3?","¿Γ3 es inconsistente?"]],
+ "e52:2":["Cons(Γ)","¿Qué tiene Cons de cualquier conjunto?",["Γ = {pi → ¬pi}","que Γ es completo"],["¿Cons(Γ) es inconsistente?","¿Qué letras tiene Cons(Γ)?"]],
+ "e53:1":["«completo»","¿Qué es completo en valuaciones?",["que es infinito","«no es teoría»"],["¿Qué es maximal?","¿Cómo derivo cada φ?"]],
+ "e53:2":["«no es teoría»","¿Qué tiene que cumplir una teoría?",["«completo»","que es infinito"],["¿Tiene modelos?","¿Deriva ⊥?"]],
+ "e53:5":["{p0, p1, …}: solo letras","¿Qué regla arma algo que no es una letra?",["que tiene una sola valuación","que es completo"],["¿Qué letra falta?","¿Deriva ⊥?"]],
+ "e54:1":["«Γ no completo»","¿Qué es no completo en modelos?",["«Γ teoría»","que Γ es infinito"],["¿Qué es inconsistente?","¿Qué es maximal?"]],
+ "e54:2":["«Γ teoría»","¿Qué conjunto es teoría siempre?",["«Γ no completo»","que Γ es infinito"],["¿Qué conjunto finito es teoría?","¿{⊥} es teoría?"]],
+ "e55:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?",["Γ ⊆ Γ′ (fórmulas)","Cons(Γ) ⊆ Cons(Γ′), la tesis"],["¿Más modelos, más consecuencias?","¿Qué fórmulas tiene Γ?"]],
+ "e56:1":["∥Γ∥ ⊆ ∥Γ′∥ (barras: valuaciones)","¿Qué pasa con Cons al tener menos modelos?",["Γ ⊆ Γ′ (fórmulas)","Cons(Γ′) ⊆ Cons(Γ), la tesis"],["¿Más modelos, más consecuencias?","¿Qué fórmulas tiene Γ?"]],
+ "e56:4":["α ∈ Cons(Γ′) y ∥Γ∥ ⊆ ∥Γ′∥","¿Cómo paso de los modelos de Γ′ a los de Γ, y de ⊨ a ⊢?",["Γ ⊆ Γ′ (fórmulas)","α ∈ Γ′"],["¿Cómo derivo α desde Γ′ con reglas?","¿α es tautología?"]],
+ "e57:1":["«consistente ⇒ consistente» con ∥Γ∥ ⊆ ∥Γ′∥","¿Qué tiene que cumplir y qué tiene que fallar?",["Γ ⊆ Γ′ (fórmulas)","que Γ′ es maximal"],["¿Cómo derivo ⊥ desde Γ′?","¿Qué es completo?"]],
+ "e57:2":["el par de la parte a","¿Γ′ tiene modelos y Γ no?",["Γ ⊆ Γ′ (fórmulas)","que Γ′ es maximal"],["¿Γ tiene más modelos que Γ′?","¿Los dos son inconsistentes?"]],
+ "e58:1":["Γ′ maximal","¿Cuántas valuaciones tiene un maximal?",["Γ ⊆ Γ′ (fórmulas)","que Γ es completo"],["¿Qué fórmulas tiene un maximal?","¿Cómo derivo ⊥?"]],
+ "e58:2":["∥Γ∥ ⊆ ∥Γ′∥ = {v0}","¿Qué subconjuntos tiene un conjunto de un elemento?",["Γ ⊆ Γ′ (fórmulas)","Cons(Γ′) ⊆ Cons(Γ)"],["¿Γ tiene más modelos que Γ′?","¿Qué fórmulas tiene Γ?"]],
+ "e58:3":["∥Γ∥ = ∅ o ∥Γ∥ = {v0}","¿Qué es no tener modelos, y qué es tener uno solo?",["Γ ⊆ Γ′ (fórmulas)","que Γ′ es maximal"],["¿Qué es maximal?","¿Cómo derivo cada φ?"]],
+ "e59:1":["φ ⊨ ψ y ⊨ φ ∨ ψ","Si v(φ) = 1, ¿qué pasa con ψ? ¿Y si v(φ) = 0?",["⊨ φ, la pregunta","φ y ψ son fórmulas cualesquiera"],["¿φ y ψ son equivalentes?","¿φ es tautología?"]],
+ "e60:1":["las hipótesis φ ⊨ ψ y ⊨ φ ∨ ψ, las mismas de la parte anterior","¿Qué probé ya con estas mismas hipótesis?",["⊨ φ, la hipótesis nueva de esta parte","que φ y ψ son cualesquiera"],["¿Qué dice ⊨ φ en una v cualquiera?","¿φ y ψ son equivalentes?"]],
+ "e62:4":["⊨ φ ↔ ψ","¿Qué dice la cláusula del ↔ en una M?",["que φ y ψ son sentencias","M cualquiera"],["¿φ y ψ son la misma fórmula?","¿φ y ψ valen en M?"]],
+ "e63:1":["el par de la parte a","¿Cumple φ ⊨ ψ y rompe ¬φ ⊨ ¬ψ?",["φ y ψ son fórmulas cualesquiera","¬φ y ¬ψ"],["¿Es inconsistente?","¿φ y ψ son equivalentes?"]],
+ "e64:1":["Γ ⊨ σ y Γ ⊨ ¬σ","¿Cuándo valen σ y ¬σ en todos los modelos a la vez?",["que Γ es cualquiera","que σ es sentencia"],["¿σ es tautología?","¿Γ es completo?"]],
+ "e65:1":["Γ ⊭ ¬σ, la hipótesis","¿Qué pide ⊭ por definición?",["que Γ y σ son cualesquiera","que σ es una sentencia"],["¿Cómo derivo σ desde Γ?","¿Qué es ⊢ ¬σ?"]],
+ "e65:2":["Γ ⊨ σ, la conclusión","¿Alcanza un modelo con σ, o puede haber otro donde σ falle?",["que σ es una sentencia","que Γ y σ son cualesquiera"],["¿Cómo derivo σ desde Γ?","¿Γ es inconsistente?"]],
+ "e65:3":["Γ = ∅: todas las estructuras son modelo","¿Qué σ cumple alguna estructura y otra no?",["que σ es una sentencia","que Γ y σ son cualesquiera"],["¿Qué σ vale en todas las estructuras?","¿Qué σ falla en todas?"]],
+ "e66:3":["Γ ⊭ σ1 ∨ σ2","¿Qué dice ⊭ por definición?",["Γ ⊭ σ1, la tesis","que σ1 y σ2 son sentencias"],["¿Cómo derivo ¬(σ1 ∨ σ2)?","¿Γ es inconsistente?"]],
+ "e66:4":["M ⊭ σ1 ∨ σ2","¿Cuándo es falso un ∨?",["Γ ⊭ σ1, la tesis","que σ1 y σ2 son sentencias"],["¿Cuándo es verdadero un ∨?","¿Qué dice ⊭ σ1 ∧ σ2?"]],
+ "e67:2":["Γ = ∅, σ1 = ⊥, σ2 = ¬⊥","¿Cuánto valen ⊥ y ⊥ ∨ ¬⊥ en cualquier modelo?",["que σ1 y σ2 son sentencias","Γ ⊭ σ1 o Γ ⊭ σ2"],["¿Γ tiene modelos?","¿¬⊥ es contradicción?"]],
+ "e68:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?",["el universo","la constante c"],["¿Es contradicción?","¿Qué elementos hay en el universo?"]],
+ "e69:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?",["el universo","la constante c"],["¿Es contradicción?","¿Qué elementos hay en el universo?"]],
+ "e70:1":["ϕ1 = (∀x)(P(x) → ¬P(x))","¿Con qué valor de P(a) la → da 1?",["el universo","la constante c"],["¿Es contradicción?","¿Qué elementos hay en el universo?"]],
+ "e69:4":["P = ∅ y ϕ3 = (∃x)P(x) → P(c)","¿Qué vale el antecedente?",["el universo","la constante c sola"],["¿Qué vale P(c) solo?","¿Qué elementos hay en el universo?"]],
+ "e70:3":["ϕ2 = P(c) y P = ∅","¿Puede c estar en P?",["el universo","la constante c sola"],["¿Cuántos elementos hay?","¿P(c) es tautología?"]],
+ "e71:2":["v(p) = 1 y φ1 = p ∨ (q ↔ r)","¿Qué da un ∨ con un lado en 1?",["q ↔ r solo","v(q) y v(r)"],["¿Qué da q ↔ r?","¿Qué da un ∧ con un lado en 1?"]],
+ "e71:3":["v(p) = 1 y φ2 = (p ∨ q) ↔ (p ∨ r)","¿Cuánto vale cada lado del ↔?",["v(q) y v(r)","q ↔ r solo"],["¿q y r valen lo mismo?","¿Qué da un ∨ con los dos en 0?"]],
+ "e72:1":["«φ2 ⊭ φ3»","¿Qué dice ⊭ por definición?",["φ1, la otra fórmula","v(p) = 1"],["¿Cómo derivo ¬φ3?","¿φ3 es contradicción?"]],
+ "e72:2":["φ3 = ¬p ∧ (¬q ∨ r)","¿Qué letra hace caer el ∧ de una?",["φ1, la otra fórmula","q ↔ r"],["¿Qué letra hace caer el ∨?","¿Qué da ¬q ∨ r?"]],
+ "e73:2":["φ → (ψ → (φ ∧ ψ)), con v cualquiera","¿De qué depende el → de afuera?",["v1, la valuación de la parte anterior","φ ∧ ψ solo"],["¿Cuánto vale φ ∧ ψ?","¿Qué da v1?"]],
+ "e73:3":["v(φ) = 1; falta ψ → (φ ∧ ψ)","¿Qué pasa con v(ψ) = 1 y con v(ψ) = 0?",["v1, la valuación de la parte anterior","φ → ψ"],["¿Qué da v1?","¿Cuánto vale φ → ψ?"]],
+ "e74:4":["v(φ ∨ ψ) = 1 y (φ → ψ) → ψ","¿De qué valor depende el → de afuera?",["v1, la valuación de la parte anterior","φ3 = …"],["¿Qué da v1?","¿Cuánto vale φ ∧ ψ?"]]};
+
  const MPG={0:["la pregunta de la letra: ¿existe?, ¿para todo?, ¿=?, ¿⊆?, ¿V o F?","¿Qué me piden mostrar?"],1:["el tipo que elegí","¿Con qué línea arranca ese tipo?"],
   bus:["las partes anteriores y los ejemplos típicos","¿Ya tengo algo que sirva antes de probar?"],cx:["lo que tiene que cumplir y lo que tiene que fallar","¿Qué ejemplo típico cumple la hipótesis y rompe la tesis?"],
   vf:["lo que encontré en los pasos anteriores","¿Lo prueba o lo refuta?"],cam:["si la letra habla de modelos o de derivaciones","¿Qué camino es más corto: valuaciones o derivar?"],
@@ -247,11 +275,9 @@
     seguidas: M (qué miro), P (en qué pienso), A (qué escribo). Las genéricas (tipo, antes de probar, ejemplo, veredicto, arranque) siguen
     siendo una sola: su miro y su pienso serían iguales en todas las tarjetas. */
  const algE=c=>ALG[c.id].flatMap(([k,z],i)=>z==="gen"?[ALGK[k]]:MP[c.id+":"+i]?["M"+i,"P"+i,"A"+i]:["A"+i]).filter(x=>x!==undefined);
- const MPALL=j=>[...new Set(Object.values(MP).map(z=>z[j]))],
-  mpOpts=(c,k)=>{const j=k[0]=="M"?0:1,n=+k.slice(1),ok=MP[c.id+":"+n][j],pro=(MP[c.id+":"+n][2+j]||[]).filter(t=>t!=ok),mis=Object.keys(MP).filter(x=>x.startsWith(c.id+":")&&x!=c.id+":"+n).map(x=>MP[x][j]).filter(t=>t!=ok),
-   otr=mez(MPALL(j).filter(t=>t!=ok&&!mis.includes(t))),d=[...new Set(pro.concat(mez(mis),otr))].slice(0,2)/* primero las trampas propias (MP[..][2] miro, [3] pienso), después lo de otros pasos de la misma tarjeta */;
-   const r=j?"Esa pregunta es la de otro paso: no lleva a lo que escribís acá.":"Eso se usa en otro paso; este arranca de otro dato.";
-   return mez([{t:ok,ok:1,r:j?"Es la pregunta que te lleva a la línea de este paso.":"Es el dato que dispara este paso."}].concat(d.map(t=>({t,r}))))};
+
+ const mpOpts=(c,k)=>{const j=k[0]=="M"?0:1,z=MP[c.id+":"+k.slice(1)],d=(z[2+j]||[]).slice(0,2);
+   return mez([{t:z[j],ok:1,r:j?"Es la pregunta que te lleva a la línea de este paso.":"Es el dato que dispara este paso."}].concat(d.map(t=>({t,r:j?"Esa pregunta no lleva a la línea de este paso.":"Ese dato no es el que usa este paso."}))))};
  const algS=(c,k)=>ALG[c.id][+k.slice(1)][1];
  const ST0={e2:"chain",e5:"cons",e7:"maxi",e27:"maxi",e39:"cons",e40:"maxi",e42:"maxi",e55:"inc",e57:"chain",e59:"cons",e61:"cons",e63:"cons",e64:"todo",e65:"todo",e67:"cons",e68:"cons",e72:"cons"};
  function opts(c,k){if(k=="cam"){const [ok,pista]=AMC[c.id];return[{t:CAM.sem,ok:ok=="sem",r:ok=="sem"?pista:"No conviene acá. "+pista},{t:CAM.sin,ok:ok=="sin",r:ok=="sin"?pista:"No conviene acá. "+pista}].map(o=>o.ok?o:{t:o.t,r:o.r}).sort(()=>Math.random()-.5)}
