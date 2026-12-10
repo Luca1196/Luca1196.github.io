@@ -139,7 +139,7 @@
  const HFD={e38:/\(∀x\)\(∀y\)\(∀z\)[^?]*|Th\(K\)|a lo sumo 2 elementos/,e72:/¬p ∧ \(¬q ∨ r\)|φ2 ⊨ φ3/};
  const HK={ho:0,hf:1,hg:2,hh:3};
  /* 10/12: versito propio de una etapa (el del paso clave de la charla), en lugar del genérico */
- const HV={"e2:ho":"Abrí la definición: φ tautología y v(φ) ≤ v(ψ) dejan a ψ tautología.","e2:hg":"Lo de una parte anterior ya está probado: usalo."};
+ const HV={"e14:ho":"Cons de un completo es maximal.","e2:ho":"Abrí la definición: φ tautología y v(φ) ≤ v(ψ) dejan a ψ tautología.","e2:hg":"Lo de una parte anterior ya está probado: usalo."};
  /* PASOS SIGUIENTES PROPIOS (8/12, Luca sobre Dic24 4c: «este paso lo necesitaba en la tarjeta»): después del arranque, la decisión que
     sigue en ESTE ejercicio. Formato como HF. Se agregan al final (antes del veredicto si es FALSA). */
  /* PATRONES DEL ENUNCIADO (8/12, Luca: «el de Cons y Th es un patrón, había que notarlo automáticamente»; «ese versito faltó en mi último error»):
@@ -323,14 +323,14 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
   igu:[0,"= → ida y vuelta"],inc:[0,"⊆ → tomo uno de A y lo llevo a B"],
   vcual:[2,"⊨ entre fórmulas → v (o M) cualquiera y casos"],def:[2,"Te definen algo nuevo → abro la definición y la leo con valuaciones"],cadeq:[2,"Equivalencia → cadena de equivalencias de 2.4.5"],
   leer:[2,"Dé una estructura → leo cada fórmula en palabras"],chico:[2,"Universo chico → enumero los casos"],unicaM:[2,"Única estructura → supongo otra y choco"],
-  unica:[4,"Completo o maximal → valuación única"],maxq:[4,"¿Cons o Th es maximal? → busco una σ que no decida"],sinmod:[4,"Inconsistente → sin modelos, o derivo ⊥"],
+  unica:[4,"Completo o maximal → valuación única"],maxq:[4,"¿Cons o Th es maximal? → busco una σ que no decida"],consmax:[4,"Que Cons(Γ) SEA maximal → Γ consistente y completo"],sinmod:[4,"Inconsistente → sin modelos, o derivo ⊥"],
   barras:[4,"Barras o Cons comparados → menos modelos, más consecuencias"],teoria:[4,"Teoría → Cons siempre es teoría; las tautologías están siempre"],evalM:[4,"M concreta, ¿M ∈ Mod(Γ)? → evalúo cada fórmula en M"]};
  const SALC={e1:["def",["vcual"]],e2:["def",["vcual","para"]],e3:["def",["vcual","testigo"]],e4:["def",["vcual","testigo"]],e8:["cadeq",[]],e9:["modelo",["testigo"]],e10:["leer",["vcual"]],
   e15:["vcual",["cadeq"]],e16:["cadeq",[]],e20:["leer",["testigo"]],e21:["leer",["testigo"]],e22:["testigo",["leer"]],e28:["absurdo",["leer"]],e29:["vcual",["leer"]],e30:["leer",["testigo"]],
   e31:["chico",["absurdo"]],e32:["chico",["testigo"]],e33:["chico",["absurdo"]],e34:["chico",["testigo"]],e35:["leer",[]],e36:["unicaM",["chico"]],
   e59:["para",["vcual"]],e60:["anterior",[]],e61:["para",["vcual"]],e62:["vcual",[]],e63:["anterior",["para"]],e64:["para",["vcual"]],e65:["para",["vcual"]],e66:["vcual",["leer"]],e67:["para",["vcual"]],
   e68:["leer",["para","testigo"]],e69:["leer",["vcual"]],e70:["leer",["absurdo"]],e71:["vcual",["absurdo"]],e72:["testigo",["vcual"]],e73:["vcual",[]],e74:["vcual",[]],
-  e5:["testigo",["leer"]],e6:["testigo",["leer"]],e7:["maxq",[]],e11:["unica",[]],e12:["modelo",[]],e13:["unica",[]],e14:["unica",["testigo"]],e17:["unica",["testigo"]],e18:["testigo",["unica"]],e19:["unica",[]],
+  e5:["testigo",["leer"]],e6:["testigo",["leer"]],e7:["maxq",[]],e11:["unica",[]],e12:["modelo",[]],e13:["unica",[]],e14:["consmax",["unica","testigo"]],e17:["unica",["testigo"]],e18:["testigo",["unica"]],e19:["unica",[]],
   e23:["evalM",[]],e24:["inc",[]],e25:["testigo",["leer"]],e26:["anterior",["igu"]],e27:["maxq",[]],e38:["igu",[]],e39:["testigo",["para"]],e40:["maxq",[]],e41:["modelo",[]],e42:["maxq",[]],e43:["inc",[]],
   e44:["testigo",["leer"]],e45:["testigo",["leer"]],e46:["maxq",[]],e47:["unica",[]],e48:["modelo",["sinmod","absurdo"]],e49:["unica",["testigo"]],e50:["unica",[]],e51:["teoria",[]],e52:["teoria",["absurdo"]],
   e53:["teoria",["testigo","unica"]],e54:["teoria",["testigo"]],e55:["barras",["para"]],e56:["barras",[]],e57:["anterior",["para","barras"]],e58:["unica",["barras"]]};
@@ -449,7 +449,8 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
     hf = comparar con lo que TENÉS (hipótesis) y decidir qué FALTA (muchas veces nada: la hipótesis ya es la fórmula).
     Formato: [pregunta, correcta, por qué, [distractor, por qué no], …]. */
  const HF={
- e14:[null,
+ e14:[/* 10/12 nota #228 (Luca: «me está faltando un versito de maximalidad y consecuencias»): el teórico va explícito antes de elegir ψ */
+  ["Cons(Γ) es consistente maximal cuando…","Γ es consistente y completo","Cons(Γ) siempre es teoría; deriva lo mismo que Γ, así que es completa si Γ lo es y consistente si Γ lo es. Teoría + consistente + completa = maximal.",["Γ es maximal","Alcanza con completo: {p0, p1, …} no es teoría y su Cons sí es maximal."],["Γ es consistente","Cons(∅) es consistente y no es maximal: falta completo."]],
   ["Tenés ∆ ∪ {p0} completo. ψ = …","p0","La parte c ya lo da.",["una ψ que deje una sola valuación","Eso es rehacer la parte c."],["¬p0","∆ ∪ {¬p0} no es lo que probaste."]]],
  e13:[null,/* 10/12 nota #221 (Luca: «notar que p0 es 1 para que sea modelo») */
   ["Para ser modelo de ∆ ∪ {p0}, v(p0) tiene que ser…","1","p0 está en el conjunto: el modelo la hace verdadera.",["0, como en v1","Entonces p0 sería falsa: no es modelo."],["cualquiera","p0 ∈ ∆ ∪ {p0} la fija en 1."]],
@@ -512,7 +513,7 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
    <details class="card"${Q.sel!=null?" open":""}><summary>Tabla de arranques por tipo</summary><table style="width:100%;font-size:13px;border-collapse:collapse">${TABLA()}</table></details>`}
  function elegir(i){if(Q.sel!=null)return;Q.sel=i;const ok=!!Q.o[i].ok;if(!ok)Q.bien=false;draw()}
  function sig(){if(Q.i<Q.E.length-1){Q.i++;Q.k=Q.E[Q.i];Q.o=opts(Q.c,Q.k);Q.sel=null;draw();return}
-  const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}{const u=A.ult||(A.ult={});if(A.pin&&A.pin[c.id]&&u[c.id]!=TD()&&!--A.pin[c.id])delete A.pin[c.id];u[c.id]=TD()}/* marcada: un día menos (una vez por día) */if(!Q.bien)(A.fl||(A.fl={}))[c.id]=TD();
+  const c=Q.c,st=A.st[c.id]=A.st[c.id]||[0,0];st[1]++;A.hoy[2]++;if(Q.bien){st[0]++;A.hoy[1]++}{const u=A.ult||(A.ult={});if(A.pin&&A.pin[c.id]){if(!Q.bien)A.pin[c.id]=PIND;else if(u[c.id]!=TD()&&!--A.pin[c.id])delete A.pin[c.id]}u[c.id]=TD()}/* marcada: un día menos (una vez por día) */if(!Q.bien)(A.fl||(A.fl={}))[c.id]=TD();
   /* 6/12 (Luca: «¿calculás tiempo con el múltiple opción?»): tiempo por tarjeta, de que aparece a que se pasa a la siguiente; tope de 3 min por
      tarjeta para no contar pausas. A.dias[fecha] = [tarjetas, bien, segundos] (lo leen diagnostico.py y el análisis de progreso). */
   {const sec=Math.min(180,Math.round((Date.now()-(Q.t0||Date.now()))/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(Q.bien)d[1]++;d[2]+=sec}
@@ -543,9 +544,10 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
     Se guarda en A.rp[fecha]; Principal la juega primero (swCriterio en nucleo.js). Fallar una la suma al día siguiente. */
  const RP_INI="2026-12-10",RP_FIN="2026-12-15";
  /* 10/12: estado del repaso de hoy para la barra de Principal (nucleo.js mtBar): cuántas del repaso de hoy ya hiciste */
+ const PIND=5;
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
-  if(!A.rp[t]||A.rpv!==2){A.rpv=2;const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==3){A.rpv=3;const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
    const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
    const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
@@ -554,7 +556,9 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
       hace más que no se ven (en 6 días pasan las 22); y dentro de cada tipo, la decisión menos vista (rota su versito). */
    const TT=LGARR.filter(c=>/^t\d/.test(c.id)&&swOf(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b))).slice(0,4);
    const PIN=Object.keys(A.pin||{}).map(by).filter(c=>c&&swOf(c));
-   const L=pick.concat(ayer.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)).concat(PIN);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
+   /* 10/12 (Luca: «que los marcados aparezcan más seguido»): las marcadas salen dos veces por día (al principio y al final del repaso) durante
+      PIND días; si se fallan, vuelven a contar desde PIND. */
+   const L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
    A.rp[t]=L.map(c=>c.id);sv()}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
@@ -563,7 +567,7 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
  window.addEventListener("click",e=>{if((TAB!=11&&!PM)||!e.target.closest("#cpc"))return;/* en window (captura): corre ANTES que el 📋 de nucleo.js, que está en document *//* 7/12: también en Principal (PM), si no copiaba solo la barra de la meta */e.stopImmediatePropagation();e.preventDefault();const t=`[${PM?"Principal · decisión":"Decisiones"} · ${Q?Q.c.id+" · "+Q.c.t:"sin tarjeta"}]\n`+(V.innerText||V.textContent);const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
  V.addEventListener("click",ev=>{if(TAB!=11&&!PM)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}
   /* 10/12 (Luca: botón para repasar una elección puntual): la tarjeta queda marcada y entra al repaso de los próximos 3 días */
-  else if(b.dataset.am=="pin"){A.pin=A.pin||{};if(A.pin[Q.c.id])delete A.pin[Q.c.id];else A.pin[Q.c.id]=3;sv();b.textContent=A.pin[Q.c.id]?"📌 Marcada: vuelve en los próximos días":"📌 Repasar esto en los próximos días"}});
+  else if(b.dataset.am=="pin"){A.pin=A.pin||{};if(A.pin[Q.c.id])delete A.pin[Q.c.id];else{A.pin[Q.c.id]=PIND;const L=(A.rp||{})[TD()];if(L&&!L.includes(Q.c.id))L.unshift(Q.c.id)}sv();b.textContent=A.pin[Q.c.id]?"📌 Marcada: vuelve en los próximos días":"📌 Repasar esto en los próximos días"}});
  /* tab(): el núcleo conoce 0–9 y flash.js agrega el 10; acá se envuelve para el 11, igual que en flash.js */
  {const _tab=tab;tab=function(i){const b=$("t11");if(b)b.className="btn tab"+(i==11?" on":"");if(i!=11)return _tab(i);_tab(5);if(SWM!=3)swMode(3);/* S2 = estado de Principal (meta), como en flash.js */TAB=11;
    ["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9","t10"].forEach(j=>{const x=$(j);if(x)x.className="btn tab"});const y=$("t11");if(y)y.className="btn tab on";amOpen()};
