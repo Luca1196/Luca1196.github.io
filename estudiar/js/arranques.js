@@ -362,6 +362,13 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
    de fichas del elegidor, para que las que faltan para la meta sigan llegando (por medio de su decisión). */
 {const DEC=new Map();try{LGARR.filter(c=>!c.jus).forEach(c=>fichasDe(c).forEach(z=>{if(!DEC.has(z.id))DEC.set(z.id,c)}))}catch(e){}
  window.LGDECDE=z=>{const c=DEC.get(z.id);return c?SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t))||null:null}}
+/* 10/12 noche (Luca: «sacá las tarjetas de fichas; no me aportan nada porque no hay una única manera de escribir las cosas y solo estoy
+   chocando con eso»): en Lógica quedan las decisiones (múltiple opción), las pisaditas, los árboles de deducción y los tableaux. Las tarjetas
+   de fichas (seq/est/set/cad: pruebas, cadenas, inducción, Práctica · probar) se ocultan: no salen solas, ni como previas, ni después de una
+   decisión, y no cuentan para la meta (mtCards excluye hid). Para volver atrás: LGSINFICHAS = false. La escritura formal se repasa en el doc
+   «Lógica · Repaso de dudas» y en papel. */
+window.LGSINFICHAS=true;
+if(window.LGSINFICHAS){SWC.forEach(z=>{if(z.s=="lg"&&z.bld&&!z.arr&&!z.jus&&!z.bqx&&!/ableau/.test(z.g||""))z.hid=1});SWC.forEach(z=>{if(z.pre)z.pre=z.pre.filter(x=>!x.hid)})}
 window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c).forEach(z=>{z.hid=1;AMSINF.push(z.g)}))}catch(e){}
  const salEj=c=>{const m=/^arranque: \S+ (\d)/.exec(c.t);return m?+m[1]:0},
   salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),pool=Object.keys(SALT).filter(k=>k!=ok&&!al.includes(k)&&(SALT[k][0]==0||SALT[k][0]==ej));
@@ -534,7 +541,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   }
   /* 10/12 (Luca: «lo de hacer el ejercicio de fichas que sea luego de hacer correctamente un múltiple opción, no luego de un error»): si la
      decisión de una parte de examen salió BIEN, enseguida sale la tarjeta de fichas de esa misma parte, para escribir lo que se acaba de decidir. */
-  if(Q.bien&&PM&&!SINFICHAS(c)){const fx=fichasDe(c);if(fx.length){fx.forEach(z=>(window.AMFICS=window.AMFICS||new Set()).add(z.id));/* nucleo.js: no siguen con el resto del paquete */if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
+  if(Q.bien&&PM&&!SINFICHAS(c)&&!window.LGSINFICHAS){const fx=fichasDe(c);if(fx.length){fx.forEach(z=>(window.AMFICS=window.AMFICS||new Set()).add(z.id));/* nucleo.js: no siguen con el resto del paquete */if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
