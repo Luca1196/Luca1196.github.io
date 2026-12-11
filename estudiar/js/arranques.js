@@ -374,7 +374,12 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   /* 10/12 noche (Luca: «al elegir la salida, que aparezcan TODAS las salidas posibles del tema» (aclaró: tema = el ejercicio, Ej. 2 o Ej. 4; «siempre en el mismo orden, para la memoria
      visual: leer solo unas pocas opciones puede spoilear y no representa estar solo frente a la hoja»). Reemplaza a «solo las del ejercicio y
      3 al azar». Opciones: todas las del ejercicio (Ej. 2 o Ej. 4) y después todas las comunes, en el orden fijo de SALT. Las que también valen en esta letra (SALC[id][1]) se aceptan como correctas. */
-  salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),ks=Object.keys(SALT),KS=ks.filter(k=>ej&&SALT[k][0]==ej).concat(ks.filter(k=>SALT[k][0]==0||!ej&&SALT[k][0]));return KS.map(k=>k==ok?{t:SALT[k][1],ok:1,r:"Esa es la señal de esta letra."}:al.includes(k)?{t:SALT[k][1],ok:1,r:"También sirve acá; la solución oficial sale por: "+SALT[ok][1]+"."}:{t:SALT[k][1],r:"Esa señal no está en esta letra."})};
+  /* 11/12 (Luca: «las más usadas primero, porque tengo que buscar mucho»): las salidas del tema (Ej. 2 o Ej. 4, más las comunes) van ordenadas
+     por cuántas partes de examen de ese ejercicio salen por ahí (correcta o alternativa válida, SALC). El orden se calcula una vez desde los
+     datos y queda FIJO (memoria visual); a igual uso, el orden de SALT. */
+  SALF={},salOrd=ej=>{if(SALF[ej])return SALF[ej];const ks=Object.keys(SALT),n={};Object.keys(SALC).forEach(id=>{const c=by(id);if(!c||salEj(c)!=ej||window.LGARRFUERA&&LGARRFUERA.has(id))return;[SALC[id][0]].concat(SALC[id][1]).forEach(k=>n[k]=(n[k]||0)+1)});
+   return SALF[ej]=ks.filter(k=>k!="anterior"&&(SALT[k][0]==0||SALT[k][0]==ej||!ej))/* «parte anterior» ya no: esas tarjetas se sacaron */.sort((a,b)=>(n[b]||0)-(n[a]||0)||ks.indexOf(a)-ks.indexOf(b))},
+  salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),KS=salOrd(ej);return KS.map(k=>k==ok?{t:SALT[k][1],ok:1,r:"Esa es la señal de esta letra."}:al.includes(k)?{t:SALT[k][1],ok:1,r:"También sirve acá; la solución oficial sale por: "+SALT[ok][1]+"."}:{t:SALT[k][1],r:"Esa señal no está en esta letra."})};
  const ALGK={tipo:0,bus:"bus",cx:"cx",vf:"vf",ar:1};
  /* 9/12 (Luca: «quiero que cada una sea una respuesta para contestar: pasos × 3»): cada etapa propia con MP se juega como TRES preguntas
     seguidas: M (qué miro), P (en qué pienso), A (qué escribo). Las genéricas (tipo, antes de probar, ejemplo, veredicto, arranque) siguen
