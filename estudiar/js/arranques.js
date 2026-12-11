@@ -587,7 +587,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
       un nivel, error vuelve a 0 (sig()). Cada día: las ligadas a tipos flojos primero, después las que tocan (nunca vistas y vencidas), hasta 8.
       Se INTERCALAN: una definición cada dos tarjetas del repaso. */
    const DFT={df1:["cons","corr","sem"],df2:["cons","verif"],df3:["consist","incons","vacio"],df4:["consist","incons","vacio"],df5:["compl","nocompl","cad"],df6:["maxi","nomax","consmax","cad"],df7:["teo","cad"],df8:["consist","existe"],df9:["der","corr","sem"],df10:["verif","leer","falsa","existe"],df11:["verif","falsa","existe"],df12:["eq","falsa","todo"],df13:["eq","falsa","todo"],df14:["eq","cadeq"],df15:["cons","eq"],df16:["leer","verif"],df17:["consist","maxi"]};
-   const K=A.dfk||{},IV=[1,1,2,4,8],DFC=LGARR.filter(c=>/^df\d/.test(c.id)&&swOf(c)),toca=c=>!ult[c.id]||dd(ult[c.id])>=IV[Math.min(4,K[c.id]||0)];
+   const K=A.dfk||{},IV=[1,1,2,4,8].map((x,i)=>i?(typeof krInt=="function"?Math.min(x,krInt(i)):x):1)/* 10/12: con poco tiempo, el tope de krInt (nucleo.js) */,DFC=LGARR.filter(c=>/^df\d/.test(c.id)&&swOf(c)),toca=c=>!ult[c.id]||dd(ult[c.id])>=IV[Math.min(4,K[c.id]||0)];
    const dfF=[];FLOJ.forEach(k=>DFC.filter(c=>(DFT[c.id]||[]).includes(k)&&!dfF.includes(c)).sort((a,b)=>(K[a.id]||0)-(K[b.id]||0)).slice(0,2).forEach(c=>dfF.push(c)));
    const DFS=dfF.concat(DFC.filter(c=>!dfF.includes(c)&&toca(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:1))).slice(0,8);
    const L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),W.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}

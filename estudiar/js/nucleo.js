@@ -298,7 +298,12 @@ let SPRE=null;
    ejercicio, al empezar un paquete salen como mucho KRMAX repasos vencidos (los más atrasados primero); las nuevas no tienen tope. Una acertada antes
    de este registro (sin kr) cuenta como vencida. kDue es la ÚNICA definición de «le toca repasar». */
 const KRI=[1,2,4,8],KRMAX=4;
-function kDue(x){const r=(S2.kr||{})[x.id];if(!r)return 1e3;const d=Math.round((new Date(TD()+"T12:00:00")-new Date(r.t+"T12:00:00"))/864e5);return d>=KRI[Math.max(0,Math.min(r.n,KRI.length)-1)]?d:-1}
+/* 10/12 noche (Luca: «estamos con tiempos mucho más acotados»): el intervalo se ACHICA según los días que faltan al examen (EXAMEN_LG):
+   tope = máx(1, días que faltan ÷ 3). Con 6 días: tope 2 → 1, 2, 2, 2. Así todo vuelve al menos 2 o 3 veces antes del examen. Con más tiempo
+   (otra materia) rige 1, 2, 4, 8. krInt es la única definición del intervalo (la usan kDue y el repaso de definiciones de arranques.js). */
+const EXAMEN_LG="2026-12-16";
+function krInt(n){const f=Math.round((new Date(EXAMEN_LG+"T12:00:00")-new Date(TD()+"T12:00:00"))/864e5),cap=Math.max(1,Math.floor(f/3));return Math.min(KRI[Math.max(0,Math.min(n,KRI.length)-1)],cap)}
+function kDue(x){const r=(S2.kr||{})[x.id];if(!r)return 1e3;const d=Math.round((new Date(TD()+"T12:00:00")-new Date(r.t+"T12:00:00"))/864e5);return d>=krInt(r.n)?d:-1}
 function krRec(c,ok){const R=S2.kr||(S2.kr={});R[c.id]={n:ok?((R[c.id]||{}).n||0)+1:0,t:TD()}}
 /* 6/12 (Luca: «quiero dejar de repetir siempre esas demostraciones que no suman a la meta»): una PRUEBA de «Práctica · probar …» (lgPrbBase) entra
    en el .pre solo si todavía no está TERMINADA (mtFinC, con o sin errores) y no vuelve por repetición espaciada. Lo que se repite todos los días es su
