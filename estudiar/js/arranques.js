@@ -458,6 +458,12 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   e36:["M1 ⊨ φ1 y M1 ⊨ φ2 (parte a)"],
   e57:["Γ = {⊥}, Γ′ = ∅ cumplen ∥Γ∥ ⊆ ∥Γ′∥ (contraejemplo de la parte a)"],
   e63:["φ = ⊥, ψ = ¬⊥ cumplen φ ⊨ ψ y ψ ⊭ φ (parte a)"]};
+ /* 11/12 (Luca: «eliminar los que dependen de una parte anterior; debe ser más genérico»): fuera del repaso, del elegidor y de la meta las
+    decisiones con hipótesis de otra parte (HIP) y las que salen por «ya lo tengo de una parte anterior» (SALC). */
+ window.LGSOLOSAL=true;
+ {const DEP=new Set(Object.keys(HIP).concat(Object.keys(SALC).filter(k=>SALC[k][0]=="anterior")));DEP.forEach(k=>window.LGARRFUERA&&LGARRFUERA.add(k));
+  const T=new Set(LGARR.filter(c=>DEP.has(c.id)).map(c=>c.t)),f0=typeof LGFUERA=="function"?LGFUERA:null;if(f0)LGFUERA=c=>f0(c)||(!!c.arr&&[...T].some(t=>c.g.endsWith(" · "+t)))}
+
  /* ETAPAS EN FÓRMULAS PARA PARTES CON HIPÓTESIS (7/12, Luca sobre Jul26 4d: «sigo sin entender»; las etapas genéricas —tipo de enunciado y
     arranque de la tabla— no enseñaban la resolución, y ψ = p0 no aparecía en ninguna). En las partes que usan otras, las dos etapas son:
     ho = traducir el OBJETIVO a una fórmula (con el resultado del curso que lo traduce, y su porqué), y
@@ -509,6 +515,9 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  if(/^a\d/.test(c.id)&&!c.jus&&E.length>1){const i=E.indexOf(0);if(i>=0)E.splice(i,1)}/* 10/12: en las tarjetas de teoría (a…) el enunciado nombra el tipo: la pregunta del tipo se contestaba copiando */
  {const XPRE=["e3","e4"];if(XPRE.includes(c.id)){const xs=E.filter(k=>/^x\d$/.test(k));for(const x of xs)E.splice(E.indexOf(x),1);const i=E.indexOf("cx");E.splice(i>=0?i:E.length,0,...xs)}}/* el razonamiento va antes del ejemplo */
  if(SALC[c.id]&&!c.jus){E.unshift("sal");if(CAND[c.id])E.splice(1,0,"cand");{const i=E.indexOf("vf");if(i>=0){E.splice(i,1);E.push("vf")}}{const own=E.filter(k=>/^(A\d+|ho|hf|hg|hh|s\d|x\d)$/.test(k));own.slice(1).forEach(k=>{if(!MPON||/^A/.test(k)||!MP[c.id+":"+k])return;const i=E.indexOf(k);E.splice(i,0,"M"+k,"P"+k)})}/* 10/12: miro/pienso también en las etapas viejas (HF, SUB, XTRA), desde el segundo paso propio */{const d=SALDROP[c.id]||[];for(let i=E.length-1;i>=0;i--)if(d.includes(E[i]))E.splice(i,1)}{const m=E.find(k=>/^[AMP]\d+$/.test(k));if(m&&m[0]=="M"){const n=m.slice(1);E.splice(E.indexOf(m),1);E.splice(E.indexOf("P"+n),1)}}/* 10/12 (Luca): la salida ya decide el miro y el pienso del primer paso *//* 10/12 nota #222 (Luca: «estar en la tarjeta 2 decidiendo si es verdadera parece obsoleto»): el veredicto va siempre al final */for(const z of [0,1,"bus","cam"]){const i=E.indexOf(z);if(i>=0)E.splice(i,1)}}
+ /* 11/12 (Luca: «los MO tienen que ser sencillos y sin mucho texto, para hacer muchos; los ejercicios los hago en papel; esto es para
+    automatizar, reconocer el patrón y saber por dónde se hace»): una decisión de examen se juega SOLO con «¿Por dónde sale?». */
+ if(window.LGSOLOSAL&&SALC[c.id]&&!c.jus){E.length=0;E.push("sal")}
  Q={c,E,i:0,k:E[0],o:opts(c,E[0]),sel:null,bien:true,t0:Date.now()};window.AMQ=Q}
  /* 6/12 (Luca: «cuando se da la respuesta, que se resalte en la tabla de arranques»): la tabla sale de AMT (los mismos tipos que las opciones); al
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
@@ -565,7 +574,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19","df20","df21","df22","df23","df24","t12","t13","t26"];/* 11/12: la tabla de resultados de Th y Cons, entera *//* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
-  if(!A.rp[t]||A.rpv!==7){A.rpv=7;/* 7: 11/12, solo examen *//* 6: 11/12, fijas una vez *//* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==8){A.rpv=8;/* 8: 11/12, sin las que dependen de otra parte *//* 7: 11/12, solo examen *//* 6: 11/12, fijas una vez *//* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
    const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
    const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
@@ -594,7 +603,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    const DFS=dfF.concat(DFC.filter(c=>!dfF.includes(c)&&toca(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:1))).slice(0,14)/* 11/12: con los caminos (cm…) son 40; 14 por día para verlas todas antes del examen */;
    const PIN2=PIN.filter(c=>(A.pin||{})[c.id])/* 11/12: las marcadas por Luca salen dos veces; las fijas (LGPINFIJO, ya son 18) una vez */,L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),W.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN2);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
    const L2=[];L.forEach((c,i)=>{L2.push(c);if(i%2==1&&DFS.length)L2.push(DFS.shift())});L2.push(...DFS);
-   A.rp[t]=L2.filter(c=>c.jus||/^e\d/.test(c.id)).map(c=>c.id)/* 11/12: solo examen (e…) + teoría (df…, t…) */;sv()}
+   A.rp[t]=L2.filter(c=>(c.jus||/^e\d/.test(c.id))&&!(window.LGARRFUERA&&LGARRFUERA.has(c.id))).map(c=>c.id)/* 11/12: solo examen (e…) + teoría (df…, t…) */;sv()}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
