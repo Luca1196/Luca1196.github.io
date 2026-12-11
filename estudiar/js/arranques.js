@@ -371,8 +371,10 @@ window.LGSINFICHAS=true;
 if(window.LGSINFICHAS){SWC.forEach(z=>{if(z.s=="lg"&&z.bld&&!z.arr&&!z.jus&&!z.bqx&&!/ableau/.test(z.g||""))z.hid=1});SWC.forEach(z=>{if(z.pre)z.pre=z.pre.filter(x=>!x.hid)})}
 window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c).forEach(z=>{z.hid=1;AMSINF.push(z.g)}))}catch(e){}
  const salEj=c=>{const m=/^arranque: \S+ (\d)/.exec(c.t);return m?+m[1]:0},
-  salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),pool=Object.keys(SALT).filter(k=>k!=ok&&!al.includes(k)&&(SALT[k][0]==0||SALT[k][0]==ej));
-   return mez([{t:SALT[ok][1],ok:1,r:"Esa es la señal de esta letra."}].concat(mez(pool).slice(0,3).map(k=>({t:SALT[k][1],r:"Esa señal no está en esta letra."}))))};
+  /* 10/12 noche (Luca: «al elegir la salida, que aparezcan TODAS las salidas posibles del tema» (aclaró: tema = el ejercicio, Ej. 2 o Ej. 4; «siempre en el mismo orden, para la memoria
+     visual: leer solo unas pocas opciones puede spoilear y no representa estar solo frente a la hoja»). Reemplaza a «solo las del ejercicio y
+     3 al azar». Opciones: todas las del ejercicio (Ej. 2 o Ej. 4) y después todas las comunes, en el orden fijo de SALT. Las que también valen en esta letra (SALC[id][1]) se aceptan como correctas. */
+  salOpts=c=>{const [ok,al]=SALC[c.id],ej=salEj(c),ks=Object.keys(SALT),KS=ks.filter(k=>ej&&SALT[k][0]==ej).concat(ks.filter(k=>SALT[k][0]==0||!ej&&SALT[k][0]));return KS.map(k=>k==ok?{t:SALT[k][1],ok:1,r:"Esa es la señal de esta letra."}:al.includes(k)?{t:SALT[k][1],ok:1,r:"También sirve acá; la solución oficial sale por: "+SALT[ok][1]+"."}:{t:SALT[k][1],r:"Esa señal no está en esta letra."})};
  const ALGK={tipo:0,bus:"bus",cx:"cx",vf:"vf",ar:1};
  /* 9/12 (Luca: «quiero que cada una sea una respuesta para contestar: pasos × 3»): cada etapa propia con MP se juega como TRES preguntas
     seguidas: M (qué miro), P (en qué pienso), A (qué escribo). Las genéricas (tipo, antes de probar, ejemplo, veredicto, arranque) siguen
