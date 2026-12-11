@@ -1042,5 +1042,8 @@ var LGENMETA=c=>c.s!="lg"||(!!c.arr&&!c.jus)||/^Flashcards/.test(c.g);
 
 /* ARRANQUES DE PRUEBAS QUE NINGÚN EXAMEN USA (7/12, nota #182: «no me lo imagino; ¿de qué examen es?»): las tarjetas de arranque a… cuya prueba
    está fuera de la meta (LGFUERA) también quedan fuera: no son de examen. Siguen en la pestaña Decisiones, al final, como práctica. */
-{const AF=new Set(["a1","a8","a10","a12","a15","a16","a17","a18","a19","a21","a22","a23","a24"]),T=new Set(LGARR.filter(c=>AF.has(c.id)).map(c=>c.t)),f0=LGFUERA;
+/* 11/12 (Luca: «eliminá del repaso los ejercicios que no salgan de un examen; estos últimos días deben dedicarse solo a ejercicios de examen»):
+   TODAS las tarjetas a… (arranques de resultados del teórico) quedan fuera: ni repaso, ni elegidor, ni meta. Quedan las de examen (e…), y como
+   teoría las definiciones (df…) y pisaditas (t…). */
+{const AF=new Set(LGARR.filter(c=>/^a\d/.test(c.id)).map(c=>c.id)),T=new Set(LGARR.filter(c=>AF.has(c.id)).map(c=>c.t)),f0=LGFUERA;
  LGFUERA=c=>f0(c)||(!!c.arr&&[...T].some(t=>c.g.endsWith(" · "+t)));window.LGARRFUERA=AF}

@@ -565,7 +565,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19","df20","df21","df22","df23","df24","t12","t13","t26"];/* 11/12: la tabla de resultados de Th y Cons, entera *//* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
-  if(!A.rp[t]||A.rpv!==6){A.rpv=6;/* 6: 11/12, fijas una vez *//* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==7){A.rpv=7;/* 7: 11/12, solo examen *//* 6: 11/12, fijas una vez *//* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
    const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
    const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
@@ -594,7 +594,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    const DFS=dfF.concat(DFC.filter(c=>!dfF.includes(c)&&toca(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:1))).slice(0,8);
    const PIN2=PIN.filter(c=>(A.pin||{})[c.id])/* 11/12: las marcadas por Luca salen dos veces; las fijas (LGPINFIJO, ya son 18) una vez */,L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),W.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN2);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
    const L2=[];L.forEach((c,i)=>{L2.push(c);if(i%2==1&&DFS.length)L2.push(DFS.shift())});L2.push(...DFS);
-   A.rp[t]=L2.map(c=>c.id);sv()}
+   A.rp[t]=L2.filter(c=>c.jus||/^e\d/.test(c.id)).map(c=>c.id)/* 11/12: solo examen (e…) + teoría (df…, t…) */;sv()}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
