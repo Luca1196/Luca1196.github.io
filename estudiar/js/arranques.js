@@ -150,7 +150,7 @@
  const XTRA={
  /* 10/12 (Luca: «aplicá la charla simulada y revisá las demás»): pasos que en la charla aparecen y la tarjeta salteaba */
  e1:[["φ#φ dice…","v(φ) ≤ v(φ) en toda v: vale siempre","Cualquier número es ≤ que sí mismo.",["v(φ) < v(φ) en toda v","Es ≤, no <."],["depende de φ","v(φ) ≤ v(φ) vale para toda φ."]]],
- e3:[["(∀φ)(φ#ψ) le pide a ψ…","v(ψ) = 1 en toda v: ψ tautología","Con φ = ¬⊥ queda 1 ≤ v(ψ) en toda v.",["ψ contradicción","Con φ = ¬⊥ queda 1 ≤ 0."],["ψ = φ","ψ es una sola, para todas las φ."]]],
+ e3:[["(∀φ)(φ#ψ) le pide a ψ…","v(ψ) = 1 en toda v: ψ tautología","Con φ = ¬⊥ queda 1 ≤ v(ψ) en toda v.",["ψ contradicción","Con φ = ¬⊥ queda 1 ≤ 0."],["ψ cambia según φ (una para cada φ)","El ∃ψ va antes que el ∀φ: es UNA sola ψ para todas las φ. Que valga lo mismo que una φ tautología (los dos 1) está bien: # es ≤, y 1 ≤ 1 vale."]/* 10/12 nota #233: «ψ = φ» se leía como «mismo valor», que sí pasa cuando φ es tautología */]],
  e4:[["φ#¬φ pide…","v(φ) ≤ 1 − v(φ) en toda v: v(φ) = 0, φ contradicción","Con v(φ) = 1 quedaría 1 ≤ 0.",["φ tautología","1 ≤ 0 falla."],["ninguna φ","⊥ cumple: 0 ≤ 1."]]],
  e5:[["α = (∀x)P(f(x)) dice…","P vale en todos los f(x): en la imagen de f","Habla solo de los valores de f.",["P vale en todo el universo","Solo en lo que f alcanza."],["P(c)","c puede no ser f de nada."]],
   ["Para M ⊨ α y M ⊭ P(c), propongo…","U = {0, 1}, f constante 0, P = {0}, c = 1","La imagen de f es {0} ⊆ P y c = 1 queda fuera de P.",["P = U","Entonces P(c) vale."],["f la identidad","Entonces la imagen es todo U y P(c) vale."]]],
@@ -562,7 +562,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const PIND=5;
  /* 10/12 (notas #230 y #231): marcadas FIJAS, que salen todos los días del repaso (dos veces, como las marcadas) hasta el examen: las decisiones
     de 2P26 4a (M1 ∈ Mod(Γ)) y 4b (Cons(Γ) ⊆ Th({M1})) y las pisaditas de notación t27–t30 (Mod, Cons, Th). */
- window.LGPINFIJO=["e23","e24","t27","t28","t29","t30"];
+ window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19"];/* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
   if(!A.rp[t]||A.rpv!==5){A.rpv=5;/* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
@@ -588,7 +588,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    /* DEFINICIONES (df…, logica-examen.js) con repetición espaciada propia: nivel A.dfk[id] 0–4 → vuelve a los 1, 1, 2, 4, 8 días; acierto sube
       un nivel, error vuelve a 0 (sig()). Cada día: las ligadas a tipos flojos primero, después las que tocan (nunca vistas y vencidas), hasta 8.
       Se INTERCALAN: una definición cada dos tarjetas del repaso. */
-   const DFT={df1:["cons","corr","sem"],df2:["cons","verif"],df3:["consist","incons","vacio"],df4:["consist","incons","vacio"],df5:["compl","nocompl","cad"],df6:["maxi","nomax","consmax","cad"],df7:["teo","cad"],df8:["consist","existe"],df9:["der","corr","sem"],df10:["verif","leer","falsa","existe"],df11:["verif","falsa","existe"],df12:["eq","falsa","todo"],df13:["eq","falsa","todo"],df14:["eq","cadeq"],df15:["cons","eq"],df16:["leer","verif"],df17:["consist","maxi"]};
+   const DFT={df1:["cons","corr","sem"],df2:["cons","verif"],df3:["consist","incons","vacio"],df4:["consist","incons","vacio"],df5:["compl","nocompl","cad"],df6:["maxi","nomax","consmax","cad"],df7:["teo","cad"],df8:["consist","existe"],df9:["der","corr","sem"],df10:["verif","leer","falsa","existe"],df11:["verif","falsa","existe"],df12:["eq","falsa","todo"],df13:["eq","falsa","todo"],df14:["eq","cadeq"],df15:["cons","eq"],df16:["leer","verif"],df17:["consist","maxi"],df18:["barras","sinmod","inc","para"],df19:["barras","inc","para","modelo"]};
    const K=A.dfk||{},IV=[1,1,2,4,8].map((x,i)=>i?(typeof krInt=="function"?Math.min(x,krInt(i)):x):1)/* 10/12: con poco tiempo, el tope de krInt (nucleo.js) */,DFC=LGARR.filter(c=>/^df\d/.test(c.id)&&swOf(c)),toca=c=>!ult[c.id]||dd(ult[c.id])>=IV[Math.min(4,K[c.id]||0)];
    const dfF=[];FLOJ.forEach(k=>DFC.filter(c=>(DFT[c.id]||[]).includes(k)&&!dfF.includes(c)).sort((a,b)=>(K[a.id]||0)-(K[b.id]||0)).slice(0,2).forEach(c=>dfF.push(c)));
    const DFS=dfF.concat(DFC.filter(c=>!dfF.includes(c)&&toca(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:1))).slice(0,8);
