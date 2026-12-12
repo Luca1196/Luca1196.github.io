@@ -585,7 +585,9 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   /* 7/12 (Luca: «deben sumar solo cuando hago todos sus pasos bien; si no, vuelven en un rato con repetición espaciada»): la tarjeta queda
      TERMINADA (meta) solo si todas sus etapas salieron bien. Si no: repetición espaciada a 0 y vuelve en la misma sesión (AMRET en Principal,
      3 lugares después en la pestaña). */
-  if(!Q.bien&&PM){const w=swOf(c);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}
+  /* 12/12: en Principal, una fallada vuelve a las 3 tarjetas y, para salir del día, necesita 2 aciertos seguidos (el segundo a las 10) */
+  if(PM){const R=A.rf&&A.rf.t==TD()?A.rf:(A.rf={t:TD(),n:{},c:{}}),w=swOf(c),RC=R.c=R.c||{};RC[c.id]=(RC[c.id]||0)+1;if(RC[c.id]>4){delete R.n[c.id];SPACK.forEach((z,i)=>{if(z===w)SPACK.splice(i,1)})}/* tope: 4 repeticiones por día */else if(!Q.bien)R.n[c.id]=2;else if(R.n[c.id]>0&&--R.n[c.id]>0&&w){if(SPACK.length)SPACK.splice(Math.min(9,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}else delete R.n[c.id]}
+  if(!Q.bien&&PM&&!(A.rf&&A.rf.c&&A.rf.c[c.id]>4)){const w=swOf(c);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}
    /* 7/12 (Luca: «me parece una buena idea para que pongas en Principal»): si fallás la decisión de una parte de examen, la tarjeta de
       ejercicio (fichas) de esa misma parte sale ENSEGUIDA, para practicar justo donde está el hueco. */
    /* 7/12 16:44 (Luca: «lo dejamos para luego del miércoles»): apagado hasta el 10/12 */
@@ -619,7 +621,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const mrLd=()=>{try{MA=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){MA=null}MA=MA||{};MA.st=MA.st||{};const ids=MRC.map(x=>x.id);MA.cola=(MA.cola||[]).filter(i=>ids.includes(i));
    const nuevos=mez(ids.filter(i=>!MA.cola.includes(i)));MA.cola=MA.cola.concat(nuevos)},
   mrSv=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MA))}catch(e){}},
-  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),al=MRX[c.id][1],o=MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son los caminos de ese signo */;
+  mrNueva=id=>{const c=MRC.find(x=>x.id==(id||MA.cola[0])),al=MRX[c.id][1],o=MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son los caminos de ese signo */;
    /* 11/12 23:26 (Luca: «tiene una sola opción»): si el concepto tiene menos de 4 caminos de ese signo, se completa hasta 4 con caminos del MISMO
       signo de otros conceptos (al azar, sin repetir texto); todo se muestra en el orden del árbol */
    if(o.length<4){const vt=new Set(o.map(x=>x.wt));mez(MRALL.filter(x=>x.ck!=c.ck&&x.sy==c.sy)).forEach(x=>{if(o.length<4&&!vt.has(x.wt)){vt.add(x.wt);o.push(x)}});o.sort((a,b)=>MRALL.indexOf(a)-MRALL.indexOf(b))}
@@ -634,10 +636,25 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><p style="margin:4px 0;font-weight:600;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy=="✓"?"✓ Hay que PROBARLO (vale)":"✗ Hay que REFUTARLO (no vale)"}</p><div class="lbl" style="margin-top:6px">¿Por dónde?</div>
    <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>`}
  function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;const c=MQ.c,ok=MQ.okf(MQ.o[i]),st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
-  MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id);mrSv();
+  if(!(PM&&PMR)){MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id)}
+  else{/* 12/12: plan del día en Principal (mrDia): fallada → vuelve a las 3 tarjetas; después, para salir del día, 2 aciertos seguidos
+     (el segundo a las 10 tarjetas). Se agenda un lugar de ⚡ en SPACK y el id en MA.d.rq con su turno (MA.d.srv = tarjetas mostradas hoy). */
+   const D=MA.d,N=D.need,C=D.cnt=D.cnt||{};(MA.fl=MA.fl||{});C[c.id]=(C[c.id]||0)+1;if(C[c.id]>4){delete N[c.id];if(!ok)MA.fl[c.id]=TD()}/* tope: 4 repeticiones por día, para que una tarjeta trabada no tape al resto (vuelve primera mañana) */else if(!ok){MA.fl[c.id]=TD();N[c.id]=2;mrAgenda(c.id,3)}else if(N[c.id]>0){N[c.id]--;if(N[c.id]>0)mrAgenda(c.id,10);else delete N[c.id]}}
+  mrSv();
   if(PM&&PMR){const u=A.ult||(A.ult={});u[PMR.id]=TD();const sec=Math.min(180,Math.round((Date.now()-MQ_t0)/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(ok)d[1]++;d[2]+=sec;A.hoy[2]++;if(ok)A.hoy[1]++;
-   if(!ok){const w=swOf(PMR);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}}sv()}
+   sv()}
   mrDraw()}
+ /* PLAN DEL DÍA DE ⚡ EN PRINCIPAL (12/12, Luca: «me quedan solo 4 días para estudiar de manera intensa; mi idea es todos los días ver todas
+    las tarjetas y repetir las que me equivoco»). MA.d = {t: fecha, l: las 52 ⚡ del día en orden, rq: [[id, turno]] repeticiones agendadas,
+    need: {id: aciertos seguidos que faltan}, srv: tarjetas mostradas hoy en Principal}. Orden de l: primero las que alguna vez fallaste (peor
+    porcentaje primero), después las nunca vistas, después el resto; al azar dentro de cada grupo. Cada lugar «e…» del repaso juega mrDia():
+    la repetición que ya le toca; si no, la siguiente de l; si no, la repetición más próxima; si no, la cola general. */
+ const mrDiaArma=()=>{const t=TD();if(MA.d&&MA.d.t==t)return;const st=MA.st,rat=id=>{const x=st[id];return x&&x[1]?x[0]/x[1]:null},ids=MRC.map(x=>x.id);
+   const mal=mez(ids.filter(i=>rat(i)!=null&&rat(i)<1)).sort((a,b)=>rat(a)-rat(b)),nue=mez(ids.filter(i=>rat(i)==null)),bien=mez(ids.filter(i=>rat(i)===1));
+   MA.d={t,l:mal.concat(nue,bien),rq:[],need:{},srv:0}},
+  mrDia=()=>{const D=MA.d;D.rq.sort((a,b)=>a[1]-b[1]);if(D.rq.length&&D.rq[0][1]<=D.srv)return D.rq.shift()[0];if(D.l.length)return D.l.shift();if(D.rq.length)return D.rq.shift()[0];const x=MA.cola.shift();MA.cola.push(x);return x/* plan del día terminado: sigue rotando la cola general */},
+  mrAgenda=(id,g)=>{const D=MA.d;D.rq=D.rq.filter(x=>x[0]!=id);D.rq.push([id,D.srv+g]);const w=swOf(PMR);if(w){if(SPACK.length)SPACK.splice(Math.min(g-1,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}};
+ window.mrEstado=()=>{if(!MA)mrLd();mrDiaArma();const D=MA.d;return{faltan:D.l.length,rep:D.rq.length}};
  window.amOpen=function(){PM=false;if(PMR){PMR=null;MR=false}ld();Q=null;draw()};
  /* 6/12 (Luca: «son los de múltiple opción metidos en fichas y no suben el contador; quiero que la ventana principal muestre distintos tipos de
     tarjetas, no que adapte todas a fichas»): en Principal, una tarjeta de decisión (c.arr) se juega en SU formato, múltiple opción, con la misma
@@ -655,43 +672,24 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19","df20","df21","df22","df23","df24","t12","t13","t26"];/* 11/12: la tabla de resultados de Th y Cons, entera *//* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
-  if(!A.rp[t]||A.rpv!==9){A.rpv=9;/* 8: 11/12, sin las que dependen de otra parte *//* 7: 11/12, solo examen *//* 6: 11/12, fijas una vez *//* 5: 10/12 noche, definiciones intercaladas y tipos flojos *//* 4: 10/12 noche, entran las fijas (LGPINFIJO) */const ult=A.ult||{},fl=A.fl||{},G={},F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
-   LGARR.filter(c=>!c.jus&&!fuera(c.id)&&swOf(c)).forEach(c=>{const k=ST0[c.id]||TP(c)[0];(G[k]=G[k]||[]).push(c)});
-   const rat=c=>{const x=A.st[c.id]||[0,0];return x[1]?x[0]/x[1]:0};
-   const pick=Object.keys(G).map(k=>G[k].slice().sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b)))[0]);
-   const ayer=Object.keys(fl).filter(id=>fl[id]<t&&fl[id]>=RP_INI.replace("10","09")).map(by).filter(c=>c&&!pick.includes(c));
-   /* 10/12 (Luca: «que repase todos los recursos, versitos y pisaditas, y no vea siempre el mismo»): cada día 4 pisaditas teóricas, las que
-      hace más que no se ven (en 6 días pasan las 22); y dentro de cada tipo, la decisión menos vista (rota su versito). */
-   const TT=LGARR.filter(c=>/^t\d/.test(c.id)&&swOf(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:(ult[a.id]||"")>(ult[b.id]||"")?1:rat(a)-rat(b))).slice(0,4);
-   const PIN=[...new Set(Object.keys(A.pin||{}).concat(window.LGPINFIJO||[]))].map(by).filter(c=>c&&swOf(c));
-   /* 10/12 (Luca: «que los marcados aparezcan más seguido»): las marcadas salen dos veces por día (al principio y al final del repaso) durante
-      PIND días; si se fallan, vuelven a contar desde PIND. */
-   /* 10/12 noche (Luca: «un algoritmo que detecte cuando un tema anda flojo e insista con los ejercicios y definiciones de ese tipo»):
-      TIPO FLOJO = tipo de salida (ST0/TP, los mismos grupos de arriba) con acierto < 70 % en 2 o más intentos, o con un error en los últimos
-      2 días. Puntaje = (1 − acierto) + 0,3 por error reciente; entran los 3 más flojos. De cada uno: 2 decisiones más de ese tipo (las menos
-      vistas, que no estén ya) y 2 definiciones ligadas a ese tipo (DFT), aunque no les toque. */
-   const tipo=c=>ST0[c.id]||TP(c)[0],dd=d=>(Date.parse(t)-Date.parse(d))/864e5,TS={};
-   LGARR.filter(c=>!c.jus&&!fuera(c.id)).forEach(c=>{const k=tipo(c),x=A.st[c.id];const T0=TS[k]||(TS[k]={b:0,n:0,r:0});if(x){T0.b+=x[0];T0.n+=x[1]}if(fl[c.id]&&dd(fl[c.id])<=2)T0.r++});
-   const FLOJ=Object.keys(TS).map(k=>{const x=TS[k],rate=x.n?x.b/x.n:1;return[k,(1-rate)+0.3*x.r,x.n>=2&&rate<0.7||x.r>0]}).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
-   A.flojos=FLOJ;
-   const W=[];FLOJ.forEach(k=>{(G[k]||[]).filter(c=>!pick.includes(c)&&!ayer.includes(c)).sort((a,b)=>((ult[a.id]||"")<(ult[b.id]||"")?-1:1)).slice(0,2).forEach(c=>W.push(c))});
-   /* DEFINICIONES (df…, logica-examen.js) con repetición espaciada propia: nivel A.dfk[id] 0–4 → vuelve a los 1, 1, 2, 4, 8 días; acierto sube
-      un nivel, error vuelve a 0 (sig()). Cada día: las ligadas a tipos flojos primero, después las que tocan (nunca vistas y vencidas), hasta 8.
-      Se INTERCALAN: una definición cada dos tarjetas del repaso. */
-   const DFT={df1:["cons","corr","sem"],df2:["cons","verif"],df3:["consist","incons","vacio"],df4:["consist","incons","vacio"],df5:["compl","nocompl","cad"],df6:["maxi","nomax","consmax","cad"],df7:["teo","cad"],df8:["consist","existe"],df9:["der","corr","sem"],df10:["verif","leer","falsa","existe"],df11:["verif","falsa","existe"],df12:["eq","falsa","todo"],df13:["eq","falsa","todo"],df14:["eq","cadeq"],df15:["cons","eq"],df16:["leer","verif"],df17:["consist","maxi"],df18:["barras","sinmod","inc","para"],df19:["barras","inc","para","modelo"],df20:["teoria","maxq","cons"],df21:["teoria","barras"],df22:["barras","maxq"],df23:["maxq","unica"],df24:["maxq","consmax"],cm1:["maxq","unica"],cm2:["maxq","teoria"],cm3:["maxi","maxq"],cm4:["maxi","maxq"],cm5:["maxq","sinmod"],cm6:["maxi","unica"],cm7:["unica"],cm8:["unica"],cm9:["unica","sinmod"],cm10:["modelo","anterior"],cm11:["modelo"],cm12:["sinmod"],cm13:["teoria"],cm14:["teoria"],cm15:["cons","vcual"],cm16:["vcual","cadeq"]};
-   const K=A.dfk||{},IV=[1,1,2,4,8].map((x,i)=>i?(typeof krInt=="function"?Math.min(x,krInt(i)):x):1)/* 10/12: con poco tiempo, el tope de krInt (nucleo.js) */,DFC=mezcla(LGARR.filter(c=>/^df\d/.test(c.id)&&swOf(c)),LGARR.filter(c=>/^(cm|an)\d/.test(c.id)&&swOf(c)))/* 11/12: caminos (cm…) y anotaciones de cuantificadores (an…) sin examen (cm…) con las definiciones */,toca=c=>!ult[c.id]||dd(ult[c.id])>=IV[Math.min(4,K[c.id]||0)];
-   const dfF=[];FLOJ.forEach(k=>DFC.filter(c=>(DFT[c.id]||[]).includes(k)&&!dfF.includes(c)).sort((a,b)=>(K[a.id]||0)-(K[b.id]||0)).slice(0,2).forEach(c=>dfF.push(c)));
-   const DFS=dfF.concat(DFC.filter(c=>!dfF.includes(c)&&toca(c)).sort((a,b)=>{const k=c=>(ult[c.id]||"")+(/^an\d/.test(c.id)?"0":"1");return k(a)<k(b)?-1:1})).slice(0,14)/* 11/12: las anotaciones nuevas (an…) primero, Luca las pidió *//* 11/12: con los caminos (cm…) son 40; 14 por día para verlas todas antes del examen */;
-   const PIN2=PIN.filter(c=>(A.pin||{})[c.id])/* 11/12: las marcadas por Luca salen dos veces; las fijas (LGPINFIJO, ya son 18) una vez */,L=PIN.concat(pick.concat(ayer.filter(c=>!TT.includes(c)),W.filter(c=>!TT.includes(c)),TT).filter(c=>!PIN.includes(c)),PIN2);for(let i=L.length-1;i>0;i--){const j=(i*7+t.length*3)%(i+1);[L[i],L[j]]=[L[j],L[i]]}
-   const L2=[];L.forEach((c,i)=>{L2.push(c);if(i%2==1&&DFS.length)L2.push(DFS.shift())});L2.push(...DFS);
-   A.rp[t]=L2.filter(c=>(c.jus||/^e\d/.test(c.id))&&!(window.LGARRFUERA&&LGARRFUERA.has(c.id))).map(c=>c.id)/* 11/12: solo examen (e…) + teoría (df…, t…) */;sv()}
+  /* 12/12 (Luca: «me quedan 4 días; todos los días ver TODAS las tarjetas y repetir las que me equivoco»): rpv 10 reemplaza la selección
+     por tipos, flojos y fijas (rpv 9, ver historial en git). Cada día: TODAS las de teoría (df, cm, an, t: 80) y un lugar «e…» por cada ⚡
+     (52; mrDia elige cuál), intercaladas 1 a 1. Teoría: primero las falladas alguna vez (peor % primero), después las nunca vistas, después
+     el resto. Las falladas se repiten en el día (sig: a las 3 y a las 10 tarjetas; ⚡: mrElegir). */
+  if(!A.rp[t]||A.rpv!==10){A.rpv=10;const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+   const rat=c=>{const x=A.st[c.id];return x&&x[1]?x[0]/x[1]:null};
+   const TH=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&swOf(c)&&!fuera(c.id)),
+    th=mez(TH.filter(c=>rat(c)!=null&&rat(c)<1)).sort((a,b)=>rat(a)-rat(b)).concat(mez(TH.filter(c=>rat(c)==null)),mez(TH.filter(c=>rat(c)===1)));
+   const E=LGARR.filter(c=>/^e\d/.test(c.id)&&swOf(c)),SL=E.filter(c=>!fuera(c.id)).concat(E.filter(c=>fuera(c.id))).slice(0,MRC.length);
+   const L=[];for(let i=0;i<Math.max(th.length,SL.length);i++){if(i<SL.length)L.push(SL[i]);if(i<th.length)L.push(th[i])}
+   A.rp[t]=L.map(c=>c.id);sv()}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;
   /* 11/12 23:35 (Luca: «en otra sesión hicimos una versión rápida de los múltiple opción, que es lo que estábamos buscando; quiero que esos
      sean los MO que salgan en Principal»): en Principal, cada lugar del repaso que era una decisión de examen (e…) se juega como una tarjeta de
      ⚡ Métodos rápidos (la siguiente de su cola «mr1»). Las definiciones, caminos, anotaciones y pisaditas (df, cm, an, t) siguen como estaban.
      El lugar cuenta como hecho en el repaso del día (A.ult); si sale mal, vuelve otro rápido 3 tarjetas después. En Decisiones no cambia nada. */
-  if(/^e\d/.test(c.id)&&MRC.length){PMR=c;MR=true;mrLd();MQ=null;MQ_t0=Date.now();mrDraw();return true}
+  mrLd();mrDiaArma();MA.d.srv++;mrSv();if(/^e\d/.test(c.id)&&MRC.length){PMR=c;MR=true;MQ=null;mrNueva(mrDia());MQ_t0=Date.now();mrDraw();return true}
   nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});
