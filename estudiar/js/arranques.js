@@ -333,21 +333,25 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
  /* 11/12 (Luca: «la última categoría es genérica y me confunde»): se eliminó «Forma del enunciado». Un concepto dice DE QUÉ trata
     el ejercicio, nunca cómo está escrito (para todo / existe / único): eso va en los caminos ✓/✗ de cada concepto. Lo de estructuras
     pasó a «Estructuras»; ⊨ entre fórmulas, existe completo/teoría/consistente, no existe maximal y el # a su concepto. */
- const TREE=[["max","Γ consistente maximal",[["mv","✓","Γ = las φ que una v hace 1: teorema"],["mth","✓","Th de una sola M: es maximal"],["mcons","✓","Cons(Δ): Δ consistente y completo"],["mteo","✓","ya es teoría: falta consistente y completo"],["mdef","✓","por definición: agregar algo choca"],["mcont","✓","contiene un maximal y es consistente"],["minc","✗","deriva ⊥: inconsistente"],["mdentro","✗","estrictamente dentro de un consistente"],["msigma","✗","una σ que no decide"],["mnoteo","✗","no es teoría: deriva algo que no está"],["msup","✗","no existe: supongo uno y choco"]]],
-  ["comp","Γ completo",[["cv","✓","una sola valuación (existe y es única)"],["cmax","✓","es maximal"],["cth","✓","Th de una sola M"],["cdef","✓","φ cualquiera: Γ ⊢ φ o Γ ⊢ ¬φ"],["cej","✓","existe: doy un ejemplo típico"],["c2m","✗","dos modelos que difieren en una σ"],["cinc","✗","deriva ⊥: inconsistente"]]],
-  ["cons","Γ consistente o inconsistente",[["kmod","✓","doy un modelo"],["kdentro","✓","está dentro de un consistente"],["kmas","✓","Γ más φ consistente ⇔ Γ ⊬ ¬φ"],["kej","✓","existe: doy un ejemplo típico"],["kbot","✗","derivo ⊥"],["ksin","✗","sin modelos: supongo uno y choco"],["kphi","✗","contiene φ y ¬φ"]]],
-  ["teo","Γ teoría",[["tcons","✓","es Cons(Δ) o Th(K)"],["tmax","✓","es maximal"],["tdef","✓","Γ ⊢ φ ⇒ φ ∈ Γ"],["tej","✓","existe: doy un ejemplo típico"],["tno","✗","deriva algo que no está"]]],
-  ["conseq","Γ ⊨ φ, φ ∈ Th(K)",[["smod","✓","sea M ⊨ Γ cualquiera, llego a M ⊨ φ"],["sder","✓","derivo Γ ⊢ φ (completitud)"],["svac","✓","Γ sin modelos: vale vacuamente"],["scontra","✗","una M (de Γ o de K) donde φ falla"],["styp","✗","fórmulas típicas que la rompen (p0, ⊥, ¬⊥)"]]],
-  ["taut","⊨ φ o α eq β",[["vcual","✓","v cualquiera, por casos"],["vcad","✓","cadena de equivalencias de 2.4.5"],["vder","✓","derivo ⊢ φ"],["vtes","✓","existe: una φ típica de testigo (⊥, ¬⊥)"],["v0","✗","una v o φ típica que la rompe"]]],
-  ["inc","Inclusiones e igualdades",[["iuno","✓","tomo uno y lo llevo al otro lado"],["ibar","✓","menos modelos, más consecuencias"],["ith","✓","Cons(Γ) = Th(Mod(Γ))"],["isig","✗","una σ que está en un lado solo"]]],
-  ["estr","Estructuras",[["edar","✓","dé una: leo cada fórmula en palabras y la armo"],["euni","✓","única: supongo otra y choco"],["eM","✓","M concreta: evalúo cada fórmula"],["etoda","✓","toda M: M cualquiera, por casos del conectivo"],["echica","✗","universo chico: pruebo todas las F y ninguna sirve"],["enoexi","✗","no existe M: supongo una y choco con la tabla"]]]];
+ /* 11/12 22:54 (Luca: «teníamos un sistema para las opciones del MO basadas en un árbol de decisiones que está en el documento de repaso;
+    aplicalo como está»): TREE es COPIA TEXTUAL del árbol «Árbol de caminos completo» del doc «Lógica · Repaso de dudas» (mismos conceptos,
+    mismo orden, mismos textos «condición → método», ✓ probar · ✗ refutar). Si el árbol del doc cambia, se copia acá tal cual; las claves
+    (mv, cv…) son fijas para MAPT y el progreso. */
+ const TREE=[["max","Γ consistente maximal",[["mv","✓","Γ = las φ que una v hace 1 → teorema directo"],["mth","✓","Γ = Th de una sola M → es maximal"],["mcons","✓","Γ = Cons(Δ) → Δ consistente y completo"],["mteo","✓","Γ ya es teoría → falta consistente y completo"],["mdef","✓","Por definición → consistente, y agregar φ ∉ Γ da inconsistente"],["mcont","✓","Contiene un maximal y es consistente → es ese maximal"],["minc","✗","Deriva ⊥ → inconsistente"],["mdentro","✗","Está estrictamente dentro de un consistente"],["msigma","✗","Una σ que no decide (no es completo)"],["mnoteo","✗","No es teoría: deriva algo que no está"],["msup","✗","No existe uno así → supongo uno y choco"]]],
+  ["comp","Γ completo",[["cv","✓","Una sola valuación: existe y es única"],["cmax","✓","Γ es maximal → completo"],["cth","✓","Γ = Th de una sola M → M decide toda σ"],["cdef","✓","Por definición → φ cualquiera: Γ ⊢ φ o Γ ⊢ ¬φ"],["cej","✓","Existe uno → doy un ejemplo típico"],["c2m","✗","Dos modelos que difieren en una σ"],["cinc","✗","Deriva ⊥ → inconsistente"]]],
+  ["cons","Γ consistente",[["kmod","✓","Doy un modelo"],["kdentro","✓","Está dentro de un consistente"],["kmas","✓","Agregar φ: Γ más φ consistente ⇔ Γ ⊬ ¬φ"],["kej","✓","Existe uno → doy un ejemplo típico"],["kbot","✗","Derivo ⊥"],["ksin","✗","Sin modelos: supongo uno y choco"],["kphi","✗","Contiene φ y ¬φ, o un inconsistente"],["ksub","✗","Su subconjunto o sus modelos no alcanzan (∥Γ∥ ⊆ ∥Γ′∥)"]]],
+  ["teo","Γ teoría",[["tcons","✓","Es Cons(Δ) o Th(K) → siempre"],["tmax","✓","Es maximal → teoría"],["tdef","✓","Por definición → Γ ⊢ φ ⇒ φ ∈ Γ"],["tej","✓","Existe una → doy un ejemplo típico"],["tno","✗","Deriva algo que no está (p0 ∧ p1)"]]],
+  ["conseq","Γ ⊨ φ, φ ∈ Th(K)",[["smod","✓","Sea M ⊨ Γ cualquiera → llego a M ⊨ φ"],["sder","✓","Derivo Γ ⊢ φ → completitud"],["svac","✓","Γ sin modelos → vale vacuamente"],["sant","✓","Ya lo tengo de una parte anterior"],["scontra","✗","Una M (de Γ o de K) donde φ falla"],["styp","✗","Fórmulas típicas que la rompen (p0, ⊥, ¬⊥)"]]],
+  ["taut","⊨ φ y α eq β (también definiciones nuevas como #)",[["vcual","✓","v cualquiera, por casos"],["vcad","✓","Cadena de equivalencias de 2.4.5"],["vder","✓","Derivo ⊢ φ → completitud"],["vtes","✓","Existe una → φ típica de testigo (⊥, ¬⊥)"],["v0","✗","Una v o φ típica que la rompe"]]],
+  ["inc","Inclusiones e igualdades (Mod, Cons, Th)",[["iuno","✓","Tomo uno de un lado y lo llevo al otro"],["ibar","✓","Menos modelos, más consecuencias (∥Γ∥ ⊆ ∥Γ′∥)"],["ith","✓","Cons(Γ) = Th(Mod(Γ)) y Mod(Γ) = K"],["isig","✗","Una σ que está en un lado solo"]]],
+  ["estr","Estructuras (primer orden)",[["edar","✓","Dé una → leo cada fórmula en palabras y la armo"],["euni","✓","Única → supongo otra y choco"],["eM","✓","M concreta → evalúo cada fórmula"],["etoda","✓","Toda M → M cualquiera, por casos del conectivo"],["echica","✗","Universo chico → pruebo todas las F y ninguna sirve"],["enoexi","✗","No existe M → supongo una y choco con la tabla"]]]];
  const MAPT={e1:["taut","vcual"],e2:["taut","v0"],e3:["taut","vtes"],e4:["taut","vtes"],e5:["conseq","scontra"],e6:["estr","edar",["cons/kmod"]],e7:["max","msigma"],e8:["taut","vcad"],e9:["cons","kmod"],
   e10:["conseq","sder",["conseq/smod","conseq/svac"]],e11:["max","mv"],e12:["cons","kmod"],e13:["comp","cv"],e14:["max","mcons"],e15:["taut","vcual"],e16:["taut","vcad"],e17:["comp","cej"],e18:["cons","kej"],e19:["max","minc"],
   e20:["estr","edar"],e21:["estr","edar"],e22:["estr","edar"],e23:["estr","eM"],e24:["inc","iuno",["conseq/smod"]],e25:["conseq","scontra"],e26:["inc","isig"],e27:["max","mdentro"],
   e28:["estr","enoexi"],e29:["estr","etoda"],e30:["estr","edar"],e31:["estr","echica"],e32:["estr","edar"],e33:["estr","echica"],e34:["estr","edar"],e35:["estr","edar"],e36:["estr","euni"],
   e38:["inc","ith"],e39:["conseq","scontra"],e40:["max","msigma"],e41:["cons","kmod"],e42:["max","msigma"],e43:["inc","iuno",["conseq/sder"]],e44:["cons","kmod",["estr/edar"]],e45:["estr","edar"],e46:["max","msigma"],
   e47:["comp","c2m"],e48:["cons","kdentro"],e49:["comp","cv",["comp/cej"]],e50:["comp","cv"],e51:["max","mnoteo"],e52:["max","msup"],e53:["teo","tej",["comp/cej"]],e54:["teo","tej",["comp/cej"]],
-  e55:["inc","isig",["inc/ibar"]],e56:["inc","ibar"],e57:["cons","kdentro"],e58:["comp","cv"],e59:["conseq","styp"],e60:["conseq","smod"],e61:["conseq","styp"],e62:["conseq","smod"],e63:["conseq","styp"],
+  e55:["inc","isig",["inc/ibar"]],e56:["inc","ibar"],e57:["cons","ksub"]/* 11/12: el árbol del doc lo ubica en ✗ «sus modelos no alcanzan» */,e58:["comp","cv"],e59:["conseq","styp"],e60:["conseq","sant",["conseq/smod"]]/* 11/12: árbol del doc: «ya lo tengo de una parte anterior» */,e61:["conseq","styp"],e62:["conseq","smod"],e63:["conseq","styp"],
   e64:["conseq","styp"],e65:["conseq","styp"],e66:["conseq","scontra",["conseq/styp"]],e67:["conseq","styp"],e68:["conseq","scontra"],e69:["conseq","smod"],e70:["cons","ksin"],e71:["taut","vcual"],e72:["conseq","scontra"],e73:["taut","vcual"],e74:["conseq","smod"]};
  const treeOpts=(c,k)=>{const m=MAPT[c.id],al=(m[2]||[]).map(x=>x.split("/"));if(k=="qc")return TREE.map(([ck,cn])=>ck==m[0]?{t:cn,ok:1,r:"Eso es lo que te piden."}:al.some(a=>a[0]==ck)?{t:cn,ok:1,r:"También sirve; el árbol lo ubica en: "+TREE.find(z=>z[0]==m[0])[1]+"."}:{t:cn,r:"Lo que te piden es: "+TREE.find(z=>z[0]==m[0])[1]+"."});
   const T0=TREE.find(z=>z[0]==m[0]),okt=T0[2].find(z=>z[0]==m[1]);return T0[2].map(([wk,sy,wt])=>wk==m[1]?{t:sy+" "+wt,ok:1,r:"Ese es el camino."}:al.some(a=>a[0]==m[0]&&a[1]==wk)?{t:sy+" "+wt,ok:1,r:"También sirve; la solución usa: "+okt[2]+"."}:{t:sy+" "+wt,r:"Acá va: "+okt[1]+" "+okt[2]+"."})};
@@ -594,36 +598,30 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
   A.cola.shift();if(!Q.bien)A.cola.splice(Math.min(3,A.cola.length),0,c.id);sv();Q=null;draw()}
  /* ⚡ MÉTODOS RÁPIDOS (11/12, Luca: «hay ejercicios de múltiple opción con demasiado texto; lo que quiero es repasar rápidamente qué
-    metodología se usa en cada tipo de ejercicio»; eligió «tipo → método puro»). Sin enunciado ni letra: la tarjeta dice solo QUÉ te piden
-    (un concepto del árbol TREE y si hay que probar que sí ✓ o que no ✗) y se elige UN camino entre 4 cortos.
-    - Una tarjeta por camino de TREE (los mismos textos del árbol y del doc «Repaso de dudas»: no se duplican datos).
-    - Distractores tentadores: primero caminos del MISMO concepto con el signo opuesto (probar vs refutar), después de otros conceptos con el
-      mismo signo. Nunca se ofrece como incorrecto otro camino válido del mismo concepto y signo.
-    - Al responder: ✓/✗ y la lista completa de caminos de ese concepto y signo (es lo que se repasa).
+    metodología se usa en cada tipo de ejercicio»; eligió «tipo → método puro»). 11/12 22:54 (Luca: «aplicá el árbol del doc como está en el MO»):
+    la tarjeta y sus opciones salen TAL CUAL del árbol TREE (copia del doc «Repaso de dudas»):
+    - Una tarjeta por camino del árbol que tiene «condición → método». Se muestra el concepto, ✓ probar / ✗ refutar y la condición.
+    - Opciones: TODOS los caminos de ese concepto, en el orden del árbol, con su ✓/✗ y solo la parte del método (lo que va después de «→»;
+      los caminos sin «→» van enteros). Sin mezclar ni traer caminos de otros conceptos.
+    - Al responder: ✓/✗ y el camino completo «condición → método».
     - Cola sin fechas: bien → al final; mal → 3 lugares más adelante (Luca prefiere no repetir enseguida). Estado en localStorage «mr1»
       ({cola, st: {id: [bien, intentos]}}), sincronizado (KEYS de sync.js). No toca la meta ni la repetición espaciada de Principal. */
  let MR=false,MQ=null;const MKEY="mr1";let MA=null;
- const MRC=[];TREE.forEach(([ck,cn,W])=>W.forEach(([wk,sy,wt])=>MRC.push({id:ck+"/"+wk,ck,cn,sy,wt})));
+ const MRALL=[];TREE.forEach(([ck,cn,W])=>W.forEach(([wk,sy,wt])=>{const k=wt.indexOf(" → ");MRALL.push({id:ck+"/"+wk,ck,cn,sy,wt,cond:k<0?null:wt.slice(0,k),met:k<0?wt:wt.slice(k+3)})}));
+ const MRC=MRALL.filter(x=>x.cond);
  const mrLd=()=>{try{MA=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){MA=null}MA=MA||{};MA.st=MA.st||{};const ids=MRC.map(x=>x.id);MA.cola=(MA.cola||[]).filter(i=>ids.includes(i));
    const nuevos=mez(ids.filter(i=>!MA.cola.includes(i)));MA.cola=MA.cola.concat(nuevos)},
   mrSv=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MA))}catch(e){}},
-  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),val=new Set(MRC.filter(x=>x.ck==c.ck&&x.sy==c.sy).map(x=>x.wt))/* el mismo texto puede estar en dos conceptos (ej. «deriva ⊥: inconsistente»): si vale acá, nunca es distractor */,op=MRC.filter(x=>x.ck==c.ck&&x.sy!=c.sy&&!val.has(x.wt)),ot=mez(MRC.filter(x=>x.ck!=c.ck&&x.sy==c.sy&&!val.has(x.wt)));
-   const d=mez(op.slice()).slice(0,2);for(const x of ot){if(d.length>=3)break;if(!d.some(y=>y.wt==x.wt))d.push(x)}
-   MQ={c,o:mez([c].concat(d)),sel:null}};
- /* El signo dicho en palabras de cada concepto: en «Γ consistente o inconsistente», «probar que NO» era ambiguo */
- const MRSG={max:["SÍ es maximal","NO es maximal"],comp:["SÍ es completo","NO es completo"],cons:["es consistente","es INconsistente"],teo:["SÍ es teoría","NO es teoría"],
-  conseq:["Γ ⊨ φ (vale)","Γ ⊭ φ (no vale)"],taut:["SÍ vale","NO vale"],inc:["SÍ vale","NO vale"],estr:["existe o se cumple","NO existe o no se cumple"]},
-  mrSg=x=>{const z=MRSG[x.ck]||["SÍ","NO"];return x.sy=="✓"?"✓ probar que "+z[0]:"✗ probar que "+z[1]};
- function mrDraw(){if(!MQ)mrNueva();const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]),sg=mrSg(c);
-  const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c)cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}">${esc(o.wt)}</button>`}).join("");
-  let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=s===c,lis=MRC.filter(x=>x.ck==c.ck&&x.sy==c.sy);
-   fb=`<div class="card" style="margin-top:8px"><b>${ok?"✓ Bien.":"✗ No."}</b>${ok?"":` «${esc(s.wt)}» es de: ${esc(s.cn)} · ${esc(mrSg(s))}.`}
-    <div class="lbl" style="margin-top:6px">Caminos para ${esc(c.cn)} · ${sg}</div><ul style="margin:2px 0 0 18px;padding:0">${lis.map(x=>`<li${x===c?' style="font-weight:600"':""}>${esc(x.wt)}</li>`).join("")}</ul></div>
+  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]);MQ={c,o:MRALL.filter(x=>x.ck==c.ck),sel:null}};
+ function mrDraw(){if(!MQ)mrNueva();const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
+  const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c)cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.met)}</button>`}).join("");
+  let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=s===c;
+   fb=`<div class="card" style="margin-top:8px"><b>${ok?"✓ Bien.":"✗ No."}</b> ${c.sy} ${esc(c.wt)}${ok||!s.cond?"":`<br><span class="mut">La tuya: ${s.sy} ${esc(s.wt)}</span>`}</div>
     <button class="btn pri big" data-am="mrsig" style="margin-top:8px">Siguiente</button>`}
   V.innerHTML=`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div>
    <button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button></div>
-   <div class="card"><div class="lbl">Te piden</div><h2 style="margin:4px 0">${esc(c.cn)}</h2><p style="margin:2px 0;font-weight:600">${sg}</p>
-   <div class="lbl" style="margin-top:8px">¿Por dónde?</div><div class="col">${bt}</div>${fb}</div>`}
+   <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${c.sy} ${esc(c.cond)} → ¿?</h2><p class="mut" style="margin:0;font-size:13px">✓ probar · ✗ refutar</p>
+   <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>`}
  function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;const c=MQ.c,ok=MQ.o[i]===c,st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
   MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id);mrSv();mrDraw()}
  window.amOpen=function(){PM=false;ld();Q=null;draw()};
