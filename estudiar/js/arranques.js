@@ -679,7 +679,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
      por tipos, flojos y fijas (rpv 9, ver historial en git). Cada día: TODAS las de teoría (df, cm, an, t: 80) y un lugar «e…» por cada ⚡
      (52; mrDia elige cuál), intercaladas 1 a 1. Teoría: primero las falladas alguna vez (peor % primero), después las nunca vistas, después
      el resto. Las falladas se repiten en el día (sig: a las 3 y a las 10 tarjetas; ⚡: mrElegir). */
-  if(!A.rp[t]||A.rpv!==12){A.rpv=12;/* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==13){A.rpv=13;/* 13: 12/12, t31–t41 del Práctico 5 *//* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    const rat=c=>{const x=A.st[c.id];return x&&x[1]?x[0]/x[1]:null};
    const TH=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&swOf(c)&&!fuera(c.id)),
     th=mez(TH.filter(c=>rat(c)!=null&&rat(c)<1)).sort((a,b)=>rat(a)-rat(b)).concat(mez(TH.filter(c=>rat(c)==null)),mez(TH.filter(c=>rat(c)===1)));
