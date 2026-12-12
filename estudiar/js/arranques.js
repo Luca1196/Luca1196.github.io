@@ -669,14 +669,14 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const PIND=5;
  /* 10/12 (notas #230 y #231): marcadas FIJAS, que salen todos los días del repaso (dos veces, como las marcadas) hasta el examen: las decisiones
     de 2P26 4a (M1 ∈ Mod(Γ)) y 4b (Cons(Γ) ⊆ Th({M1})) y las pisaditas de notación t27–t30 (Mod, Cons, Th). */
- window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19","df20","df21","df22","df23","df24","t12","t13","t26"];/* 11/12: la tabla de resultados de Th y Cons, entera *//* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
+ window.LGPINFIJO=["e23","e24","t27","t28","t29","t30","df18","df19","df20","df21","df22","t13"];/* 11/12: la tabla de resultados de Th y Cons, entera *//* 10/12 nota #232: ∥{⊥}∥ = ∅ y ∥∅∥ = todas, fijas */
  window.amRepasoEstado=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;window.amRepaso();const L=A.rp[t]||[],u=A.ult||{};return{n:L.length,hechas:L.filter(id=>u[id]==t).length,nuevas:LGARR.filter(c=>!c.jus&&/^e/.test(c.id)&&!A.st[c.id]).length}};
  window.amRepaso=()=>{const t=TD();if(t<RP_INI||t>RP_FIN)return null;ld();A.rp=A.rp||{};
   /* 12/12 (Luca: «me quedan 4 días; todos los días ver TODAS las tarjetas y repetir las que me equivoco»): rpv 10 reemplaza la selección
      por tipos, flojos y fijas (rpv 9, ver historial en git). Cada día: TODAS las de teoría (df, cm, an, t: 80) y un lugar «e…» por cada ⚡
      (52; mrDia elige cuál), intercaladas 1 a 1. Teoría: primero las falladas alguna vez (peor % primero), después las nunca vistas, después
      el resto. Las falladas se repiten en el día (sig: a las 3 y a las 10 tarjetas; ⚡: mrElegir). */
-  if(!A.rp[t]||A.rpv!==10){A.rpv=10;const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==11){A.rpv=11;/* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    const rat=c=>{const x=A.st[c.id];return x&&x[1]?x[0]/x[1]:null};
    const TH=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&swOf(c)&&!fuera(c.id)),
     th=mez(TH.filter(c=>rat(c)!=null&&rat(c)<1)).sort((a,b)=>rat(a)-rat(b)).concat(mez(TH.filter(c=>rat(c)==null)),mez(TH.filter(c=>rat(c)===1)));

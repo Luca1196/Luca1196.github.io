@@ -1060,6 +1060,19 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
  ["Cuál par de reglas lleva «libre para» y cuál «∉ FV»:","E∀ e I∃: libre para · E∃ e I∀: ∉ FV","Las que ponen un término (E∀, I∃) piden «t libre para x»; las que usan x como cualquiera (E∃, I∀) piden x ∉ FV.",["E∀ e I∀: libre para · E∃ e I∃: ∉ FV","No va por cuantificador: va por si se pone un término o una variable cualquiera."],["las cuatro: libre para","E∃ e I∀ piden que x no esté libre."]]];
  AN.forEach(([q,ok,r,w1,w2],i)=>LGARR.push({id:"an"+(i+1),k:"seq",jus:1,t:"decisión: Teórico · anotación "+(i+1)+" · "+q,p:"Anotación: "+q,mo:1,sl:["",[ok,r,"anotación",w1,w2]]}))}
 
+/* BORRADAS POR SOLAPAMIENTO (12/12, Luca: «hay tarjetas de las que no son métodos rápidos que se solapan en contenido; si sobra hay que
+   borrarlo»). Criterio: se borra una tarjeta de teoría si su respuesta es la misma idea que una línea del árbol de caminos (ya la entrena
+   ⚡ Métodos rápidos) o que otra tarjeta de teoría. Quedan las definiciones, la notación, los resultados que no son caminos, los errores de
+   dirección (t2, t3) y las anotaciones.
+   - cm1–cm16: cada una es un camino del árbol (Th de una M, falta consistente y completo, maximal por definición, contiene un maximal,
+     deriva ⊥, maximal ⇒ completo, Th de una M decide toda σ, completo por definición, está dentro de un consistente, Γ ⊬ ¬φ, contiene φ y
+     ¬φ, maximal ⇒ teoría, teoría por definición, vacuamente, derivo ⊢ φ).
+   - t4 (= df4), t7 y t8 (= completo: una sola valuación / dos modelos), t9 (= maximal ⇒ completo y teoría), t12 (= Cons y Th son teoría),
+     t15 (= está dentro de un consistente), t20 (= no existe: supongo y choco), t25 (= Cons(Δ) maximal ⇔ Δ consistente y completo),
+     t26 y df23 (= Th de una M), df24 (= estrictamente dentro de un consistente), df17 (= doy un modelo), df12 (= df2, ⊨ φ).
+   Los ids de las que quedan NO cambian (se asignan antes de este filtro), así el progreso se conserva. */
+{const BORR=new Set(["cm1","cm2","cm3","cm4","cm5","cm6","cm7","cm8","cm9","cm10","cm11","cm12","cm13","cm14","cm15","cm16","t4","t7","t8","t9","t12","t15","t20","t25","t26","df12","df17","df23","df24"]);
+ for(let i=LGARR.length-1;i>=0;i--)if(BORR.has(LGARR[i].id))LGARR.splice(i,1);window.LGBORRADAS=BORR}
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
 SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1;if(/ · decisión: /.test(c.g))c.jus=1/* lgEx no conserva el campo jus: se marca por título */}});
 
