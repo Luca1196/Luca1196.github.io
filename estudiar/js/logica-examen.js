@@ -977,7 +977,7 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
  ["Γ ⊭ φ quiere decir…","hay un modelo de Γ donde φ falla","⊭: hay un modelo donde falla (negar «para todo» da «existe»).",["todo modelo de Γ hace falsa a φ","Negar «para todo» da «existe uno», no «para ninguno» (nota #223)."],["Γ ⊢ ¬φ","Eso es mucho más fuerte: ¬φ en todos los modelos."]],
  ["v(pi → ¬pi) = 1 cuando…","v(pi) = 0","¬pi es el valor opuesto de pi: con pi = 1 queda 1 → 0 = 0 (nota #226).",["v(pi) = 1","Entonces ¬pi vale 0 y la → da 1 → 0 = 0."],["siempre: es tautología","Falla con pi = 1."]],
  ["En una cadena de equivalencias, (∀x)(∃z)¬P(z) eq …","(∃z)¬P(z): (∀x)α eq α si x ∉ FV(α)","Cuantificador sin su variable, se borra. Es una equivalencia semántica: vale en cadenas, no solo en deducción natural.",["no se puede simplificar en una cadena","Es una equivalencia conocida («orden de los cuantificadores»): vale en cualquier cadena."],["(∀x)(∀z)¬P(z)","Negar no cambia de lugar: el ∃z sigue siendo ∃."]],
- ["Cons(Γ) es consistente maximal si y solo si…","Γ es consistente y completo","Cons de un completo es maximal: Cons(Γ) siempre es teoría, y deriva lo mismo que Γ (nota #228).",["Γ es maximal","Alcanza con completo: {p0, p1, …} no es teoría y su Cons es maximal."],["Γ es consistente","Cons(∅) es consistente y no es maximal."]],
+ ["Cons(Γ) es consistente maximal si y solo si…","Γ es consistente y completo","Ejercicio 7 del Práctico 5: Cons(Γ) es consistente maximal ⇔ Γ es completo (completo ya pide consistente). Por qué: Cons(Γ) siempre es teoría y deriva lo mismo que Γ. Se usa en Jul26 4d: Cons(∆ ∪ {ψ}) es maximal porque la parte c da ∆ ∪ {ψ} completo (nota #228).",["Γ es maximal","Alcanza con completo: {p0, p1, …} no es teoría y su Cons es maximal."],["Γ es consistente","Cons(∅) es consistente y no es maximal."]],
  ["Th({M}), de una sola estructura, es…","completo: en M cada σ vale o no vale","Una sola estructura decide todo.",["igual a Cons(∅)","Tiene mucho más que las tautologías."],["inconsistente","M es modelo."]],
  /* 10/12 (notas #230 y #231: «el pasaje de M1 ∈ Mod(Γ) a M1 ⊨ Γ no lo tengo automatizado», «esta notación de consecuencia también la quiero
     automatizar por repetición»): t27–t30, fijas en el repaso diario (LGPINFIJO en arranques.js). */
@@ -1068,10 +1068,12 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
      deriva ⊥, maximal ⇒ completo, Th de una M decide toda σ, completo por definición, está dentro de un consistente, Γ ⊬ ¬φ, contiene φ y
      ¬φ, maximal ⇒ teoría, teoría por definición, vacuamente, derivo ⊢ φ).
    - t4 (= df4), t7 y t8 (= completo: una sola valuación / dos modelos), t9 (= maximal ⇒ completo y teoría), t12 (= Cons y Th son teoría),
-     t15 (= está dentro de un consistente), t20 (= no existe: supongo y choco), t25 (= Cons(Δ) maximal ⇔ Δ consistente y completo),
+     t15 (= está dentro de un consistente), t20 (= no existe: supongo y choco),
      t26 y df23 (= Th de una M), df24 (= estrictamente dentro de un consistente), df17 (= doy un modelo), df12 (= df2, ⊨ φ).
+   12/12 (Luca: «Cons(∆ ∪ {ψ}) maximal ⇔ ∆ ∪ {ψ} completo (Ej. 7 del Práctico 5) es importante para repasarlo»): t25 vuelve, aunque
+   coincida con el camino «Γ = Cons(Δ)»: un resultado que se cita en el examen tiene su tarjeta de teoría.
    Los ids de las que quedan NO cambian (se asignan antes de este filtro), así el progreso se conserva. */
-{const BORR=new Set(["cm1","cm2","cm3","cm4","cm5","cm6","cm7","cm8","cm9","cm10","cm11","cm12","cm13","cm14","cm15","cm16","t4","t7","t8","t9","t12","t15","t20","t25","t26","df12","df17","df23","df24"]);
+{const BORR=new Set(["cm1","cm2","cm3","cm4","cm5","cm6","cm7","cm8","cm9","cm10","cm11","cm12","cm13","cm14","cm15","cm16","t4","t7","t8","t9","t12","t15","t20","t26","df12","df17","df23","df24"]);
  for(let i=LGARR.length-1;i>=0;i--)if(BORR.has(LGARR[i].id))LGARR.splice(i,1);window.LGBORRADAS=BORR}
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
 SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1;if(/ · decisión: /.test(c.g))c.jus=1/* lgEx no conserva el campo jus: se marca por título */}});
