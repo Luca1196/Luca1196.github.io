@@ -616,7 +616,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const mrLd=()=>{try{MA=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){MA=null}MA=MA||{};MA.st=MA.st||{};const ids=MRC.map(x=>x.id);MA.cola=(MA.cola||[]).filter(i=>ids.includes(i));
    const nuevos=mez(ids.filter(i=>!MA.cola.includes(i)));MA.cola=MA.cola.concat(nuevos)},
   mrSv=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MA))}catch(e){}},
-  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),al=MRX[c.id][1];MQ={c,o:MRALL.filter(x=>x.ck==c.ck),sel:null,okf:o=>o===c||al.includes(o.id.split("/")[1])}};
+  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),al=MRX[c.id][1];MQ={c,o:MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son solo los caminos de ese signo, en el orden del árbol */,sel:null,okf:o=>o===c||al.includes(o.id.split("/")[1])}};
  function mrDraw(){if(!MQ)mrNueva();const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);
@@ -624,7 +624,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
     <button class="btn pri big" data-am="mrsig" style="margin-top:8px">Siguiente</button>`}
   V.innerHTML=`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div>
    <button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button></div>
-   <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><div class="lbl" style="margin-top:6px">¿Por dónde? (✓ probar · ✗ refutar)</div>
+   <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><p style="margin:4px 0;font-weight:600;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy=="✓"?"✓ Hay que PROBARLO (vale)":"✗ Hay que REFUTARLO (no vale)"}</p><div class="lbl" style="margin-top:6px">¿Por dónde?</div>
    <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>`}
  function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;const c=MQ.c,ok=MQ.okf(MQ.o[i]),st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
   MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id);mrSv();mrDraw()}
