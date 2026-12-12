@@ -559,7 +559,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
     responder se abre y se pinta la fila del tipo correcto (verde) y, si te equivocaste, la del que elegiste (rojo). */
  const TABLA=()=>{const ok=Q&&Q.sel!=null&&!["sal","qc","qw","cand","vf","cx","jus","cam"].includes(Q.k)?TP(Q.c)[0]:null,bad=Q&&Q.sel!=null&&!["sal","cand","vf","cx","jus","cam"].includes(Q.k)&&!Q.o[Q.sel].ok?Q.o[Q.sel].tp:null;
   return Object.entries(AMT).map(([k,[a,b]])=>`<tr style="${k==ok?"background:var(--okbg);font-weight:600":k==bad?"background:var(--badbg)":""}"><td style="padding:3px 6px">${esc(a)}</td><td style="padding:3px 6px">${esc(b)}</td></tr>`).join("")};
- function draw(){if(MR&&!PM)return mrDraw();if(!PM&&!Q&&!A.cola.length){V.innerHTML=`<div class="card"><b>🧭 Decisiones</b><p>✓ No te queda nada pendiente para hoy: cada tarjeta vuelve cuando le toca el repaso.</p><button class="btn" data-am="mr" style="margin-bottom:8px;width:100%">⚡ Métodos rápidos: tipo → método</button><button class="btn pri big" data-am="todo">Seguir practicando igual</button></div>`;return}if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
+ function draw(){if(MR&&(!PM||PMR))return mrDraw();if(!PM&&!Q&&!A.cola.length){V.innerHTML=`<div class="card"><b>🧭 Decisiones</b><p>✓ No te queda nada pendiente para hoy: cada tarjeta vuelve cuando le toca el repaso.</p><button class="btn" data-am="mr" style="margin-bottom:8px;width:100%">⚡ Métodos rápidos: tipo → método</button><button class="btn pri big" data-am="todo">Seguir practicando igual</button></div>`;return}if(!Q)nueva();window.AMCUR=Q.c;/* noteCur (nucleo.js) y el botón 📋 */const c=Q.c,st=A.st[c.id]||[0,0],h=A.hoy;
   const bt=Q.o.map((o,i)=>{let cl="btn opt";if(Q.sel!=null){if(o.ok)cl+=" ok";else if(i==Q.sel)cl+=" no"}/* 11/12 (Luca: «usá los mismos colores que en el documento»): en el árbol, ✓ verde y ✗ rojo; en «¿qué te piden?», el color de la zona del
      mapa del doc (azul: conjuntos de fórmulas; naranja: consecuencia y modelos; verde agua: forma del enunciado). */
    const TCOL={max:"#2563eb",comp:"#2563eb",cons:"#2563eb",teo:"#2563eb",conseq:"#ea580c",taut:"#ea580c",inc:"#0d9488",estr:"#0d9488"},
@@ -606,7 +606,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
     - Al responder: ✓/✗ y el camino completo «condición → método».
     - Cola sin fechas: bien → al final; mal → 3 lugares más adelante (Luca prefiere no repetir enseguida). Estado en localStorage «mr1»
       ({cola, st: {id: [bien, intentos]}}), sincronizado (KEYS de sync.js). No toca la meta ni la repetición espaciada de Principal. */
- let MR=false,MQ=null;const MKEY="mr1";let MA=null;
+ let MR=false,MQ=null,PMR=null,MQ_t0=0;const MKEY="mr1";let MA=null;
  const MRALL=[];TREE.forEach(([ck,cn,W])=>W.forEach(([wk,sy,wt])=>{const k=wt.indexOf(" → ");MRALL.push({id:ck+"/"+wk,ck,cn,sy,wt,cond:k<0?null:wt.slice(0,k),met:k<0?wt:wt.slice(k+3)})}));
  /* 11/12 23:09 (Luca: «✓ Existe una → ¿? no se entiende; tiene que ser un ejemplo genérico»): cada camino tiene un ENUNCIADO GENÉRICO
     de ejemplo (MRX[id] = [ejemplo, otros caminos del mismo concepto que también sirven: se aceptan, no se marcan mal]). La tarjeta muestra
@@ -629,13 +629,16 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);
    fb=`<div class="card" style="margin-top:8px"><b>${ok?"✓ Bien.":"✗ No."}</b> ${ok&&s!==c?"También sirve. La del árbol: ":"Va: "}${c.sy} ${esc(c.wt)}</div>
     <button class="btn pri big" data-am="mrsig" style="margin-top:8px">Siguiente</button>`}
-  V.innerHTML=`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div>
-   <button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button></div>
+  V.innerHTML=(PM&&typeof mtBar=="function"?`<div class="card">${mtBar()}</div>`:"")+`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div>
+   ${PM?"":`<button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button>`}</div>
    <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><p style="margin:4px 0;font-weight:600;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy=="✓"?"✓ Hay que PROBARLO (vale)":"✗ Hay que REFUTARLO (no vale)"}</p><div class="lbl" style="margin-top:6px">¿Por dónde?</div>
    <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>`}
  function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;const c=MQ.c,ok=MQ.okf(MQ.o[i]),st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
-  MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id);mrSv();mrDraw()}
- window.amOpen=function(){PM=false;ld();Q=null;draw()};
+  MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id);mrSv();
+  if(PM&&PMR){const u=A.ult||(A.ult={});u[PMR.id]=TD();const sec=Math.min(180,Math.round((Date.now()-MQ_t0)/1000)),D=A.dias||(A.dias={}),d=D[TD()]||(D[TD()]=[0,0,0]);d[0]++;if(ok)d[1]++;d[2]+=sec;A.hoy[2]++;if(ok)A.hoy[1]++;
+   if(!ok){const w=swOf(PMR);if(w){if(SPACK.length)SPACK.splice(Math.min(3,SPACK.length),0,w);else(window.AMRET=window.AMRET||[]).push(w.id)}}sv()}
+  mrDraw()}
+ window.amOpen=function(){PM=false;if(PMR){PMR=null;MR=false}ld();Q=null;draw()};
  /* 6/12 (Luca: «son los de múltiple opción metidos en fichas y no suben el contador; quiero que la ventana principal muestre distintos tipos de
     tarjetas, no que adapte todas a fichas»): en Principal, una tarjeta de decisión (c.arr) se juega en SU formato, múltiple opción, con la misma
     devolución y regla para recordar. Al terminar marca la tarjeta (meta, repetición espaciada) y Principal sigue con swNew(). nucleo.js la llama
@@ -683,12 +686,18 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    const L2=[];L.forEach((c,i)=>{L2.push(c);if(i%2==1&&DFS.length)L2.push(DFS.shift())});L2.push(...DFS);
    A.rp[t]=L2.filter(c=>(c.jus||/^e\d/.test(c.id))&&!(window.LGARRFUERA&&LGARRFUERA.has(c.id))).map(c=>c.id)/* 11/12: solo examen (e…) + teoría (df…, t…) */;sv()}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
- window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;nueva(c);draw();return true};
+ window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;
+  /* 11/12 23:35 (Luca: «en otra sesión hicimos una versión rápida de los múltiple opción, que es lo que estábamos buscando; quiero que esos
+     sean los MO que salgan en Principal»): en Principal, cada lugar del repaso que era una decisión de examen (e…) se juega como una tarjeta de
+     ⚡ Métodos rápidos (la siguiente de su cola «mr1»). Las definiciones, caminos, anotaciones y pisaditas (df, cm, an, t) siguen como estaban.
+     El lugar cuenta como hecho en el repaso del día (A.ult); si sale mal, vuelve otro rápido 3 tarjetas después. En Decisiones no cambia nada. */
+  if(/^e\d/.test(c.id)&&MRC.length){PMR=c;MR=true;mrLd();MQ=null;MQ_t0=Date.now();mrDraw();return true}
+  nueva(c);draw();return true};
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});
  window.addEventListener("click",e=>{if((TAB!=11&&!PM)||!e.target.closest("#cpc"))return;/* en window (captura): corre ANTES que el 📋 de nucleo.js, que está en document *//* 7/12: también en Principal (PM), si no copiaba solo la barra de la meta */e.stopImmediatePropagation();e.preventDefault();const t=`[${PM?"Principal · decisión":"Decisiones"} · ${Q?Q.c.id+" · "+Q.c.t:"sin tarjeta"}]\n`+(V.innerText||V.textContent);const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
  V.addEventListener("click",ev=>{if(TAB!=11&&!PM)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}
-  else if(b.dataset.am=="mr"){MR=true;mrLd();MQ=null;mrDraw()}else if(b.dataset.am=="mro")mrElegir(+b.dataset.v);else if(b.dataset.am=="mrsig"){MQ=null;mrDraw()}else if(b.dataset.am=="mrsal"){MR=false;draw()}
+  else if(b.dataset.am=="mr"){MR=true;mrLd();MQ=null;mrDraw()}else if(b.dataset.am=="mro")mrElegir(+b.dataset.v);else if(b.dataset.am=="mrsig"){MQ=null;if(PM&&PMR){PM=false;PMR=null;MR=false;swNew();return}mrDraw()}else if(b.dataset.am=="mrsal"){MR=false;draw()}
   /* 10/12 (Luca: botón para repasar una elección puntual): la tarjeta queda marcada y entra al repaso de los próximos 3 días */
   else if(b.dataset.am=="pin"){A.pin=A.pin||{};if(A.pin[Q.c.id])delete A.pin[Q.c.id];else{A.pin[Q.c.id]=PIND;const L=(A.rp||{})[TD()];if(L&&!L.includes(Q.c.id))L.unshift(Q.c.id)}sv();b.textContent=A.pin[Q.c.id]?"📌 Marcada: vuelve en los próximos días":"📌 Repasar esto en los próximos días"}});
  /* tab(): el núcleo conoce 0–9 y flash.js agrega el 10; acá se envuelve para el 11, igual que en flash.js */
