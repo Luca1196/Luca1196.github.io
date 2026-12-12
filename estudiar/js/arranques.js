@@ -626,7 +626,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
       signo de otros conceptos (al azar, sin repetir texto); todo se muestra en el orden del árbol */
    if(o.length<4){const vt=new Set(o.map(x=>x.wt));mez(MRALL.filter(x=>x.ck!=c.ck&&x.sy==c.sy)).forEach(x=>{if(o.length<4&&!vt.has(x.wt)){vt.add(x.wt);o.push(x)}});o.sort((a,b)=>MRALL.indexOf(a)-MRALL.indexOf(b))}
    MQ={c,o,sel:null,okf:z=>z===c||(z.ck==c.ck&&al.includes(z.id.split("/")[1]))}};
- function mrDraw(){if(!MQ)mrNueva();const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
+ function mrDraw(){if(!MQ)mrNueva();window.MRCUR={id:MQ.c.id,cn:MQ.c.cn,q:MRX[MQ.c.id][0]};const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);
    fb=`<div class="card" style="margin-top:8px"><b>${ok?"✓ Bien.":"✗ No."}</b> ${ok&&s!==c?"También sirve. La del árbol: ":"Va: "}${c.sy} ${esc(c.wt)}</div>
@@ -634,7 +634,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   V.innerHTML=(PM&&typeof mtBar=="function"?`<div class="card">${mtBar()}</div>`:"")+`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div>
    ${PM?"":`<button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button>`}</div>
    <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><p style="margin:4px 0;font-weight:600;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy=="✓"?"✓ Hay que PROBARLO (vale)":"✗ Hay que REFUTARLO (no vale)"}</p><div class="lbl" style="margin-top:6px">¿Por dónde?</div>
-   <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>`}
+   <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>${typeof cardNote=="function"?`<div class="card">${cardNote()}</div>`:""}`/* 12/12 (Luca: «no aparece el botón para anotación»): nota en cada ⚡ */}
  /* 12/12 (Luca: «revisá mi último error»; las ⚡ no quedaban en el registro): cada respuesta se registra con logA (pestaña Errores y
     progreso sincronizado): ejemplo, camino del árbol y lo que elegiste. */
  function mrLog(c,s,ok){if(typeof logA=="function")logA("ar","lg","⚡ · "+c.cn+" · "+c.id,ok,{q:MRX[c.id][0],x:c.sy=="✓"?"probar":"refutar",a:c.sy+" "+c.wt,p:s.sy+" "+s.wt})}

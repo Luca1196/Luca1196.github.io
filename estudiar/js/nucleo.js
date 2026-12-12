@@ -571,7 +571,7 @@ let NLE=null,NTM=null;
    note}, sale en la exportación («Notas sin error») y se manda como issue igual que las de error (ghPend mira E1.log y E1.nt). CNE = la nota de la
    tarjeta que se está viendo; se reinicia al cambiar de tarjeta. noteCur() dice qué tarjeta es (Principal o flashcard). */
 let CNE=null;
-const noteCur=()=>typeof TAB!="undefined"&&TAB==11&&window.AMCUR?{w:"ar",s:"lg",g:"Decisiones · "+AMCUR.t,q:AMCUR.p}/* 6/12: pestaña Arranques (arranques.js) */:typeof TAB!="undefined"&&TAB==10&&typeof FLA!="undefined"&&FLA?{w:"fl",s:"lg",g:"Flashcards · "+FLA.c+" · "+FLA.f,q:FLA.f+" → "+FLA.b}:SW&&SW.c?{w:"sw",s:SW.c.s,g:SW.c.g,q:SW.c.p||SW.c.g}:null;
+const noteCur=()=>window.MRCUR&&V.querySelector("[data-am=mro]")?{w:"ar",s:"lg",g:"⚡ · "+MRCUR.cn+" · "+MRCUR.id,q:MRCUR.q}/* 12/12: ⚡ Métodos rápidos (arranques.js), en Principal y en Decisiones */:typeof TAB!="undefined"&&TAB==11&&window.AMCUR?{w:"ar",s:"lg",g:"Decisiones · "+AMCUR.t,q:AMCUR.p}/* 6/12: pestaña Arranques (arranques.js) */:typeof TAB!="undefined"&&TAB==10&&typeof FLA!="undefined"&&FLA?{w:"fl",s:"lg",g:"Flashcards · "+FLA.c+" · "+FLA.f,q:FLA.f+" → "+FLA.b}:SW&&SW.c?{w:"sw",s:SW.c.s,g:SW.c.g,q:SW.c.p||SW.c.g}:null;
 /* 6/12 (Luca: «la nota no se borra al cambiar de tarjeta»): antes, si la tarjeta volvía a salir el mismo día (un repaso, la cola de Arranques o de
    Flashcards), se le mostraba la nota que ya había escrito. Ahora la nota vive solo mientras se ve ESA aparición de la tarjeta (CNE, que se reinicia
    al cambiar de tarjeta): cada vez que vuelve, la caja arranca vacía. Las notas guardadas siguen en E1.nt y se mandan como issues igual que antes. */
