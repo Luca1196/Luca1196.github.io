@@ -616,7 +616,11 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  const mrLd=()=>{try{MA=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){MA=null}MA=MA||{};MA.st=MA.st||{};const ids=MRC.map(x=>x.id);MA.cola=(MA.cola||[]).filter(i=>ids.includes(i));
    const nuevos=mez(ids.filter(i=>!MA.cola.includes(i)));MA.cola=MA.cola.concat(nuevos)},
   mrSv=()=>{try{localStorage.setItem(MKEY,JSON.stringify(MA))}catch(e){}},
-  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),al=MRX[c.id][1];MQ={c,o:MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son solo los caminos de ese signo, en el orden del árbol */,sel:null,okf:o=>o===c||al.includes(o.id.split("/")[1])}};
+  mrNueva=()=>{const c=MRC.find(x=>x.id==MA.cola[0]),al=MRX[c.id][1],o=MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son los caminos de ese signo */;
+   /* 11/12 23:26 (Luca: «tiene una sola opción»): si el concepto tiene menos de 4 caminos de ese signo, se completa hasta 4 con caminos del MISMO
+      signo de otros conceptos (al azar, sin repetir texto); todo se muestra en el orden del árbol */
+   if(o.length<4){const vt=new Set(o.map(x=>x.wt));mez(MRALL.filter(x=>x.ck!=c.ck&&x.sy==c.sy)).forEach(x=>{if(o.length<4&&!vt.has(x.wt)){vt.add(x.wt);o.push(x)}});o.sort((a,b)=>MRALL.indexOf(a)-MRALL.indexOf(b))}
+   MQ={c,o,sel:null,okf:z=>z===c||(z.ck==c.ck&&al.includes(z.id.split("/")[1]))}};
  function mrDraw(){if(!MQ)mrNueva();const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);
