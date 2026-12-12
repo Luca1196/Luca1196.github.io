@@ -350,7 +350,7 @@ e48:[["Γ = {(pi → pi+1) ∧ (¬pi → ¬pi+1)}. ¿Por qué Γ es consistente?
   e20:["estr","edar"],e21:["estr","edar"],e22:["estr","edar"],e23:["estr","eM"],e24:["inc","iuno",["conseq/smod"]],e25:["conseq","scontra"],e26:["inc","isig"],e27:["max","mdentro"],
   e28:["estr","enoexi"],e29:["estr","etoda"],e30:["estr","edar"],e31:["estr","echica"],e32:["estr","edar"],e33:["estr","echica"],e34:["estr","edar"],e35:["estr","edar"],e36:["estr","euni"],
   e38:["inc","ith"],e39:["conseq","scontra"],e40:["max","msigma"],e41:["cons","kmod"],e42:["max","msigma"],e43:["inc","iuno",["conseq/sder"]],e44:["cons","kmod",["estr/edar"]],e45:["estr","edar"],e46:["max","msigma"],
-  e47:["comp","c2m"],e48:["cons","kdentro"],e49:["comp","cv",["comp/cej"]],e50:["comp","cv"],e51:["max","mnoteo"],e52:["max","msup"],e53:["teo","tej",["comp/cej"]],e54:["teo","tej",["comp/cej"]],
+  e47:["max","mv",["comp/c2m"]]/* 12/12 nota #236: Dic25 4a pide cuántos maximales incluyen a Γ (dos: uno por valuación) */,e48:["cons","kdentro"],e49:["comp","cv",["comp/cej"]],e50:["comp","cv"],e51:["max","mnoteo"],e52:["max","msup"],e53:["teo","tej",["comp/cej"]],e54:["teo","tej",["comp/cej"]],
   e55:["inc","isig",["inc/ibar"]],e56:["inc","ibar"],e57:["cons","ksub"]/* 11/12: el árbol del doc lo ubica en ✗ «sus modelos no alcanzan» */,e58:["comp","cv"],e59:["conseq","styp"],e60:["conseq","sant",["conseq/smod"]]/* 11/12: árbol del doc: «ya lo tengo de una parte anterior» */,e61:["conseq","styp"],e62:["conseq","smod"],e63:["conseq","styp"],
   e64:["conseq","styp"],e65:["conseq","styp"],e66:["conseq","scontra",["conseq/styp"]],e67:["conseq","styp"],e68:["conseq","scontra"],e69:["conseq","smod"],e70:["cons","ksin"],e71:["taut","vcual"],e72:["conseq","scontra"],e73:["taut","vcual"],e74:["conseq","smod"]};
  const treeOpts=(c,k)=>{const m=MAPT[c.id],al=(m[2]||[]).map(x=>x.split("/"));if(k=="qc")return TREE.map(([ck,cn])=>ck==m[0]?{t:cn,ok:1,r:"Eso es lo que te piden."}:al.some(a=>a[0]==ck)?{t:cn,ok:1,r:"También sirve; el árbol lo ubica en: "+TREE.find(z=>z[0]==m[0])[1]+"."}:{t:cn,r:"Lo que te piden es: "+TREE.find(z=>z[0]==m[0])[1]+"."});
@@ -679,7 +679,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
      por tipos, flojos y fijas (rpv 9, ver historial en git). Cada día: TODAS las de teoría (df, cm, an, t: 80) y un lugar «e…» por cada ⚡
      (52; mrDia elige cuál), intercaladas 1 a 1. Teoría: primero las falladas alguna vez (peor % primero), después las nunca vistas, después
      el resto. Las falladas se repiten en el día (sig: a las 3 y a las 10 tarjetas; ⚡: mrElegir). */
-  if(!A.rp[t]||A.rpv!==14){A.rpv=14;/* 14: 12/12, t42 y sin df8 *//* 13: 12/12, t31–t41 del Práctico 5 *//* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==15){A.rpv=15;/* 15: 12/12, t9 y t43 *//* 14: 12/12, t42 y sin df8 *//* 13: 12/12, t31–t41 del Práctico 5 *//* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    const rat=c=>{const x=A.st[c.id];return x&&x[1]?x[0]/x[1]:null};
    const TH=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&swOf(c)&&!fuera(c.id)),
     th=mez(TH.filter(c=>rat(c)!=null&&rat(c)<1)).sort((a,b)=>rat(a)-rat(b)).concat(mez(TH.filter(c=>rat(c)==null)),mez(TH.filter(c=>rat(c)===1)));
