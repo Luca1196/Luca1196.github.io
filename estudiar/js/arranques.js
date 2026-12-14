@@ -597,6 +597,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   if(Q.bien&&PM&&!SINFICHAS(c)&&!window.LGSINFICHAS){const fx=fichasDe(c);if(fx.length){fx.forEach(z=>(window.AMFICS=window.AMFICS||new Set()).add(z.id));/* nucleo.js: no siguen con el resto del paquete */if(SPACK.length)SPACK.splice(0,0,...fx.filter(z=>!SPACK.includes(z)));else window.AMFIC=fx.map(z=>z.id)}}
   {const sw=Q.bien&&SWC.find(x=>x.arr&&x.g.endsWith(" · "+c.t));if(sw&&!(S2.cf||{})[sw.id]){(S2.cf=S2.cf||{})[sw.id]=1;const M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={});if(!FD[sw.id])FD[sw.id]=TD();SV2();mtHoy()}}
   {const w=swOf(c);if(w){krRec(w,Q.bien);if(Q.bien)(S2.kok=S2.kok||{})[w.id]=1;SV2()}}/* repetición espaciada compartida con Principal */
+  if(window.AMNEXT&&TAB==12){const ok=!!Q.bien;Q=null;sv();window.AMNEXT(ok);return}/* 14/12: pestaña Dudas (dudas.js) */
   if(PM){PM=false;Q=null;sv();swNew();return}/* en Principal: sigue la tanda o el ejercicio que toque */
   A.cola.shift();if(!Q.bien)A.cola.splice(Math.min(3,A.cola.length),0,c.id);sv();Q=null;draw()}
  /* ⚡ MÉTODOS RÁPIDOS (11/12, Luca: «hay ejercicios de múltiple opción con demasiado texto; lo que quiero es repasar rápidamente qué
@@ -647,6 +648,15 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)).forEach(c=>{const s=(A.st||{})[c.id];if(!s||s[0]>=s[1])return;const o=(c.sl||[])[1]||[];
    it.push({d:(A.fl||{})[c.id]||"",r:s[0]/s[1],h:`<div class="card"><div class="lbl">${esc((c.t||"").replace(/^decisión: /,""))} · ${s[0]}/${s[1]} bien</div><b>${esc(c.p||"")}</b>${o[0]?`<div style="margin-top:4px;color:#15803d">✓ ${esc(o[0])}</div>`:""}${o[1]?`<div style="margin-top:4px">💡 ${esc(o[1])}</div>`:""}</div>`})});
   it.sort((x,y)=>x.d!=y.d?(x.d<y.d?1:-1):x.r-y.r);return{n:it.length,h:it.map(x=>x.h).join("")}};
+
+ /* 14/12 (Luca: «lo que quería de la pestaña Dudas eran múltiple opción para repasar las dudas»): dudas.js juega una cola propia con estas dos
+    funciones; al responder, sig() y «mrsig» llaman a window.AMNEXT(ok) en vez de seguir en Decisiones o en Principal. */
+ window.amJugar=function(id){const c=LGARR.find(x=>x.id==id);if(!c)return false;if(!A)ld();PM=false;MR=false;Q=null;nueva(c);draw();return true};
+ window.amJugarMR=function(id){if(!MRX[id])return false;if(!A)ld();mrLd();PM=false;PMR=null;MR=true;MQ=null;mrNueva(id);mrDraw();return true};
+ window.amDudasIds=function(){if(!A)ld();if(!MA)mrLd();const st=A.st||{},fl=A.fl||{},mfl=MA.fl||{};
+  const bad=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&st[c.id]&&st[c.id][0]<st[c.id][1]).map(c=>[c.id,fl[c.id]||""]).concat(Object.entries(MA.st||{}).filter(([k,v])=>v[0]<v[1]&&MRX[k]).map(([k])=>["mr:"+k,mfl[k]||""])).sort((x,y)=>x[1]<y[1]?1:-1).map(x=>x[0]);
+  const chat=LGARR.filter(c=>/^(df(2[5-9]|[3-9]\d)|an\d+)$/.test(c.id)).map(c=>c.id).filter(i=>!bad.includes(i));
+  return{bad,chat}};
  function mrDraw(){if(!MQ)mrNueva();window.MRCUR={id:MQ.c.id,cn:MQ.c.cn,q:MRX[MQ.c.id][0]};const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);
@@ -654,13 +664,13 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
     <button class="btn" data-am="mrpin" style="margin-top:8px;width:100%">${(MA.pin||{})[c.id]?"📌 Fijada: vuelve cada día (tocá para sacarla)":"📌 Fijar para repasar"}</button>
     <button class="btn pri big" data-am="mrsig" style="margin-top:8px">Siguiente</button>`}
   V.innerHTML=(PM&&typeof mtBar=="function"?`<div class="card">${mtBar()}</div>`:"")+`<div class="card"><div class="row between"><b>⚡ Métodos rápidos</b><span class="mut">${tot[0]}/${tot[1]} bien · esta ${st[0]}/${st[1]}</span></div><button class="btn" data-am="fijadas" style="margin-top:6px;width:100%">📌 Ver fijadas (${Object.keys(MA.pin||{}).length+Object.keys(A&&A.pin||{}).length})</button>
-   ${PM?"":`<button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button>`}</div>
+   ${PM||TAB==12?"":`<button class="btn" data-am="mrsal" style="margin-top:6px;width:100%">← Volver a Decisiones</button>`}</div>
    <div class="card"><div class="lbl">${esc(c.cn)}</div><h2 style="margin:4px 0">${esc(MRX[c.id][0])}</h2><p style="margin:4px 0;font-weight:600;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy=="✓"?"✓ Hay que PROBARLO (vale)":"✗ Hay que REFUTARLO (no vale)"}</p><div class="lbl" style="margin-top:6px">¿Por dónde?</div>
    <div class="col" style="margin-top:8px">${bt}</div>${fb}</div>${typeof cardNote=="function"?`<div class="card">${cardNote()}</div>`:""}`/* 12/12 (Luca: «no aparece el botón para anotación»): nota en cada ⚡ */}
  /* 12/12 (Luca: «revisá mi último error»; las ⚡ no quedaban en el registro): cada respuesta se registra con logA (pestaña Errores y
     progreso sincronizado): ejemplo, camino del árbol y lo que elegiste. */
  function mrLog(c,s,ok){if(typeof logA=="function")logA("ar","lg","⚡ · "+c.cn+" · "+c.id,ok,{q:MRX[c.id][0],x:c.sy=="✓"?"probar":"refutar",a:c.sy+" "+c.wt,p:s.sy+" "+s.wt})}
- function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;mrLog(MQ.c,MQ.o[i],MQ.okf(MQ.o[i]));const c=MQ.c,ok=MQ.okf(MQ.o[i]),st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
+ function mrElegir(i){if(MQ.sel!=null)return;MQ.sel=i;window.AMLAST=MQ.okf(MQ.o[i]);mrLog(MQ.c,MQ.o[i],MQ.okf(MQ.o[i]));const c=MQ.c,ok=MQ.okf(MQ.o[i]),st=MA.st[c.id]=MA.st[c.id]||[0,0];st[1]++;if(ok)st[0]++;
   if(!(PM&&PMR)){MA.u=MA.u||{};MA.u[c.id]=TD();MA.cola.shift();if(ok)MA.cola.push(c.id);else MA.cola.splice(Math.min(3,MA.cola.length),0,c.id)}
   else{/* 12/12: plan del día en Principal (mrDia): fallada → vuelve a las 3 tarjetas; después, para salir del día, 2 aciertos seguidos
      (el segundo a las 10 tarjetas). Se agenda un lugar de ⚡ en SPACK y el id en MA.d.rq con su turno (MA.d.srv = tarjetas mostradas hoy). */
@@ -721,8 +731,8 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  /* 6/12 (Luca: «no hay lugar para hacer anotaciones»): «Guardar nota» y el 📋, como en flash.js (nucleo.js solo atiende Principal) */
  V.addEventListener("click",ev=>{if(TAB!=11)return;const b=ev.target.closest('[data-w="nsv"]');if(!b)return;const tc=V.querySelector('textarea[data-note="card"]');if(!tc)return;const e=cneGet(1),v=tc.value.trim();if(v)e.note=v;else delete e.note;SVE();if(typeof ghSync=="function")ghSync();const m=$("nsvm");if(m)m.textContent=v?"Guardada ✓":"Nota borrada"});
  window.addEventListener("click",e=>{if((TAB!=11&&!PM)||!e.target.closest("#cpc"))return;/* en window (captura): corre ANTES que el 📋 de nucleo.js, que está en document *//* 7/12: también en Principal (PM), si no copiaba solo la barra de la meta */e.stopImmediatePropagation();e.preventDefault();const t=`[${PM?"Principal · decisión":"Decisiones"} · ${Q?Q.c.id+" · "+Q.c.t:"sin tarjeta"}]\n`+(V.innerText||V.textContent);const b=$("cpc");try{navigator.clipboard.writeText(t).then(()=>{b.textContent="✓";setTimeout(()=>b.textContent="📋",1500)},()=>prompt("Copiá este texto:",t))}catch(_){prompt("Copiá este texto:",t)}},true);
- V.addEventListener("click",ev=>{if(TAB!=11&&!PM)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}
-  else if(b.dataset.am=="mr"){MR=true;mrLd();MQ=null;mrDraw()}else if(b.dataset.am=="mro")mrElegir(+b.dataset.v);else if(b.dataset.am=="mrsig"){MQ=null;if(PM&&PMR){PM=false;PMR=null;MR=false;swNew();return}mrDraw()}else if(b.dataset.am=="mrsal"){MR=false;draw()}else if(b.dataset.am=="mrpin"){MA.pin=MA.pin||{};const id=MQ.c.id;if(MA.pin[id])delete MA.pin[id];else MA.pin[id]=1;mrSv();mrDraw()}else if(b.dataset.am=="fijadas"){fijDraw()}else if(b.dataset.am=="fijvol"){if(MR)mrDraw();else draw()}else if(b.dataset.am=="fijsac"){const k=b.dataset.k,id=b.dataset.id;if(k=="mr"){delete MA.pin[id];mrSv()}else{delete A.pin[id];sv()}fijDraw()}
+ V.addEventListener("click",ev=>{if(TAB!=11&&TAB!=12&&!PM)return;const b=ev.target.closest("[data-am]");if(!b)return;if(b.dataset.am=="o")elegir(+b.dataset.v);else if(b.dataset.am=="sig")sig();else if(b.dataset.am=="todo"){A.cola=armaCola(true);draw()}
+  else if(b.dataset.am=="mr"){MR=true;mrLd();MQ=null;mrDraw()}else if(b.dataset.am=="mro")mrElegir(+b.dataset.v);else if(b.dataset.am=="mrsig"){MQ=null;if(window.AMNEXT&&TAB==12){MR=false;window.AMNEXT(!!window.AMLAST);return}if(PM&&PMR){PM=false;PMR=null;MR=false;swNew();return}mrDraw()}else if(b.dataset.am=="mrsal"){MR=false;draw()}else if(b.dataset.am=="mrpin"){MA.pin=MA.pin||{};const id=MQ.c.id;if(MA.pin[id])delete MA.pin[id];else MA.pin[id]=1;mrSv();mrDraw()}else if(b.dataset.am=="fijadas"){fijDraw()}else if(b.dataset.am=="fijvol"){if(MR)mrDraw();else draw()}else if(b.dataset.am=="fijsac"){const k=b.dataset.k,id=b.dataset.id;if(k=="mr"){delete MA.pin[id];mrSv()}else{delete A.pin[id];sv()}fijDraw()}
   /* 10/12 (Luca: botón para repasar una elección puntual): la tarjeta queda marcada y entra al repaso de los próximos 3 días */
   else if(b.dataset.am=="pin"){A.pin=A.pin||{};if(A.pin[Q.c.id])delete A.pin[Q.c.id];else{A.pin[Q.c.id]=PIND;const L=(A.rp||{})[TD()];if(L&&!L.includes(Q.c.id))L.unshift(Q.c.id)}sv();b.textContent=A.pin[Q.c.id]?"📌 Marcada: vuelve en los próximos días":"📌 Repasar esto en los próximos días"}});
  /* tab(): el núcleo conoce 0–9 y flash.js agrega el 10; acá se envuelve para el 11, igual que en flash.js */

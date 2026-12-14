@@ -99,14 +99,26 @@ K = {M1, M2} es una K; «todas las estructuras de 2 elementos» es otra (infinit
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
  ["t4","t5","t8"].forEach(id=>{const x=$(id);if(x)x.hidden=true});/* Código, Oído y Errores, ocultas (13/12) */
- let DSEC="todo";
- function duOpen(){const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
-  V.innerHTML=`<div class="card"><h2 style="margin:0">Dudas</h2><div class="row" style="gap:6px;margin-top:8px"><button class="btn${DSEC=="todo"?" pri":""}" data-du="todo">Todo</button><button class="btn${DSEC=="chat"?" pri":""}" data-du="chat">Del chat (${DUDAS.length})</button><button class="btn${DSEC=="mo"?" pri":""}" data-du="mo">MO que fallaste (${er.n})</button></div></div>`
-  +(DSEC!="mo"?`<div class="card"><div class="lbl">💬 Del chat</div></div>`+DUDAS.slice().reverse().map(d=>`<details class="card"><summary><b>${esc(d.t)}</b> <span class="mut">· ${esc(d.f)}</span></summary><div style="margin-top:8px;white-space:pre-line;line-height:1.45">${d.a}</div></details>`).join(""):"")
-  +(DSEC!="chat"?`<div class="card"><div class="lbl">❌ Múltiple opción que fallaste</div><div class="mut">La falla más reciente primero.</div></div>`+(er.h||`<div class="card mut">Todavía no hay errores registrados.</div>`):"")
-  +`<div class="card"><button class="btn" data-du="gh" style="width:100%">⚙️ GitHub y progreso</button></div>`}
+ /* 14/12 (Luca: «lo que quería de la pestaña Dudas eran múltiple opción para repasar las dudas»): Dudas JUEGA múltiple opción.
+    Cola «du1» (en este navegador): primero las MO que fallaste alguna vez (teoría y ⚡; la falla más reciente primero), después las tarjetas
+    que salieron de las dudas del chat (df25 en adelante y an…). Bien → sale de la cola; mal → vuelve 3 tarjetas después. Cuando se vacía,
+    «Otra vuelta» la rearma. Los textos siguen en «📖 Leer las dudas». */
+ let DSEC="jugar",DQ=null;const DK="du1";
+ const dLd=()=>{try{DQ=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){DQ=null}if(!Array.isArray(DQ))DQ=null};
+ const dSv=()=>{try{localStorage.setItem(DK,JSON.stringify(DQ))}catch(e){}};
+ const dArma=()=>{const d=amDudasIds();DQ=d.bad.concat(d.chat);dSv()};
+ const hdr=()=>`<div class="card"><div class="row between"><b>❓ Dudas · múltiple opción</b><span class="mut">quedan ${DQ?DQ.length:0}</span></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-du="leer">📖 Leer las dudas</button><button class="btn" data-du="gh">⚙️ GitHub</button></div></div>`;
+ window.AMNEXTDU=ok=>{if(!DQ)dLd();if(DQ&&DQ.length){const x=DQ.shift();if(!ok)DQ.splice(Math.min(3,DQ.length),0,x);dSv()}duOpen()};
+ function duJugar(){if(!DQ)dLd();if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
+  while(DQ.length){const x=DQ[0];const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){V.insertAdjacentHTML("afterbegin",hdr());return}DQ.shift();dSv()}
+  V.innerHTML=hdr()+`<div class="card"><b>✅ Terminaste la vuelta de dudas.</b><div class="mut" style="margin:6px 0">Las falladas volvieron hasta que salieron bien.</div><button class="btn pri" data-du="otra" style="width:100%">Otra vuelta</button></div>`}
+ function duLeer(){window.AMNEXT=null;const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
+  V.innerHTML=`<div class="card"><div class="row between"><b>📖 Dudas para leer</b><button class="btn pri" data-du="jugar">▶ Volver a la práctica</button></div></div>`
+  +DUDAS.slice().reverse().map(d=>`<details class="card"><summary><b>${esc(d.t)}</b> <span class="mut">· ${esc(d.f)}</span></summary><div style="margin-top:8px;white-space:pre-line;line-height:1.45">${d.a}</div></details>`).join("")
+  +`<details class="card"><summary><b>❌ MO que fallaste (${er.n})</b></summary></details>`+er.h}
+ function duOpen(){if(DSEC=="leer")duLeer();else duJugar()}
  window.duOpen=duOpen;
- V.addEventListener("click",ev=>{if(TAB!=12)return;const x=ev.target.closest("[data-du]");if(!x)return;const a=x.dataset.du;if(a=="gh"){tab(5);return}DSEC=a;duOpen()});
- {const _tab=tab;tab=function(i){const y=$("t12");if(y)y.className="btn tab"+(i==12?" on":"");if(i!=12)return _tab(i);_tab(5);TAB=12;
+ V.addEventListener("click",ev=>{if(TAB!=12)return;const x=ev.target.closest("[data-du]");if(!x)return;const a=x.dataset.du;if(a=="gh"){tab(5);return}if(a=="otra"){dArma();DSEC="jugar"}else DSEC=a;duOpen()});
+ {const _tab=tab;tab=function(i){const y=$("t12");if(y)y.className="btn tab"+(i==12?" on":"");if(i!=12){window.AMNEXT=null;return _tab(i)}_tab(5);TAB=12;
    ["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11"].forEach(j=>{const z=$(j);if(z)z.className="btn tab"});if(y)y.className="btn tab on";duOpen()}}
  b.onclick=()=>tab(12)})();
