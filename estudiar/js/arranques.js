@@ -638,6 +638,15 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   Object.keys(A.pin||{}).forEach(id=>{const c=LGARR.find(x=>x.id==id);if(!c)return;const s=(c.sl||[])[1]||[];it.push(`<div class="card"><div class="lbl">${esc((c.t||"").replace(/^decisión: /,""))}</div><b>${esc(c.p||"")}</b>${s[0]?`<div style="margin-top:4px;color:#15803d">✓ ${esc(s[0])}</div>`:""}${s[1]?`<div style="margin-top:4px">💡 ${esc(s[1])}</div>`:""}<button class="btn" data-am="fijsac" data-k="ar" data-id="${id}" style="margin-top:6px">Sacar</button></div>`)});
   V.innerHTML=`<div class="card"><div class="row between"><b>📌 Fijadas</b><span class="mut">${it.length}</span></div><button class="btn" data-am="fijvol" style="margin-top:6px;width:100%">← Volver</button></div>`+(it.join("")||`<div class="card mut">Todavía no fijaste nada. Usá «📌 Fijar» al responder.</div>`)}
  window.amFijadas=fijDraw;
+
+ /* 13/12 (Luca: pestaña Dudas, «las que me equivoco de múltiple opción»): lista de ⚡ y de teoría (df, cm, an, t) con al menos un error,
+    la falla más reciente primero (A.fl y MA.fl guardan la fecha), con la respuesta correcta y el porqué. La usa dudas.js. */
+ window.amErradas=function(){if(!A)ld();if(!MA)mrLd();const it=[];
+  Object.entries(MA.st||{}).forEach(([id,s])=>{if(s[0]>=s[1]||!MRX[id])return;const c=MRALL.find(x=>x.id==id);if(!c)return;
+   it.push({d:(MA.fl||{})[id]||"",r:s[0]/s[1],h:`<div class="card"><div class="lbl">⚡ ${esc(c.cn)} · ${s[0]}/${s[1]} bien</div><b>${esc(MRX[id][0])}</b><div style="margin-top:4px;color:${c.sy=="✓"?"#15803d":"#dc2626"}">${c.sy} ${esc(c.wt)}</div>${MRE[id]?`<div style="margin-top:4px">💡 ${esc(MRE[id])}</div>`:""}</div>`})});
+  LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)).forEach(c=>{const s=(A.st||{})[c.id];if(!s||s[0]>=s[1])return;const o=(c.sl||[])[1]||[];
+   it.push({d:(A.fl||{})[c.id]||"",r:s[0]/s[1],h:`<div class="card"><div class="lbl">${esc((c.t||"").replace(/^decisión: /,""))} · ${s[0]}/${s[1]} bien</div><b>${esc(c.p||"")}</b>${o[0]?`<div style="margin-top:4px;color:#15803d">✓ ${esc(o[0])}</div>`:""}${o[1]?`<div style="margin-top:4px">💡 ${esc(o[1])}</div>`:""}</div>`})});
+  it.sort((x,y)=>x.d!=y.d?(x.d<y.d?1:-1):x.r-y.r);return{n:it.length,h:it.map(x=>x.h).join("")}};
  function mrDraw(){if(!MQ)mrNueva();window.MRCUR={id:MQ.c.id,cn:MQ.c.cn,q:MRX[MQ.c.id][0]};const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
   let fb="";if(MQ.sel!=null){const s=MQ.o[MQ.sel],ok=MQ.okf(s);

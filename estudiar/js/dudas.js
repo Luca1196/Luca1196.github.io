@@ -1,0 +1,73 @@
+/* PESTAÑA DUDAS (t12). Pedido de Luca, 13/12/2026: «necesito una pestaña de dudas donde solo estén las dudas que estamos agregando
+   en el chat y las que me equivoco de múltiple opción».
+   - DUDAS: lo que se aclaró en el chat, escrito corto (qué es, ejemplo, regla para recordar). Cada duda nueva del chat se agrega al
+     final de esta lista, con su fecha. Es solo para leer: no cuenta para la meta.
+   - «Múltiple opción que fallaste»: la arma window.amErradas() (arranques.js) con las ⚡ y la teoría (df, cm, an, t) que tienen al menos
+     un error, la falla más reciente primero, con la respuesta correcta y el porqué.
+   - Mismo pedido: se ocultan las pestañas Código, Oído y Errores. Errores sigue existiendo (ahí está la conexión con GitHub: token,
+     sincronización y notas como issues); se entra desde el botón «⚙️ GitHub y progreso» al pie de Dudas. */
+const DUDAS=[
+ {f:"13/12",t:"Fórmula y sentencia",a:`<b>Fórmula:</b> cualquier expresión bien formada: P(x), f(x) =′ c, (∀x)P(x).
+<b>Sentencia:</b> fórmula <b>sin variables libres</b>. Con M sola ya vale o no vale.
+• P(c): sentencia (c tiene valor fijo, c^M).
+• (∀x)P(x): sentencia (x ligada: se recorren todos los elementos, no se elige uno).
+• P(x): fórmula, NO sentencia: su valor depende de a qué apunte x (eso lo da una asignación, no M).
+• (∀x)R(x, y): NO es sentencia (y libre). (∀x)(∃y)R(x, y): sí.
+<b>Prueba rápida:</b> cada variable, ¿tiene un ∀ o ∃ de su nombre que la cubra? Si alguna no, no es sentencia.`},
+ {f:"13/12",t:"Tipo de similaridad, estructura y asignación",a:`<b>Tipo de similaridad:</b> el idioma, sin significado. ⟨1; 1; 1⟩ = un predicado unario P, una función unaria f, una constante c.
+<b>Estructura M:</b> un universo U y qué es cada símbolo. Ej. U = {a, b}, P^M = {a}, f^M(a) = b, f^M(b) = a, c^M = a.
+<b>Asignación:</b> a cada <b>variable</b> le da un elemento de U (x ↦ b). M no la trae; hace falta solo para variables libres.
+Ej.: con esa M y x ↦ b, P(f(x)) pregunta si f^M(b) = a está en P^M: sí, vale.`},
+ {f:"13/12",t:"Libre, ligada y FV",a:`<b>Ligada:</b> la aparición está en el alcance de un ∀x o ∃x de su mismo nombre. <b>Libre:</b> no.
+En (∀y)R(x, y) la x está libre: el ∀y liga solo a y.
+<b>FV(φ)</b> = variables con al menos una aparición libre:
+• atómica: todas sus variables (FV(R(x, y)) = {x, y});
+• ¬, ∧, ∨, →: se unen (FV(φ ∧ ψ) = FV(φ) ∪ FV(ψ));
+• cuantificador: saca su variable (FV((∀x)φ) = FV(φ) − {x}).
+En P(x) ∧ (∀x)Q(x): una x libre alcanza ⇒ x ∈ FV.
+<b>x ∉ FV(φ)</b>: x no aparece libre en φ (no aparece, o está toda ligada): φ no habla de un x en particular.`},
+ {f:"13/12",t:"I∀: cuándo se puede generalizar",a:`Condición: x ∉ FV(hipótesis no canceladas). Si una hipótesis abierta tiene x libre, x es un elemento <b>particular</b> y generalizar no vale.
+<b>Sí vale:</b>
+<pre>(∀y)P(y)      premisa
+──────── E∀ (∗ x libre para y en P(y))
+  P(x)
+──────── I∀   (x ∉ FV((∀y)P(y)) ✓)
+(∀x)P(x)</pre><b>No vale:</b>
+<pre>Q(x)    (∀y)(Q(y) → P(y))   premisas
+          ──────────── E∀
+          Q(x) → P(x)
+───────────────────── E→
+        P(x)
+      ──────── I∀ ✗  (x ∈ FV(Q(x)))
+      (∀x)P(x)</pre>«Juan es estudiante y todo estudiante estudia» no da «todos estudian».`},
+ {f:"13/12",t:"Las 4 reglas de cuantificadores y su anotación",a:`<b>E∀:</b> (∀x)φ ⟶ φ[t/x]. (∗) <b>t libre para x en φ</b> (sobre el cuerpo, sin el ∀). Ej. Jul26: «f(x) libre para x en ¬P(x)».
+<b>I∃:</b> φ[t/x] ⟶ (∃x)φ. (∗) <b>t libre para x en φ</b>. Ej. 2P26: «f(c,y) libre para x en P(x)».
+<b>I∀:</b> φ ⟶ (∀x)φ. (∗) <b>x ∉ FV(hipótesis no canceladas)</b>.
+<b>E∃:</b> de (∃x)φ y una derivación de ψ desde [φ]ⁿ ⟶ ψ, cancelando [φ]ⁿ. (∗) <b>x ∉ FV de ψ y de las hipótesis abiertas, salvo [φ]</b>. Ej. 2P26: «x ∉ FV({(∃x)(∃y)P(x,y), φ1, φ3})».
+<b>Regla para recordar:</b> las que <b>ponen un término</b> (E∀, I∃) piden «t libre para x». Las que usan x como <b>cualquiera o testigo</b> (I∀, E∃) piden «x ∉ FV». Solo E∃ cancela (lleva número).`},
+ {f:"13/12",t:"E∃: por qué repite la fórmula y qué son las hipótesis abiertas (Feb26 3b)",a:`E∃ no cambia la fórmula: su trabajo es <b>cancelar</b> el supuesto [P(z)]¹ cuando lo que concluís ya no depende de z.
+Antes de cerrar, z no puede quedar libre: por eso primero I∃ la esconde: f(h(z)) =′ g(f(z)) ⟶ (∃w)f(h(w)) =′ g(f(w)). Después E∃(1) repite esa fórmula y cancela [P(z)]¹.
+<b>Hipótesis abierta:</b> una hoja todavía no cancelada: las premisas (φ1, φ2) y los supuestos [ ] hasta que su regla los cierra.
+(∗5) mira z ∉ FV de la conclusión, de φ1 y de φ2. [P(z)]¹ no va: es la que se cancela en ese paso.
+<b>Ojo:</b> I∀ NO mira la conclusión (en (∀x)φ la x ya está ligada); mira solo las hipótesis abiertas. La que mira la conclusión es E∃.`},
+ {f:"13/12",t:"Varios modelos no quiere decir «no completo» (primer orden)",a:`<b>Proposicional:</b> dos valuaciones distintas difieren en alguna letra pi ⇒ con dos modelos, Γ no decide pi. Ahí sí: Γ consistente es completo ⇔ <b>una sola</b> valuación.
+<b>Primer orden:</b> dos estructuras distintas pueden cumplir <b>las mismas sentencias</b>. Siempre pasa con las <b>isomorfas</b> (la misma estructura con otros nombres: M con U = {a}, P = {a} y M′ con U = {b}, P = {b}). Th({M}) es maximal y tiene infinitos modelos.
+<b>Lo que prueba «no completo»:</b> dos modelos que <b>difieren en una sentencia σ</b>. Entonces ni σ ni ¬σ se deriva.`},
+ {f:"13/12",t:"Feb26 4c: Cons(α) no es consistente maximal",a:`α = (∀x)P(f(x)), β = P(c). De 4a: M_a ⊨ α y M_a ⊭ β. De 4b: M_b ⊨ α y M_b ⊨ β.
+<b>Camino 1 (dos modelos que difieren en β):</b> M_a y M_b son modelos de α y no coinciden en β ⇒ α no decide β ⇒ Cons(α) no es completo ⇒ no es maximal. (Decir solo «tiene más de un modelo» NO alcanza.)
+<b>Camino 2 (una σ que no decide):</b> M_a ⊭ β ⇒ α ⊭ β ⇒ β ∉ Cons(α). M_b es modelo de Cons(α) ∪ {β} ⇒ es consistente. Agregar β (que no está) sigue consistente ⇒ no es maximal.`},
+];
+(function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
+ const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
+ ["t4","t5","t8"].forEach(id=>{const x=$(id);if(x)x.hidden=true});/* Código, Oído y Errores, ocultas (13/12) */
+ let DSEC="todo";
+ function duOpen(){const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
+  V.innerHTML=`<div class="card"><h2 style="margin:0">Dudas</h2><div class="row" style="gap:6px;margin-top:8px"><button class="btn${DSEC=="todo"?" pri":""}" data-du="todo">Todo</button><button class="btn${DSEC=="chat"?" pri":""}" data-du="chat">Del chat (${DUDAS.length})</button><button class="btn${DSEC=="mo"?" pri":""}" data-du="mo">MO que fallaste (${er.n})</button></div></div>`
+  +(DSEC!="mo"?`<div class="card"><div class="lbl">💬 Del chat</div></div>`+DUDAS.slice().reverse().map(d=>`<details class="card"><summary><b>${esc(d.t)}</b> <span class="mut">· ${esc(d.f)}</span></summary><div style="margin-top:8px;white-space:pre-line;line-height:1.45">${d.a}</div></details>`).join(""):"")
+  +(DSEC!="chat"?`<div class="card"><div class="lbl">❌ Múltiple opción que fallaste</div><div class="mut">La falla más reciente primero.</div></div>`+(er.h||`<div class="card mut">Todavía no hay errores registrados.</div>`):"")
+  +`<div class="card"><button class="btn" data-du="gh" style="width:100%">⚙️ GitHub y progreso</button></div>`}
+ window.duOpen=duOpen;
+ V.addEventListener("click",ev=>{if(TAB!=12)return;const x=ev.target.closest("[data-du]");if(!x)return;const a=x.dataset.du;if(a=="gh"){tab(5);return}DSEC=a;duOpen()});
+ {const _tab=tab;tab=function(i){const y=$("t12");if(y)y.className="btn tab"+(i==12?" on":"");if(i!=12)return _tab(i);_tab(5);TAB=12;
+   ["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11"].forEach(j=>{const z=$(j);if(z)z.className="btn tab"});if(y)y.className="btn tab on";duOpen()}}
+ b.onclick=()=>tab(12)})();
