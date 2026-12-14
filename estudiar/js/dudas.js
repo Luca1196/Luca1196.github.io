@@ -117,6 +117,18 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
 <b>Desde dónde:</b> una [φ]¹ está cancelada solo <b>debajo</b> de su regla. Entre la hoja y esa regla sigue abierta.
 <b>Cómo mirarlas en un nodo:</b> subí por cada rama hasta las hojas; una hoja es abierta salvo que una regla entre la hoja y el nodo la haya cancelado.
 <b>Por qué importa el orden:</b> con [P(x)]¹ … Q(x), hacer I∀ antes de I→¹ está mal (P(x) abierta, x libre). Primero I→¹ da P(x) → Q(x), ya sin [P(x)] abierta, y ahí I∀ da (∀x)(P(x) → Q(x)).`},
+ {f:"14/12",t:"Truquitos de examen: las ideas que no salen del teórico",a:`Sale de contar los 11 exámenes del proyecto (doc «estadisticas/logica-patrones-resolucion.md»). Cada uno tiene su múltiple opción en esta pestaña.
+<b>1. Testigos triviales.</b> Fórmulas: ⊥, ¬⊥, p0. Conjuntos: ∅, {⊥}, {p0, p1, …}, Cons(∅). Valuaciones: todo 0, todo 1. <i>Antes de probar, pruebo los típicos.</i>
+<b>2. Universo unitario.</b> Rompe «hay al menos dos»; ahí toda F es la identidad. En un universo chico, si no existe, pruebo todas las F.
+<b>3. F que intercambia dos elementos</b> (◦ ↔ •): sin puntos fijos y se deshace sola. Con tres, la cíclica.
+<b>4. Completo ⇔ una sola valuación</b> (proposicional): existe y es única.
+<b>5. No maximal: una σ que no decide</b> (dos modelos que difieren en σ), o Cons ∪ {σ} sigue consistente.
+<b>6. {φ | v(φ) = 1} es consistente maximal:</b> una v, un maximal.
+<b>7. Simplificar Γ antes de pensar:</b> pi → ¬pi eq ¬pi; (pi → pi+1) ∧ (¬pi → ¬pi+1) eq pi ↔ pi+1.
+<b>8. Todo maximal contiene los teoremas</b> (¬⊥ ∈ Γ), y Cons(Δ) también.
+<b>9. Th({M}) es maximal;</b> lo que está estrictamente adentro de un consistente no es maximal.
+<b>10. Deducción natural, meta α ∨ β:</b> RAA suponiendo ¬(α ∨ β), y adentro I∨ de un lado.
+<b>11. Inducción, refutar:</b> el contraejemplo está en los elementos más chicos.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
@@ -131,7 +143,10 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
  const dArma=()=>{const d=amDudasIds();DQ=d.bad.concat(d.chat);dSv()};
  const hdr=()=>`<div class="card"><div class="row between"><b>❓ Dudas · múltiple opción</b><span class="mut">quedan ${DQ?DQ.length:0}</span></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-du="leer">📖 Leer las dudas</button><button class="btn" data-du="gh">⚙️ GitHub</button></div></div>`;
  window.AMNEXTDU=ok=>{dLd();if(DQ&&DQ.length){const x=DQ.shift();if(!ok)DQ.splice(Math.min(3,DQ.length),0,x);dSv()}duOpen()};
- function duJugar(){dLd();/* siempre desde localStorage: la sincronización (sync.js, clave du1) puede haberla traída de otro dispositivo */if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
+ /* 14/12 noche: los truquitos (df71–df80) entran ADELANTE de la cola una sola vez (marca «du1t»), sin esperar a «Otra vuelta»:
+    el examen es el 16/12. */
+ const dTruq=()=>{try{if(!DQ||localStorage.getItem("du1t"))return;const n=[];for(let k=80;k>=71;k--){const id="df"+k;if(!DQ.includes(id))n.unshift(id)}DQ=n.concat(DQ);dSv();localStorage.setItem("du1t","1")}catch(e){}};
+ function duJugar(){dLd();dTruq();/* siempre desde localStorage: la sincronización (sync.js, clave du1) puede haberla traída de otro dispositivo */if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
   while(DQ.length){const x=DQ[0];const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){V.insertAdjacentHTML("afterbegin",hdr());return}DQ.shift();dSv()}
   V.innerHTML=hdr()+`<div class="card"><b>✅ Terminaste la vuelta de dudas.</b><div class="mut" style="margin:6px 0">Las falladas volvieron hasta que salieron bien.</div><button class="btn pri" data-du="otra" style="width:100%">Otra vuelta</button></div>`}
  function duLeer(){window.AMNEXT=null;const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
