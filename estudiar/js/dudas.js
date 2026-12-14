@@ -88,6 +88,13 @@ K = {M1, M2} es una K; «todas las estructuras de 2 elementos» es otra (infinit
 • (∀x)P(x) vale en M1, no en M2 ⇒ ∉. ¬(∀x)P(x) falla en M1 ⇒ ∉. No lo decide ⇒ no maximal.
 <b>De dónde salen:</b> casi siempre K = Mod(Γ), todas las M que cumplen Γ. Mod({(∃x)P(x)}) tiene a M1 y M2, no a M3.
 <b>Proposicional:</b> lo mismo con valuaciones. Th({v}) = {φ | v(φ) = 1}.`},
+ {f:"14/12",t:"Maximal con la definición: por qué Th({M}) sí y Th(Mod(Γ)) no",a:`<b>Definición:</b> maximal = consistente y, para cualquier σ ∉ Γ, Γ ∪ {σ} es inconsistente.
+<b>Th(Mod(Γ)) es lo que es verdad en TODOS los modelos.</b>
+• Nunca tiene σ y ¬σ juntas (ningún modelo cumple las dos) ⇒ consistente (si Γ tiene modelo).
+• Cuando los modelos <b>no se ponen de acuerdo</b> sobre σ, deja afuera las dos. Queda lugar para agregar σ o ¬σ sin chocar ⇒ <b>no es maximal</b>.
+<b>Th({M})</b>: un solo modelo, nunca hay desacuerdo: de cada par σ, ¬σ entra una. Si σ falta, ¬σ ya está y agregar σ choca ⇒ <b>maximal</b>.
+<b>Dic24:</b> P(c) ∈ Th({M1}) ⇒ Th({M1}) ∪ {¬P(c)} inconsistente. Pero ni P(c) ni ¬P(c) ∈ Th(Mod({α, β})), y Th(Mod({α, β})) ∪ {¬P(c)} tiene modelo M2 ⇒ consistente ⇒ no maximal.
+<b>En una frase:</b> maximal es no dejar ninguna σ sin decidir; Th de la bolsa deja sin decidir justo aquello en lo que los modelos no coinciden.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
