@@ -9,7 +9,7 @@
    - FUSIÓN (estudiar en el celular y en la compu no pisa nada): sw1/sw1b por bloque (gana el lado que lo vio más recientemente; lo terminado o
      aprobado se une; contadores al máximo; días de la racha unidos), err1 por error (unión por fecha+bloque+pregunta, la nota más nueva; conteos
      al máximo), el resto entera según cuál se guardó último. */
-(()=>{const KEYS=["sw1","sw1b","err1","est2","bq1","cd1","mu1","fl1","ar1","mr1","du1"]/* du1: cola de la pestaña Dudas (14/12; Luca: «no se vincula el progreso de pc y teléfono») *//* mr1: ⚡ Métodos rápidos (11/12) *//* fl1: flashcards (29/11); ar1: pestaña Arranques (6/12) */,REPO="Luca1196/Luca1196.github.io",BR="datos",FILE="progreso.json",API="https://api.github.com/repos/"+REPO;
+(()=>{const KEYS=["sw1","sw1b","err1","est2","bq1","cd1","mu1","fl1","ar1","mr1","du1","du2"]/* du2: repetición espaciada de Dudas (14/12 noche) *//* du1: cola de la pestaña Dudas (14/12; Luca: «no se vincula el progreso de pc y teléfono») *//* mr1: ⚡ Métodos rápidos (11/12) *//* fl1: flashcards (29/11); ar1: pestaña Arranques (6/12) */,REPO="Luca1196/Luca1196.github.io",BR="datos",FILE="progreso.json",API="https://api.github.com/repos/"+REPO;
  const LS=window.localStorage,raw=Storage.prototype.setItem,get=k=>{try{return LS.getItem(k)}catch(e){return null}},put=(k,v)=>{try{raw.call(LS,k,v)}catch(e){}};
  const meta=()=>{try{return JSON.parse(get("syn1")||"{}")}catch(e){return{}}},setMeta=m=>put("syn1",JSON.stringify(m));
  const tok=()=>get("gh1")||"",H=()=>({Authorization:"Bearer "+tok(),Accept:"application/vnd.github+json"});

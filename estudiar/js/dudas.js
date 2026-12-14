@@ -133,29 +133,61 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
  ["t4","t5","t8"].forEach(id=>{const x=$(id);if(x)x.hidden=true});/* Código, Oído y Errores, ocultas (13/12) */
- /* 14/12 (Luca: «lo que quería de la pestaña Dudas eran múltiple opción para repasar las dudas»): Dudas JUEGA múltiple opción.
-    Cola «du1» (en este navegador): primero las MO que fallaste alguna vez (teoría y ⚡; la falla más reciente primero), después las tarjetas
-    que salieron de las dudas del chat (df25 en adelante y an…). Bien → sale de la cola; mal → vuelve 3 tarjetas después. Cuando se vacía,
-    «Otra vuelta» la rearma. Los textos siguen en «📖 Leer las dudas». */
- let DSEC="jugar",DQ=null;const DK="du1";
- const dLd=()=>{try{DQ=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){DQ=null}if(!Array.isArray(DQ))DQ=null};
- const dSv=()=>{try{localStorage.setItem(DK,JSON.stringify(DQ))}catch(e){}};
- const dArma=()=>{const d=amDudasIds();DQ=d.bad.concat(d.chat);dSv()};
- const hdr=()=>`<div class="card"><div class="row between"><b>❓ Dudas · múltiple opción</b><span class="mut">quedan ${DQ?DQ.length:0}</span></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-du="leer">📖 Leer las dudas</button><button class="btn" data-du="gh">⚙️ GitHub</button></div></div>`;
- window.AMNEXTDU=ok=>{dLd();if(DQ&&DQ.length){const x=DQ.shift();if(!ok)DQ.splice(Math.min(3,DQ.length),0,x);dSv()}duOpen()};
- /* 14/12 noche: los truquitos (df71–df80) entran ADELANTE de la cola una sola vez (marca «du1t»), sin esperar a «Otra vuelta»:
-    el examen es el 16/12. */
- const dTruq=()=>{try{if(!DQ||localStorage.getItem("du1t"))return;const n=[];for(let k=80;k>=71;k--){const id="df"+k;if(!DQ.includes(id))n.unshift(id)}DQ=n.concat(DQ);dSv();localStorage.setItem("du1t","1")}catch(e){}};
- function duJugar(){dLd();dTruq();/* siempre desde localStorage: la sincronización (sync.js, clave du1) puede haberla traída de otro dispositivo */if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
-  while(DQ.length){const x=DQ[0];const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){V.insertAdjacentHTML("afterbegin",hdr());return}DQ.shift();dSv()}
-  V.innerHTML=hdr()+`<div class="card"><b>✅ Terminaste la vuelta de dudas.</b><div class="mut" style="margin:6px 0">Las falladas volvieron hasta que salieron bien.</div><button class="btn pri" data-du="otra" style="width:100%">Otra vuelta</button></div>`}
+ /* 14/12 noche — REPETICIÓN ESPACIADA en Dudas (Luca: «mi prioridad es que funcione intensamente el spaced repetition: algo que contesto
+    siempre bien tiene que aparecer mucho menos seguido porque ya lo aprendí. Quiero estos últimos dos días para fortalecer mis dudas
+    actuales y no las pasadas»). Reemplaza la cola «du1», donde una tarjeta acertada salía de la cola y en «Otra vuelta» volvía TODO igual.
+    - Estado «du2» (sincronizado, sync.js): por tarjeta {b: caja 0–4, due: cuándo vuelve (ms), ok, no}.
+    - Cajas e intervalos, achicados para la recta final del examen (16/12): 0 = en la misma sesión (vuelve 3 tarjetas después),
+      1 = 2 h, 2 = 8 h, 3 = 1 día, 4 = 3 días (aprendida: no vuelve antes del examen).
+    - Bien → sube una caja. Bien en una tarjeta NUEVA (nunca vista) → salta a la caja 2. Mal → caja 0 y vuelve 3 tarjetas después.
+    - Qué sale primero: solo lo que venció; la caja más baja antes (dudas actuales), y a igualdad lo que venció hace más.
+    - Dudas ACTUALES = error en los últimos 2 días (log de errores «err1», por el texto de la pregunta) o tarjeta nueva del chat. Arrancan
+      en caja 0. Lo fallado antes y acertado después arranca en caja 2; lo siempre acertado, en caja 3 (no molesta hasta mañana).
+    - Cuando no vence nada: «Al día», con la hora de la próxima y «Adelantar» (juega las de caja más baja sin esperar). */
+ let DSEC="jugar",DS=null,DCUR=null,DESP={}/* falladas en esta sesión: id → tarjetas que faltan para que vuelva */;const DK2="du2",H=3600e3,INT=[0,2*H,8*H,24*H,72*H];
+ const dLd=()=>{try{DS=JSON.parse(localStorage.getItem(DK2)||"null")}catch(e){DS=null}if(!DS||typeof DS!="object"||!DS.c)DS=null};
+ const dSv=()=>{try{localStorage.setItem(DK2,JSON.stringify(DS))}catch(e){}};
+ /* ids con error en los últimos 2 días, desde el log de errores (el log guarda el texto de la pregunta, no el id) */
+ function dRecientes(){const out=new Map();let L=[];try{L=(JSON.parse(localStorage.getItem("err1")||"{}").log)||[]}catch(e){}
+  const lim=Date.now()-2*24*H,cards=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id));
+  L.forEach(x=>{if(x.w!="ar"||!x.t||x.t<lim)return;const m=/· ([a-z]+\/[A-Za-z0-9]+)$/.exec(x.g||"");const put=id=>out.set(id,Math.max(out.get(id)||0,x.t));if(m){put("mr:"+m[1]);return}
+   const c=cards.find(c=>x.q&&c.t.endsWith(" · "+x.q));if(c)put(c.id)});return out}
+ /* qué tarjetas entran en Dudas: las de amDudasIds (falladas alguna vez + dudas del chat) y cualquiera fallada en los últimos 2 días */
+ function dPool(){const d=amDudasIds(),r=dRecientes();return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))],r}}
+ function dSembrar(){let st={},mst={};try{st=(JSON.parse(localStorage.getItem("ar1")||"{}").st)||{}}catch(e){}try{mst=(JSON.parse(localStorage.getItem("mr1")||"{}").st)||{}}catch(e){}
+  const P=dPool(),now=Date.now();DS=DS||{v:1,c:{}};
+  P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
+   if(P.r.has(id)||!s||!s[1])b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,due:now+INT[b],ok:0,no:0,nueva:!s||!s[1]?1:0};if(b==0)DS.c[id].due=now});
+  /* una falla en otra pestaña (Decisiones, Métodos rápidos) posterior a la última respuesta en Dudas la vuelve duda actual */
+  P.r.forEach((t,id)=>{const e=DS.c[id];if(e&&t>Math.max(e.uf||0,e.ua||0)+5000){e.b=0;e.due=now;e.uf=t}});dSv()}
+ const dVencidas=()=>{const now=Date.now();return Object.entries(DS.c).filter(([k,e])=>e.due<=now).sort((a,b)=>a[1].b-b[1].b||a[1].due-b[1].due).map(x=>x[0])};
+ const dCuenta=()=>{const E=Object.values(DS.c),now=Date.now();return{act:E.filter(e=>e.b<=1).length,ven:E.filter(e=>e.due<=now).length,apr:E.filter(e=>e.b>=4).length,tot:E.length}};
+ const hdr=()=>{const k=dCuenta();return`<div class="card"><div class="row between"><b>❓ Dudas · repetición espaciada</b><span class="mut">para ahora ${k.ven}</span></div><div class="mut" style="margin-top:4px">dudas actuales ${k.act} · aprendidas ${k.apr} de ${k.tot}</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-du="leer">📖 Leer las dudas</button><button class="btn" data-du="gh">⚙️ GitHub</button></div></div>`};
+ window.AMNEXTDU=ok=>{dLd();if(DS&&DCUR&&DS.c[DCUR]){const e=DS.c[DCUR],now=Date.now();
+   for(const k in DESP)DESP[k]--;
+   if(ok){e.ok++;e.b=e.nueva&&e.b==0?2:Math.min(4,e.b+1);e.due=now+INT[e.b]}else{e.no++;e.b=0;e.uf=now;e.due=now;DESP[DCUR]=3}
+   e.ua=now;e.nueva=0;dSv()}DCUR=null;duOpen()};
+ function duJugar(adelantar){dLd();/* siempre desde localStorage: la sincronización (sync.js, clave du2) puede haberla traído de otro dispositivo */dSembrar();window.AMNEXT=window.AMNEXTDU;
+  /* cola de la sesión: las falladas recién vuelven cuando pasaron 3 tarjetas; si no queda otra cosa, antes */
+  const listas=Object.keys(DESP).filter(k=>DESP[k]<=0),espera=Object.keys(DESP).filter(k=>DESP[k]>0);
+  const ven=dVencidas().filter(id=>!(id in DESP));let cola=listas.concat(ven);
+  if(adelantar&&!cola.length)cola=Object.entries(DS.c).filter(([k,e])=>e.b<4).sort((a,b)=>a[1].b-b[1].b||a[1].due-b[1].due).slice(0,15).map(x=>x[0]);
+  if(adelantar)DADEL=cola.slice();
+  if(!cola.length&&DADEL.length)cola=DADEL.slice();
+  if(!cola.length)cola=espera.sort((a,b)=>DESP[a]-DESP[b]);
+  while(cola.length){const x=cola.shift();delete DESP[x];DADEL=DADEL.filter(y=>y!=x);
+   const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){DCUR=x;V.insertAdjacentHTML("afterbegin",hdr());return}delete DS.c[x];dSv()}
+  const prox=Object.values(DS.c).filter(e=>e.b<4).map(e=>e.due).sort((a,b)=>a-b)[0];
+  const cuando=prox?new Date(prox).toLocaleString("es-UY",{weekday:"short",hour:"2-digit",minute:"2-digit"}):"";
+  V.innerHTML=hdr()+`<div class="card"><b>✅ Al día.</b><div class="mut" style="margin:6px 0">Lo que contestás bien vuelve cada vez más tarde (2 h, 8 h, 1 día, 3 días). ${prox?"La próxima vence el "+cuando+".":"Todo aprendido."}</div><button class="btn pri" data-du="adel" style="width:100%">Adelantar: las más flojas ahora</button></div>`}
+ let DADEL=[];
  function duLeer(){window.AMNEXT=null;const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
   V.innerHTML=`<div class="card"><div class="row between"><b>📖 Dudas para leer</b><button class="btn pri" data-du="jugar">▶ Volver a la práctica</button></div></div>`
   +DUDAS.slice().reverse().map(d=>`<details class="card"><summary><b>${esc(d.t)}</b> <span class="mut">· ${esc(d.f)}</span></summary><div style="margin-top:8px;white-space:pre-line;line-height:1.45">${d.a}</div></details>`).join("")
   +`<details class="card"><summary><b>❌ MO que fallaste (${er.n})</b></summary></details>`+er.h}
  function duOpen(){if(DSEC=="leer")duLeer();else duJugar()}
  window.duOpen=duOpen;
- V.addEventListener("click",ev=>{if(TAB!=12)return;const x=ev.target.closest("[data-du]");if(!x)return;const a=x.dataset.du;if(a=="gh"){tab(5);return}if(a=="otra"){dArma();DSEC="jugar"}else DSEC=a;duOpen()});
+ V.addEventListener("click",ev=>{if(TAB!=12)return;const x=ev.target.closest("[data-du]");if(!x)return;const a=x.dataset.du;if(a=="gh"){tab(5);return}if(a=="adel"){DSEC="jugar";duJugar(true);return}DSEC=a;duOpen()});
  {const _tab=tab;tab=function(i){const y=$("t12");if(y)y.className="btn tab"+(i==12?" on":"");if(i!=12){window.AMNEXT=null;return _tab(i)}_tab(5);TAB=12;
    ["t0","t1","t2","t3","t4","t5","t6","t7","t8","t9","t10","t11"].forEach(j=>{const z=$(j);if(z)z.className="btn tab"});if(y)y.className="btn tab on";duOpen()}}
  b.onclick=()=>tab(12)})();
