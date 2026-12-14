@@ -95,6 +95,26 @@ K = {M1, M2} es una K; «todas las estructuras de 2 elementos» es otra (infinit
 <b>Th({M})</b>: un solo modelo, nunca hay desacuerdo: de cada par σ, ¬σ entra una. Si σ falta, ¬σ ya está y agregar σ choca ⇒ <b>maximal</b>.
 <b>Dic24:</b> P(c) ∈ Th({M1}) ⇒ Th({M1}) ∪ {¬P(c)} inconsistente. Pero ni P(c) ni ¬P(c) ∈ Th(Mod({α, β})), y Th(Mod({α, β})) ∪ {¬P(c)} tiene modelo M2 ⇒ consistente ⇒ no maximal.
 <b>En una frase:</b> maximal es no dejar ninguna σ sin decidir; Th de la bolsa deja sin decidir justo aquello en lo que los modelos no coinciden.`},
+ {f:"11/12",t:"Γ = {φ | v(φ) = 1} es maximal: demostrarlo, no citarlo",a:`Jul26 4a. Se espera la prueba del teórico, no «es un teorema».
+<b>Consistente:</b> v es modelo de Γ (v(φ) = 1 para toda φ ∈ Γ).
+<b>Maximal:</b> si φ ∉ Γ, entonces v(φ) = 0, o sea v(¬φ) = 1 y ¬φ ∈ Γ. Agregar φ junta φ y ¬φ: inconsistente.
+<b>Regla:</b> «las φ que una v hace 1» ⇒ v es modelo y decide cada φ.`},
+ {f:"12/12",t:"Completo también pide consistente",a:`Def.: Γ completo ⇔ Γ <b>consistente</b> y, para toda φ, Γ ⊢ φ o Γ ⊢ ¬φ.
+Para probarlo hay que mostrar las DOS cosas. {⊥} deriva todo y no es completo.
+Con valuaciones, «existe una única v»: el <b>existe</b> es la consistencia, la <b>única</b> es decidir todo. Son dos pruebas.`},
+ {f:"12/12",t:"Γ ⊆ Cons(Γ)",a:`Cada φ ∈ Γ se deriva de Γ: la derivación de un solo nodo φ tiene a φ como hipótesis y como conclusión.
+Vale para cualquier Γ (no hace falta que sea teoría). La otra inclusión, Cons(Γ) ⊆ Γ, es justo lo que pide ser teoría.`},
+ {f:"12/12",t:"De ⊢ a ⊨: corrección · de ⊨ a ⊢: completitud",a:`<b>Corrección:</b> Γ ⊢ φ ⇒ Γ ⊨ φ («lo derivado es verdadero»). Si derivás y te piden ⊨, citás corrección.
+<b>Completitud:</b> Γ ⊨ φ ⇒ Γ ⊢ φ («lo verdadero se deriva»).
+Ojo: en el árbol del doc, «Derivo Γ ⊢ φ → completitud» está mal dicho: es corrección.`},
+ {f:"12/12",t:"¿Cuántos maximales contienen a Γ? Uno por valuación (Dic25 4a)",a:`Cada v con v(Γ) = 1 da un maximal {φ | v(φ) = 1} que contiene a Γ, y valuaciones distintas dan maximales distintos.
+Dic25 4a: Γ = {pi ↔ pi+1} lo cumplen solo v0 (todo 0) y v1 (todo 1) ⇒ exactamente <b>dos</b> maximales contienen a Γ.
+Uno solo ⇔ Γ completo (una sola valuación).`},
+ {f:"12/12",t:"Teorías que no son completas: no solo Cons(∅)",a:`Cons(∅) (las tautologías) es el más simple, pero cualquier Cons de algo que no fije todas las letras sirve: Cons({p0}) no decide p1.
+Y {p0, p1, …} es completo pero <b>no</b> teoría (no tiene p0 ∧ p1).`},
+ {f:"14/12",t:"Γ = {p0} no es completo: dos caminos que sirven",a:`<b>Dos modelos que difieren en una σ:</b> v con p1 = 1 y v′ con p1 = 0, los dos cumplen p0.
+<b>Una σ que no decide:</b> p1: ni Γ ⊢ p1 ni Γ ⊢ ¬p1.
+Es la misma idea dicha de dos formas: las dos cuentan como bien.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
