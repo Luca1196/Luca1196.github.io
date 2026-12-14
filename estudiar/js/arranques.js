@@ -655,7 +655,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  window.amJugarMR=function(id){if(!MRX[id])return false;if(!A)ld();mrLd();PM=false;PMR=null;MR=true;MQ=null;mrNueva(id);mrDraw();return true};
  window.amDudasIds=function(){if(!A)ld();if(!MA)mrLd();const st=A.st||{},fl=A.fl||{},mfl=MA.fl||{};
   const bad=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&st[c.id]&&st[c.id][0]<st[c.id][1]).map(c=>[c.id,fl[c.id]||""]).concat(Object.entries(MA.st||{}).filter(([k,v])=>v[0]<v[1]&&MRX[k]).map(([k])=>["mr:"+k,mfl[k]||""])).sort((x,y)=>x[1]<y[1]?1:-1).map(x=>x[0]);
-  const DUX=["t25","t42","t43","t10","t11","df21","t16","t17"]/* 14/12: dudas de otro chat (11–12/12) que ya tenían tarjeta fuera de df25+ */,chat=LGARR.filter(c=>/^(df(2[5-9]|[3-9]\d)|an\d+)$/.test(c.id)||DUX.includes(c.id)).map(c=>c.id).filter(i=>!bad.includes(i));
+  const DUX=["t43","df61"]/* 14/12 (Luca: de las dudas del chat del 11–12/12, solo «cuántos maximales contienen a Γ» y «teorías no completas además de Cons(∅)» merecen tarjeta en Dudas; el resto ya está asimilado) */,chat=LGARR.filter(c=>/^(df(2[5-9]|[3-9]\d)|an\d+)$/.test(c.id)||DUX.includes(c.id)).map(c=>c.id).filter(i=>!bad.includes(i));
   return{bad,chat}};
  function mrDraw(){if(!MQ)mrNueva();window.MRCUR={id:MQ.c.id,cn:MQ.c.cn,q:MRX[MQ.c.id][0]};const c=MQ.c,st=MA.st[c.id]||[0,0],tot=Object.values(MA.st).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
   const bt=MQ.o.map((o,i)=>{let cl="btn opt";if(MQ.sel!=null){if(o===c||(i==MQ.sel&&MQ.okf(o)))cl+=" ok";else if(i==MQ.sel)cl+=" no"}return`<button class="${cl}" data-am="mro" data-v="${i}" style="color:${o.sy=="✓"?"#15803d":"#dc2626"}">${o.sy} ${esc(o.wt)}</button>`}).join("");
