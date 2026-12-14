@@ -108,8 +108,8 @@ K = {M1, M2} es una K; «todas las estructuras de 2 elementos» es otra (infinit
  const dSv=()=>{try{localStorage.setItem(DK,JSON.stringify(DQ))}catch(e){}};
  const dArma=()=>{const d=amDudasIds();DQ=d.bad.concat(d.chat);dSv()};
  const hdr=()=>`<div class="card"><div class="row between"><b>❓ Dudas · múltiple opción</b><span class="mut">quedan ${DQ?DQ.length:0}</span></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-du="leer">📖 Leer las dudas</button><button class="btn" data-du="gh">⚙️ GitHub</button></div></div>`;
- window.AMNEXTDU=ok=>{if(!DQ)dLd();if(DQ&&DQ.length){const x=DQ.shift();if(!ok)DQ.splice(Math.min(3,DQ.length),0,x);dSv()}duOpen()};
- function duJugar(){if(!DQ)dLd();if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
+ window.AMNEXTDU=ok=>{dLd();if(DQ&&DQ.length){const x=DQ.shift();if(!ok)DQ.splice(Math.min(3,DQ.length),0,x);dSv()}duOpen()};
+ function duJugar(){dLd();/* siempre desde localStorage: la sincronización (sync.js, clave du1) puede haberla traída de otro dispositivo */if(!DQ)dArma();window.AMNEXT=window.AMNEXTDU;
   while(DQ.length){const x=DQ[0];const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){V.insertAdjacentHTML("afterbegin",hdr());return}DQ.shift();dSv()}
   V.innerHTML=hdr()+`<div class="card"><b>✅ Terminaste la vuelta de dudas.</b><div class="mut" style="margin:6px 0">Las falladas volvieron hasta que salieron bien.</div><button class="btn pri" data-du="otra" style="width:100%">Otra vuelta</button></div>`}
  function duLeer(){window.AMNEXT=null;const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
