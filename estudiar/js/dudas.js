@@ -105,6 +105,18 @@ Uno solo ⇔ Γ completo (una sola valuación).`},
  {f:"12/12",t:"Teorías que no son completas: no solo Cons(∅)",a:`Cons(∅) (las tautologías) es el más simple, pero cualquier Cons de algo que no fije todas las letras sirve: Cons({p0}) no decide p1.
 Y {p0, p1, …} es completo pero <b>no</b> teoría (no tiene p0 ∧ p1).`},
 
+ {f:"14/12",t:"Hipótesis abiertas: cuáles son y cómo se cancelan",a:`<b>Abiertas en un punto</b> = las <b>premisas del problema</b> (nunca se cancelan) + las <b>suposiciones [φ]</b> de más arriba que ninguna regla cerró todavía.
+<b>Qué reglas cancelan</b> (abren una suposición y la cierran al bajar):
+· <b>I→</b>: [φ]¹ … ψ ⇒ φ → ψ, cancela [φ]¹.
+· <b>I¬</b>: [φ]¹ … ⊥ ⇒ ¬φ, cancela [φ]¹.
+· <b>RAA</b>: [¬φ]¹ … ⊥ ⇒ φ, cancela [¬φ]¹.
+· <b>E∨</b>: φ ∨ ψ, [φ]¹ … χ, [ψ]¹ … χ ⇒ χ, cancela [φ]¹ y [ψ]¹.
+· <b>E∃</b>: (∃x)φ, [φ]¹ … ψ ⇒ ψ, cancela [φ]¹.
+Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
+<b>El número</b> de la regla se escribe en la hoja que cierra: [φ]¹ ↔ I→¹.
+<b>Desde dónde:</b> una [φ]¹ está cancelada solo <b>debajo</b> de su regla. Entre la hoja y esa regla sigue abierta.
+<b>Cómo mirarlas en un nodo:</b> subí por cada rama hasta las hojas; una hoja es abierta salvo que una regla entre la hoja y el nodo la haya cancelado.
+<b>Por qué importa el orden:</b> con [P(x)]¹ … Q(x), hacer I∀ antes de I→¹ está mal (P(x) abierta, x libre). Primero I→¹ da P(x) → Q(x), ya sin [P(x)] abierta, y ahí I∀ da (∀x)(P(x) → Q(x)).`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
