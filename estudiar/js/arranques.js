@@ -496,7 +496,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
  /* 11/12 (Luca: «eliminar los que dependen de una parte anterior; debe ser más genérico»): fuera del repaso, del elegidor y de la meta las
     decisiones con hipótesis de otra parte (HIP) y las que salen por «ya lo tengo de una parte anterior» (SALC). */
  window.LGSOLOSAL=true;
- {const DEP=new Set(Object.keys(HIP).concat(Object.keys(SALC).filter(k=>SALC[k][0]=="anterior")));DEP.forEach(k=>window.LGARRFUERA&&LGARRFUERA.add(k));
+ {const DEP=new Set(Object.keys(HIP).concat(Object.keys(SALC).filter(k=>SALC[k][0]=="anterior")));DEP.forEach(k=>window.LGARRFUERA&&LGARRFUERA.add(k));window.LGARRFUERA&&LGARRFUERA.add("e5")/* 14/12 nota #253: Feb26 4a como arranque es un caso específico que no enseña; fuera */;
   const T=new Set(LGARR.filter(c=>DEP.has(c.id)).map(c=>c.t)),f0=typeof LGFUERA=="function"?LGFUERA:null;if(f0)LGFUERA=c=>f0(c)||(!!c.arr&&[...T].some(t=>c.g.endsWith(" · "+t)))}
 
  /* ETAPAS EN FÓRMULAS PARA PARTES CON HIPÓTESIS (7/12, Luca sobre Jul26 4d: «sigo sin entender»; las etapas genéricas —tipo de enunciado y
@@ -629,8 +629,8 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
   mrNueva=id=>{const c=MRC.find(x=>x.id==(id||MA.cola[0])),al=MRX[c.id][1],o=MRALL.filter(x=>x.ck==c.ck&&x.sy==c.sy)/* 11/12 23:23 (Luca: «no puedo saber si me pregunta para probar o para refutar»): el signo se DICE en la tarjeta y las opciones son los caminos de ese signo */;
    /* 11/12 23:26 (Luca: «tiene una sola opción»): si el concepto tiene menos de 4 caminos de ese signo, se completa hasta 4 con caminos del MISMO
       signo de otros conceptos (al azar, sin repetir texto); todo se muestra en el orden del árbol */
-   if(o.length<4){const vt=new Set(o.map(x=>x.wt));mez(MRALL.filter(x=>x.ck!=c.ck&&x.sy==c.sy)).forEach(x=>{if(o.length<4&&!vt.has(x.wt)){vt.add(x.wt);o.push(x)}});o.sort((a,b)=>MRALL.indexOf(a)-MRALL.indexOf(b))}
-   MQ={c,o,sel:null,okf:z=>z===c||(z.ck==c.ck&&al.includes(z.id.split("/")[1]))}};
+   if(o.length<4){const vt=new Set(o.map(x=>x.wt));mez(MRALL.filter(x=>x.ck!=c.ck&&x.sy==c.sy)).forEach(x=>{if(o.length<4&&!vt.has(x.wt)&&!(MREQ(x.id)&&MREQ(x.id)==MREQ(c.id))){vt.add(x.wt);o.push(x)}});o.sort((a,b)=>MRALL.indexOf(a)-MRALL.indexOf(b))}
+   MQ={c,o,sel:null,okf:z=>z===c||(MREQ(z.id)&&MREQ(z.id)==MREQ(c.id))||(z.ck==c.ck&&al.includes(z.id.split("/")[1]))}};
 
  /* 13/12 (notas #243, #248: «me falta el botón de pinnear»; «necesito una sección que sea la lista de pineados»): 📌 en cada ⚡ y una lista
     «📌 Fijadas» con todo lo fijado (⚡ y teoría/decisiones de A.pin): pregunta, respuesta y por qué, para leer de corrido. Se saca desde la lista. */
@@ -684,6 +684,11 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
     need: {id: aciertos seguidos que faltan}, srv: tarjetas mostradas hoy en Principal}. Orden de l: primero las que alguna vez fallaste (peor
     porcentaje primero), después las nunca vistas, después el resto; al azar dentro de cada grupo. Cada lugar «e…» del repaso juega mrDia():
     la repetición que ya le toca; si no, la siguiente de l; si no, la repetición más próxima; si no, la cola general. */
+ /* 14/12 (nota #254, Luca: «¿y por qué la que elegí está mal?», en «Γ = {p0}. ¿completo?» eligió «✗ Una σ que no decide»): los caminos de
+    relleno (de otros conceptos) a veces SIRVEN igual. Grupos de caminos equivalentes: nunca se ofrecen como relleno de una tarjeta de su
+    grupo, y si se eligen cuentan como bien. */
+ const MREQG=[["comp/c2m","max/msigma"],["max/minc","comp/cinc","cons/kbot","cons/ksin"],["max/mnoteo","teo/tno"],["max/msup","estr/enoexi"]],
+  MREQ=id=>{const i=MREQG.findIndex(g=>g.includes(id));return i<0?null:"g"+i};
  const mrDiaArma=()=>{const t=TD();if(MA.d&&MA.d.t==t)return;const st=MA.st,rat=id=>{const x=st[id];return x&&x[1]?x[0]/x[1]:null},ids=MRC.map(x=>x.id);
    const mal=mez(ids.filter(i=>rat(i)!=null&&rat(i)<1)).sort((a,b)=>rat(a)-rat(b)),nue=mez(ids.filter(i=>rat(i)==null)),bien=mez(ids.filter(i=>rat(i)===1));
    MA.d={t,l:mal.concat(nue,bien),rq:[],need:{},srv:0}},
@@ -711,7 +716,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
      por tipos, flojos y fijas (rpv 9, ver historial en git). Cada día: TODAS las de teoría (df, cm, an, t: 80) y un lugar «e…» por cada ⚡
      (52; mrDia elige cuál), intercaladas 1 a 1. Teoría: primero las falladas alguna vez (peor % primero), después las nunca vistas, después
      el resto. Las falladas se repiten en el día (sig: a las 3 y a las 10 tarjetas; ⚡: mrElegir). */
-  if(!A.rp[t]||A.rpv!==15){A.rpv=15;/* 15: 12/12, t9 y t43 *//* 14: 12/12, t42 y sin df8 *//* 13: 12/12, t31–t41 del Práctico 5 *//* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
+  if(!A.rp[t]||A.rpv!==16){A.rpv=16;/* 16: 14/12, df59–df60 y an11 *//* 15: 12/12, t9 y t43 *//* 14: 12/12, t42 y sin df8 *//* 13: 12/12, t31–t41 del Práctico 5 *//* 12: 12/12, vuelve t25 *//* 11: 12/12, sin las borradas por solapamiento (logica-examen.js) */const F0=window.LGARRFUERA,fuera=id=>F0&&(F0.has?F0.has(id):Array.isArray(F0)&&F0.includes(id));
    const rat=c=>{const x=A.st[c.id];return x&&x[1]?x[0]/x[1]:null};
    const TH=LGARR.filter(c=>/^(df|cm|an|t)\d/.test(c.id)&&swOf(c)&&!fuera(c.id)),
     th=mez(TH.filter(c=>rat(c)!=null&&rat(c)<1)).sort((a,b)=>rat(a)-rat(b)).concat(mez(TH.filter(c=>rat(c)==null)),mez(TH.filter(c=>rat(c)===1)));
