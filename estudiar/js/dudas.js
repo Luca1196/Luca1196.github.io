@@ -81,6 +81,13 @@ Usar la de ⊢ si la letra da derivaciones; la de modelos si da estructuras.`},
 <b>Regla para recordar: mirá qué hay adentro del Th.</b> {M} → maximal. Mod(Γ) o K → ¿todas coinciden? Si una σ las separa, no.
 <b>Cons(Δ) es un Th(K)</b> con K = Mod(Δ). Por eso «Cons(Δ) maximal ⇔ Δ completo» y «Th(K) maximal ⇔ las M de K coinciden» son la misma regla.
 <b>Dic24 4b:</b> Th(Mod({α, β})) = Cons({α, β}). α y β no hablan de c ⇒ M1 (U = {◦}, P = {◦}, c = ◦) cumple P(c) y M2 (U = {◦, •}, P = {•}, c = ◦) no. Ni P(c) ni ¬P(c) ⇒ no maximal.`},
+ {f:"14/12",t:"Qué es K",a:`<b>K es una bolsa de estructuras.</b> Con tipo solo P: M1: U = {a}, P = {a} · M2: U = {a, b}, P = {a} · M3: U = {a, b}, P = ∅.
+K = {M1, M2} es una K; «todas las estructuras de 2 elementos» es otra (infinita).
+<b>Th(K)</b> = lo que vale en TODAS las de la bolsa:
+• (∃x)P(x) vale en M1 y M2 ⇒ ∈ Th({M1, M2}).
+• (∀x)P(x) vale en M1, no en M2 ⇒ ∉. ¬(∀x)P(x) falla en M1 ⇒ ∉. No lo decide ⇒ no maximal.
+<b>De dónde salen:</b> casi siempre K = Mod(Γ), todas las M que cumplen Γ. Mod({(∃x)P(x)}) tiene a M1 y M2, no a M3.
+<b>Proposicional:</b> lo mismo con valuaciones. Th({v}) = {φ | v(φ) = 1}.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
