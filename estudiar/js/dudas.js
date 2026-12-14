@@ -76,6 +76,11 @@ Sin =′ no se puede: hay que buscar la σ en P, f o c.`},
 <b>Con modelos:</b> Cons(Δ) = Th(Mod(Δ)). Mod(Δ) ≠ ∅ ⇒ consistente. Δ completo = <b>todos los modelos de Δ coinciden en σ</b> ⇒ σ o ¬σ ∈ Th(Mod(Δ)).
 <b>Ojo:</b> «completo = un solo modelo» es de proposicional. En primer orden es «todos los modelos coinciden en cada σ».
 Usar la de ⊢ si la letra da derivaciones; la de modelos si da estructuras.`},
+ {f:"13/12",t:"Th({M}) no es lo mismo que Th(Mod(Γ))",a:`<b>Th({M})</b>: Th de UNA estructura ⇒ siempre maximal (M decide toda σ).
+<b>Th(Mod(Γ))</b>: Th de una CLASE (todos los modelos de Γ) = Cons(Γ) ⇒ maximal solo si <b>todos los modelos coinciden en cada σ</b> (Γ completo).
+<b>Regla para recordar: mirá qué hay adentro del Th.</b> {M} → maximal. Mod(Γ) o K → ¿todas coinciden? Si una σ las separa, no.
+<b>Cons(Δ) es un Th(K)</b> con K = Mod(Δ). Por eso «Cons(Δ) maximal ⇔ Δ completo» y «Th(K) maximal ⇔ las M de K coinciden» son la misma regla.
+<b>Dic24 4b:</b> Th(Mod({α, β})) = Cons({α, β}). α y β no hablan de c ⇒ M1 (U = {◦}, P = {◦}, c = ◦) cumple P(c) y M2 (U = {◦, •}, P = {•}, c = ◦) no. Ni P(c) ni ¬P(c) ⇒ no maximal.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}
