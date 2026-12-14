@@ -56,6 +56,26 @@ Antes de cerrar, z no puede quedar libre: por eso primero I∃ la esconde: f(h(z
  {f:"13/12",t:"Feb26 4c: Cons(α) no es consistente maximal",a:`α = (∀x)P(f(x)), β = P(c). De 4a: M_a ⊨ α y M_a ⊭ β. De 4b: M_b ⊨ α y M_b ⊨ β.
 <b>Camino 1 (dos modelos que difieren en β):</b> M_a y M_b son modelos de α y no coinciden en β ⇒ α no decide β ⇒ Cons(α) no es completo ⇒ no es maximal. (Decir solo «tiene más de un modelo» NO alcanza.)
 <b>Camino 2 (una σ que no decide):</b> M_a ⊭ β ⇒ α ⊭ β ⇒ β ∉ Cons(α). M_b es modelo de Cons(α) ∪ {β} ⇒ es consistente. Agregar β (que no está) sigue consistente ⇒ no es maximal.`},
+ {f:"13/12",t:"La σ que separa dos modelos: el tamaño",a:`Γ = {(∀x)P(x)} con un modelo de 1 elemento y otro de 2 (P = todo U en los dos).
+σ = (∃x)(∃y)¬(x =′ y) («hay al menos dos») vale en el de 2 y no en el de 1 ⇒ Γ no decide σ ⇒ no completo ⇒ no maximal.
+<b>Con igualdad, el tamaño se dice con una sentencia:</b> «al menos 2»: (∃x)(∃y)¬(x =′ y) · «a lo sumo 1»: (∀x)(∀y)(x =′ y).
+Sin =′ no se puede: hay que buscar la σ en P, f o c.`},
+ {f:"13/12",t:"Los maximales de primer orden son las Th({M})",a:`<b>Para toda M, Th({M}) es maximal</b> (no hace falta nada especial de M): M es su modelo y decide toda σ.
+<b>Todo Γ maximal es Th({M})</b>: Γ consistente ⇒ tiene un modelo M ⇒ Γ ⊆ Th({M}) ⇒ como Th({M}) es consistente y Γ es maximal, Γ = Th({M}).
+<b>Ojo:</b> la igualdad la da ser MAXIMAL, no ser teoría. Cons(∅) es teoría, tiene modelos y no es Th({M}) (no tiene P(c) ni ¬P(c)).
+<b>Pisadita:</b> Th(K) con K ≠ ∅ es consistente: ⊥ no vale en ninguna M.`},
+ {f:"13/12",t:"Formas de probar que algo es maximal (primer orden)",a:`1. <b>Es Th({M})</b> de una sola estructura → siempre maximal.
+2. <b>Es Cons(Δ)</b> → Δ consistente y completo (todos los modelos de Δ coinciden en cada σ; típico: Δ fija tamaño, P, f, c).
+3. <b>Es Th(K)</b> → todas las M de K coinciden en cada σ (ej. isomorfas) ⇒ Th(K) = Th({M}).
+4. <b>Teoría + consistente + completo.</b>
+5. <b>Definición:</b> consistente y, para toda σ, σ ∈ Γ o ¬σ ∈ Γ.
+6. <b>Contiene un maximal y es consistente</b> → es ese.
+<b>Refutar:</b> dos modelos que difieren en una σ · una σ que no decide · estrictamente dentro de un consistente · inconsistente · no es teoría.
+<b>La pregunta que decide:</b> ¿qué deja libre? Si nada → probar (1, 2, 3). Si algo → esa es la σ.`},
+ {f:"13/12",t:"Cons(Δ) maximal ⇔ Δ consistente y completo (dos pruebas)",a:`<b>Con ⊢:</b> ⇐ Cons(Δ) deriva lo mismo que Δ ⇒ consistente; Δ completo ⇒ Δ ⊢ σ o Δ ⊢ ¬σ ⇒ σ o ¬σ ∈ Cons(Δ) ⇒ maximal. ⇒ Cons(Δ) consistente y Δ ⊆ Cons(Δ) ⇒ Δ consistente; σ o ¬σ ∈ Cons(Δ) ⇒ Δ ⊢ σ o Δ ⊢ ¬σ.
+<b>Con modelos:</b> Cons(Δ) = Th(Mod(Δ)). Mod(Δ) ≠ ∅ ⇒ consistente. Δ completo = <b>todos los modelos de Δ coinciden en σ</b> ⇒ σ o ¬σ ∈ Th(Mod(Δ)).
+<b>Ojo:</b> «completo = un solo modelo» es de proposicional. En primer orden es «todos los modelos coinciden en cada σ».
+Usar la de ⊢ si la letra da derivaciones; la de modelos si da estructuras.`},
 ];
 (function(){const b=document.createElement("button");b.id="t12";b.className="btn tab";b.textContent="Dudas";
  const nav=document.querySelector("nav.tabs"),t11=$("t11");if(nav){if(t11&&t11.nextSibling)nav.insertBefore(b,t11.nextSibling);else nav.appendChild(b)}

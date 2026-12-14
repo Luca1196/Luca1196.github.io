@@ -709,7 +709,7 @@ window.AMSINF=[];try{LGARR.filter(c=>!c.jus&&SINFICHAS(c)).forEach(c=>fichasDe(c
    const L=[];for(let i=0;i<Math.max(th.length,SL.length);i++){if(i<SL.length)L.push(SL[i]);if(i<th.length)L.push(th[i])}
    A.rp[t]=L.map(c=>c.id);sv()}
   /* 13/12: las definiciones de teoría básica nuevas (df25–df32) entran al repaso de hoy, adelante, sin rehacerlo */
-  {const R=A.rp[t];LGARR.filter(c=>/^df(2[5-9]|3[0-2])$/.test(c.id)&&swOf(c)).reverse().forEach(c=>{if(!R.includes(c.id))R.splice(Math.min(1,R.length),0,c.id)})}
+  {const R=A.rp[t];LGARR.filter(c=>/^df(2[5-9]|[34]\d)$/.test(c.id)&&swOf(c)).reverse().forEach(c=>{if(!R.includes(c.id))R.splice(Math.min(1,R.length),0,c.id)})}
   const ult=A.ult||{};return A.rp[t].filter(id=>ult[id]!=t).map(by).filter(Boolean).map(swOf).filter(Boolean)};
  window.amPrincipal=function(sw){const c=LGARR.find(z=>sw.g.endsWith(" · "+z.t));if(!c)return false;if(!A)ld();PM=true;Q=null;
   /* 11/12 23:35 (Luca: «en otra sesión hicimos una versión rápida de los múltiple opción, que es lo que estábamos buscando; quiero que esos
