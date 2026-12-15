@@ -1149,7 +1149,7 @@ LGARR.push(...[{"id": "e1", "k": "seq", "t": "arranque: Feb26 2a · φ#ψ ⇔ (�
    12/12, segunda pasada: df8 (satisfacible ⇔ hay modelo) es df4 dicho al revés (inconsistente ⇔ sin modelos).
    12/12 (nota #234, Luca: «necesito una tarjeta con que maximal es completo + teoría»): t9 vuelve.
    Los ids de las que quedan NO cambian (se asignan antes de este filtro), así el progreso se conserva. */
-{const BORR=new Set(["cm1","cm2","cm3","cm4","cm5","cm6","cm7","cm8","cm9","cm10","cm11","cm12","cm13","cm14","cm15","cm16","t4","t7","t8","t12","t15","t20","t26","df8","df12","df17","df23","df24","t40"/* 14/12, nota #255 (Luca: «esta tarjeta sacala; ya la tengo clara de antes»): Cons de un Γ que fija cada letra */]);
+{const BORR=new Set(["cm1","cm2","cm3","cm4","cm5","cm6","cm7","cm8","cm9","cm10","cm11","cm12","cm13","cm14","cm15","cm16","t4","t7","t8","t12","t15","t20","t26","df8","df12","df17","df23","df24","df59"/* 14/12, nota #255 (Luca: «esta tarjeta sacala; ya la tengo clara de antes»). La nota se había pegado por error a t40 (la nota de Dudas caía en la última tarjeta de Principal); por la hora, era la de Dudas que siguió a df63: df59, «¿cuál es una sentencia?». t40 vuelve. */]);
  for(let i=LGARR.length-1;i>=0;i--)if(BORR.has(LGARR[i].id))LGARR.splice(i,1);window.LGBORRADAS=BORR}
 lgEx("Práctica · por dónde empiezo","lg4",[],["Arranques de prueba: qué hay que mostrar y cuál es la primera línea, según el tipo de enunciado"],JSON.parse(JSON.stringify(LGARR)));
 SWC.forEach(c=>{if(c.s=="lg"&&/^Práctica · por dónde empiezo · /.test(c.g)){c.hid=1;c.arr=1;if(/ · decisión: /.test(c.g))c.jus=1/* lgEx no conserva el campo jus: se marca por título */}});
