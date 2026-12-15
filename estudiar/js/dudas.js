@@ -169,8 +169,11 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
  /* 15/12 (Luca: «vamos a limpiar la categoría Dudas, que ya la aprendí, y focalizarnos en anotaciones y caminos de deducción»): lo que
     estaba en Dudas se ARCHIVA (DS.ar = id → hora) y deja de salir. Vuelve solo si lo fallás en otra pestaña DESPUÉS de archivado.
     Las tarjetas nuevas (an12–an19, df93–df106) entran solas, en caja 0. */
- function dPool(){const d=amDudasIds(),r=dRecientes(),ar=(DS&&DS.ar)||{};
-  return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))].filter(id=>!ar[id]||(r.get(id)||0)>ar[id]),r}}
+ /* 15/12 (Luca: «fijate en anotaciones y en pineados si quedó alguna duda pendiente para agregar»): todo lo FIJADO 📌 (A.pin en Decisiones,
+    MA.pin en ⚡) entra a Dudas aunque esté archivado: si lo fijaste, todavía es una duda. */
+ const dFijadas=()=>{let a={},m={};try{a=(JSON.parse(localStorage.getItem("ar1")||"{}").pin)||{}}catch(e){}try{m=(JSON.parse(localStorage.getItem("mr1")||"{}").pin)||{}}catch(e){}return Object.keys(a).filter(id=>LGARR.some(c=>c.id==id))/* las retiradas (p. ej. df46) no */.concat(Object.keys(m).map(k=>"mr:"+k))};
+ function dPool(){const d=amDudasIds(),r=dRecientes(),ar=(DS&&DS.ar)||{},fij=dFijadas();
+  return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))].filter(id=>!ar[id]||(r.get(id)||0)>ar[id]).concat(fij.filter(id=>!(DS&&DS.c[id]))),r,fij}}
  function dArchivar(){if(!DS||DS.lim15)return;const now=Date.now();DS.ar=DS.ar||{};Object.keys(DS.c).forEach(id=>{DS.ar[id]=now;delete DS.c[id]});DS.lim15=1}
  const dMete=(id,dist)=>{DS.c[id].d=DS.n+dist};
  const dDist=b=>b>=4?2*Object.keys(DS.c).length/* aprendida: al final */:GAP[b];
@@ -179,7 +182,7 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
   DS=DS||{v:3,n:0,c:{}};dArchivar();const P=dPool();const nuevas=[];
   P.ids.forEach(id=>{if(DS.ar&&DS.ar[id]&&!DS.c[id])delete DS.ar[id]})/* volvió por una falla nueva: sale del archivo */;
   P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
-   if(P.r.has(id)||!s||!s[1])b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,ok:0,no:0,nueva:!s||!s[1]?1:0,uf:P.r.get(id)||0};nuevas.push(id)/* uf: la falla que ya la puso en caja 0 no la vuelve a mover */});
+   if(P.r.has(id)||!s||!s[1]||P.fij.includes(id))b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,ok:0,no:0,nueva:!s||!s[1]?1:0,uf:P.r.get(id)||0};nuevas.push(id)/* uf: la falla que ya la puso en caja 0 no la vuelve a mover */});
   /* las que entran: caja 0 adelante (las fallas recientes antes que las nunca vistas), las demás atrás por caja */
   const rec=id=>P.r.get(id)||0;
   nuevas.sort((a,b)=>DS.c[a].b-DS.c[b].b||rec(b)-rec(a));
