@@ -145,8 +145,14 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
     - Dudas ACTUALES = error en los últimos 2 días (log de errores «err1», por el texto de la pregunta) o tarjeta nueva del chat: arrancan en
       caja 0, adelante. Lo fallado antes y acertado después arranca en caja 2; lo siempre acertado, en caja 3, atrás.
     - Una falla en otra pestaña (Decisiones, Métodos rápidos) posterior a la última respuesta en Dudas la vuelve caja 0 y la trae adelante. */
- let DSEC="jugar",DS=null,DCUR=null;const DK2="du2",H=3600e3,GAP=[3,6,15,35,1e9];
- const dLd=()=>{try{DS=JSON.parse(localStorage.getItem(DK2)||"null")}catch(e){DS=null}if(!DS||typeof DS!="object"||!DS.c||!Array.isArray(DS.q))DS=null};
+ /* 21:15 (Luca: «me bajaron 24 tarjetas a caja 0»): no bajó ninguna (las 24 eran las nuevas sin contestar), pero estaban TRABADAS: con una
+    cola en la que cada respuesta saca la primera y mete una en la posición 15, todo lo que está más atrás de la 15 no avanza nunca.
+    Ahora cada tarjeta tiene un TURNO (d) en un contador de respuestas (n): vuelve en el turno n + distancia, y sale siempre la de turno
+    más bajo (a igualdad, la caja más baja). Las de atrás avanzan solas y la cola sigue sin vaciarse nunca. */
+ let DSEC="jugar",DS=null,DCUR=null;const DK2="du2",H=3600e3,GAP=[3,6,15,35];
+ const dLd=()=>{try{DS=JSON.parse(localStorage.getItem(DK2)||"null")}catch(e){DS=null}if(!DS||typeof DS!="object"||!DS.c){DS=null;return}
+  if(DS.n==null){/* migración desde la cola: el orden actual pasa a ser el turno */const q=Array.isArray(DS.q)?DS.q:[];DS.n=0;
+   q.forEach((id,i)=>{if(DS.c[id])DS.c[id].d=i});Object.values(DS.c).forEach(e=>{if(e.d==null)e.d=q.length});delete DS.q}};
  const dSv=()=>{try{localStorage.setItem(DK2,JSON.stringify(DS))}catch(e){}};
  /* ids con error en los últimos 2 días → hora del último error, desde el log de errores (guarda el texto de la pregunta, no el id) */
  function dRecientes(){const out=new Map();let L=[];try{L=(JSON.parse(localStorage.getItem("err1")||"{}").log)||[]}catch(e){}
@@ -155,18 +161,20 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
    const c=cards.find(c=>x.q&&c.t.endsWith(" · "+x.q));if(c)put(c.id)});return out}
  /* qué tarjetas entran en Dudas: las de amDudasIds (falladas alguna vez + dudas del chat) y cualquiera fallada en los últimos 2 días */
  function dPool(){const d=amDudasIds(),r=dRecientes();return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))],r}}
- const dMete=(id,pos)=>{const i=DS.q.indexOf(id);if(i>=0)DS.q.splice(i,1);DS.q.splice(Math.min(pos,DS.q.length),0,id)};
+ const dMete=(id,dist)=>{DS.c[id].d=DS.n+dist};
+ const dDist=b=>b>=4?2*Object.keys(DS.c).length/* aprendida: al final */:GAP[b];
+ const dOrden=()=>Object.keys(DS.c).sort((a,b)=>DS.c[a].d-DS.c[b].d||DS.c[a].b-DS.c[b].b);
  function dSembrar(){let st={},mst={};try{st=(JSON.parse(localStorage.getItem("ar1")||"{}").st)||{}}catch(e){}try{mst=(JSON.parse(localStorage.getItem("mr1")||"{}").st)||{}}catch(e){}
-  const P=dPool();DS=DS||{v:2,q:[],c:{}};const nuevas=[];
+  const P=dPool();DS=DS||{v:3,n:0,c:{}};const nuevas=[];
   P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
    if(P.r.has(id)||!s||!s[1])b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,ok:0,no:0,nueva:!s||!s[1]?1:0,uf:P.r.get(id)||0};nuevas.push(id)/* uf: la falla que ya la puso en caja 0 no la vuelve a mover */});
   /* las que entran: caja 0 adelante (las fallas recientes antes que las nunca vistas), las demás atrás por caja */
   const rec=id=>P.r.get(id)||0;
   nuevas.sort((a,b)=>DS.c[a].b-DS.c[b].b||rec(b)-rec(a));
   const cero=nuevas.filter(id=>DS.c[id].b==0),resto=nuevas.filter(id=>DS.c[id].b>0);
-  const n0=DS.q.filter(id=>DS.c[id]&&DS.c[id].b==0).length;DS.q.splice(n0,0,...cero);DS.q.push(...resto);
+  cero.forEach((id,i)=>DS.c[id].d=DS.n+i);resto.forEach((id,i)=>DS.c[id].d=DS.n+dDist(DS.c[id].b)+i);
   P.r.forEach((t,id)=>{const e=DS.c[id];if(e&&!nuevas.includes(id)&&t>Math.max(e.uf||0,e.ua||0)+5000){e.b=0;e.uf=t;dMete(id,0)}});
-  DS.q=DS.q.filter(id=>DS.c[id]);dSv()}
+  dSv()}
  const dCuenta=()=>{const E=Object.values(DS.c);return{act:E.filter(e=>e.b<=1).length,apr:E.filter(e=>e.b>=4).length,tot:E.length}};
  /* 14/12 20:51 (Luca: «quiero un contador de cuántas tarjetas llevo en caja 4; es mi meta para terminar mi repaso»): barra de meta arriba.
     20:59 (Luca: «quiero que aparezca para cada tarjeta el número de caja, y la cantidad de tarjetas por caja»): una píldora por caja con su
@@ -176,9 +184,9 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
  new MutationObserver(()=>{if(TAB!=12||DSEC!="jugar"||!DCUR||!DS||V.querySelector("[data-duhdr]"))return;V.insertAdjacentHTML("afterbegin",hdr())}).observe(V,{childList:true});
  window.AMNEXTDU=ok=>{dLd();if(DS&&DCUR&&DS.c[DCUR]){const e=DS.c[DCUR],now=Date.now();
    if(ok){e.ok++;e.b=e.nueva&&e.b==0?2:Math.min(4,e.b+1)}else{e.no++;e.b=0;e.uf=now}
-   e.ua=now;e.nueva=0;dMete(DCUR,ok?GAP[e.b]:GAP[0]);dSv()}DCUR=null;duOpen()};
+   e.ua=now;e.nueva=0;DS.n++;dMete(DCUR,ok?dDist(e.b):GAP[0]);dSv()}DCUR=null;duOpen()};
  function duJugar(){dLd();/* siempre desde localStorage: la sincronización (sync.js, clave du2) puede haberla traído de otro dispositivo */dSembrar();window.AMNEXT=window.AMNEXTDU;
-  while(DS.q.length){const x=DS.q[0];const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){DCUR=x;V.insertAdjacentHTML("afterbegin",hdr());return}DS.q.shift();delete DS.c[x];dSv()}
+  for(const x of dOrden()){const ok=x.startsWith("mr:")?amJugarMR(x.slice(3)):amJugar(x);if(ok){DCUR=x;V.insertAdjacentHTML("afterbegin",hdr());return}delete DS.c[x];dSv()}
   V.innerHTML=hdr()+`<div class="card"><b>No hay dudas cargadas.</b></div>`}
  function duLeer(){window.AMNEXT=null;const er=typeof amErradas=="function"?amErradas():{n:0,h:""};
   V.innerHTML=`<div class="card"><div class="row between"><b>📖 Dudas para leer</b><button class="btn pri" data-du="jugar">▶ Volver a la práctica</button></div></div>`
