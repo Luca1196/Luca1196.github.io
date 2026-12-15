@@ -75,12 +75,20 @@ const ghBody=e=>{const cut=(t,n)=>{t=String(t||"");return t.length>n?t.slice(0,n
   "","**Nota de Luca:**",...String(e.note).split("\n").map(l=>"> "+l),"",`**Pregunta:** ${cut(e.q,1500)}`,e.a?`**Correcta:** ${cut(e.a,800)}`:"",e.ns?"**Respondió:** No sé (falta teoría)":e.p?`**Eligió:** ${cut(e.p,800)}`:"**Sin error:** nota sobre la tarjeta",
   e.x?"\n<details><summary>Contexto de la tarjeta</summary>\n\n```\n"+cut(e.x,3000)+"\n```\n</details>":"",
   "","---","Para la IA: decidir si es un error de Luca (se explica) o un defecto de la tarjeta (se corrige), según el skill practica-tipo-duolingo."].join("\n")};
-async function ghSync(){const tk=ghTok();if(!tk||GHB||!navigator.onLine)return;const P=ghPend();if(!P.length)return;GHB=1;
- try{for(const e of P.slice(0,10)){const nt=e.note,body=JSON.stringify(e.gi?{body:ghBody(e)}:{title:("[nota] "+(SN[e.s]||e.s)+" · "+e.g).slice(0,200),body:ghBody(e)});
+/* 15/12 (notas #263–#266: la misma nota creada 4 veces en 5 segundos). Causa: varias pestañas o dispositivos con la misma nota sin número
+    de issue mandaban el POST a la vez (GHB solo frena dentro de una pestaña). Arreglo: (1) un candado entre pestañas en localStorage
+    (gh1lock, 30 s); (2) antes de CREAR, se buscan los issues recientes: si ya hay uno con el mismo título y la misma nota, se adopta su número. */
+async function ghSync(){const tk=ghTok();if(!tk||GHB||!navigator.onLine)return;const P=ghPend();if(!P.length)return;
+ try{const lk=+localStorage.getItem("gh1lock")||0;if(Date.now()-lk<30000)return;localStorage.setItem("gh1lock",String(Date.now()))}catch(e){}
+ GHB=1;let REC=null;
+ try{for(const e of P.slice(0,10)){const nt=e.note,tit=("[nota] "+(SN[e.s]||e.s)+" · "+e.g).slice(0,200);
+   if(!e.gi){if(!REC){const rr=await fetch("https://api.github.com/repos/"+GHR+"/issues?state=all&per_page=50&sort=created&direction=desc",{headers:{Authorization:"Bearer "+tk,Accept:"application/vnd.github+json"}});REC=rr.ok?await rr.json():[]}
+    const ya=REC.find(i=>i.title==tit&&String(i.body||"").includes(String(nt).split("\n")[0]));if(ya){e.gi=ya.number;e.gn=nt;SVE();continue}}
+   const body=JSON.stringify(e.gi?{body:ghBody(e)}:{title:tit,body:ghBody(e)});
    const r=await fetch("https://api.github.com/repos/"+GHR+"/issues"+(e.gi?"/"+e.gi:""),{method:e.gi?"PATCH":"POST",keepalive:true,headers:{Authorization:"Bearer "+tk,Accept:"application/vnd.github+json","Content-Type":"application/json"},body});
    if(!r.ok){GHM=r.status==401||r.status==403?"El token no sirve o no tiene permiso de Issues (error "+r.status+").":"GitHub respondió "+r.status+".";break}
-   const j=await r.json();e.gi=j.number;e.gn=nt;GHM="";SVE()}}catch(err){GHM="Sin conexión con GitHub; se reintenta solo."}
- GHB=0;if(TAB==5)erOpen()}
+   const j=await r.json();e.gi=j.number;e.gn=nt;GHM="";SVE();if(REC)REC.unshift(j)}}catch(err){GHM="Sin conexión con GitHub; se reintenta solo."}
+ GHB=0;try{localStorage.removeItem("gh1lock")}catch(e){}if(TAB==5)erOpen()}
 const ghLater=(ms)=>{clearTimeout(GHT);GHT=setTimeout(ghSync,ms)};
 V.addEventListener("input",ev=>{if(ev.target&&ev.target.dataset&&ev.target.dataset.note!==undefined)ghLater(20000)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")ghSync()});
