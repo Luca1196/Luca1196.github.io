@@ -166,18 +166,26 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
   L.forEach(x=>{if(x.w!="ar"||!x.t||x.t<lim)return;const m=/· ([a-z]+\/[A-Za-z0-9]+)$/.exec(x.g||"");const put=id=>out.set(id,Math.max(out.get(id)||0,x.t));if(m){put("mr:"+m[1]);return}
    const c=cards.find(c=>x.q&&c.t.endsWith(" · "+x.q));if(c)put(c.id)});return out}
  /* qué tarjetas entran en Dudas: las de amDudasIds (falladas alguna vez + dudas del chat) y cualquiera fallada en los últimos 2 días */
- function dPool(){const d=amDudasIds(),r=dRecientes();return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))],r}}
+ /* 15/12 (Luca: «vamos a limpiar la categoría Dudas, que ya la aprendí, y focalizarnos en anotaciones y caminos de deducción»): lo que
+    estaba en Dudas se ARCHIVA (DS.ar = id → hora) y deja de salir. Vuelve solo si lo fallás en otra pestaña DESPUÉS de archivado.
+    Las tarjetas nuevas (an12–an19, df93–df106) entran solas, en caja 0. */
+ function dPool(){const d=amDudasIds(),r=dRecientes(),ar=(DS&&DS.ar)||{};
+  return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))].filter(id=>!ar[id]||(r.get(id)||0)>ar[id]),r}}
+ function dArchivar(){if(!DS||DS.lim15)return;const now=Date.now();DS.ar=DS.ar||{};Object.keys(DS.c).forEach(id=>{DS.ar[id]=now;delete DS.c[id]});DS.lim15=1}
  const dMete=(id,dist)=>{DS.c[id].d=DS.n+dist};
  const dDist=b=>b>=4?2*Object.keys(DS.c).length/* aprendida: al final */:GAP[b];
  const dOrden=()=>Object.keys(DS.c).sort((a,b)=>DS.c[a].d-DS.c[b].d||DS.c[a].b-DS.c[b].b);
  function dSembrar(){let st={},mst={};try{st=(JSON.parse(localStorage.getItem("ar1")||"{}").st)||{}}catch(e){}try{mst=(JSON.parse(localStorage.getItem("mr1")||"{}").st)||{}}catch(e){}
-  const P=dPool();DS=DS||{v:3,n:0,c:{}};const nuevas=[];
+  DS=DS||{v:3,n:0,c:{}};dArchivar();const P=dPool();const nuevas=[];
+  P.ids.forEach(id=>{if(DS.ar&&DS.ar[id]&&!DS.c[id])delete DS.ar[id]})/* volvió por una falla nueva: sale del archivo */;
   P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
    if(P.r.has(id)||!s||!s[1])b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,ok:0,no:0,nueva:!s||!s[1]?1:0,uf:P.r.get(id)||0};nuevas.push(id)/* uf: la falla que ya la puso en caja 0 no la vuelve a mover */});
   /* las que entran: caja 0 adelante (las fallas recientes antes que las nunca vistas), las demás atrás por caja */
   const rec=id=>P.r.get(id)||0;
   nuevas.sort((a,b)=>DS.c[a].b-DS.c[b].b||rec(b)-rec(a));
-  const cero=nuevas.filter(id=>DS.c[id].b==0),resto=nuevas.filter(id=>DS.c[id].b>0);
+  let cero=nuevas.filter(id=>DS.c[id].b==0);const resto=nuevas.filter(id=>DS.c[id].b>0);
+  /* 15/12: las nuevas se intercalan por tipo (anotaciones an…, caminos df…), para no hacer un tipo entero y después el otro */
+  {const g={};cero.forEach(id=>{const k=id.replace(/\d+$/,"");(g[k]=g[k]||[]).push(id)});const L=Object.values(g),out=[];for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>{if(i<l.length)out.push(l[i])});cero=out}
   cero.forEach((id,i)=>DS.c[id].d=DS.n+i);resto.forEach((id,i)=>DS.c[id].d=DS.n+dDist(DS.c[id].b)+i);
   P.r.forEach((t,id)=>{const e=DS.c[id];if(e&&!nuevas.includes(id)&&t>Math.max(e.uf||0,e.ua||0)+5000){e.b=0;e.uf=t;dMete(id,0)}});
   dSv()}
