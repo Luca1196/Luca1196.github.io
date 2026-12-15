@@ -131,7 +131,7 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
 <b>11. Inducción, refutar:</b> el contraejemplo está en los elementos más chicos.`},
  {f:"14/12",t:"Maximal y Th(K): más estructuras, menos sentencias",a:`<b>Th(K)</b> = las sentencias verdaderas en TODA estructura de K: lo que todas tienen en común.
 <b>El mareo:</b> «abarca todo porque tiene todas sus derivaciones» describe a una <b>teoría</b>. <b>Maximal</b> es además no dejar lugar: agregar cualquier σ que no esté lo vuelve inconsistente.
-<b>K = universos de hasta 2 elementos</b> (solo =′): σ = «hay al menos dos» falla en la de 1 y vale en la de 2 ⇒ ni σ ni ¬σ en Th(K). Th(K) ∪ {σ} tiene modelo (la de 2) ⇒ consistente ⇒ <b>no es maximal</b>. «Hay a lo sumo dos» sí está: vale en todas.
+<b>K = universos de hasta 2 elementos</b> (solo =′): σ = «hay al menos dos» falla en la de 1 y vale en la de 2 ⇒ ni σ ni ¬σ en Th(K). Th(K) ∪ {σ} tiene modelo (la de 2) ⇒ consistente ⇒ <b>no es maximal</b>.
 <b>Th({M1}) frente a Th(K):</b> son conjuntos distintos. Th({M1}) es la hoja completa de un alumno; Th(K) son las respuestas en que todos coinciden, con blancos. Th(K) ⊊ Th({M1}).
 <b>Cuándo Th(K) sí es maximal:</b> si las M de K coinciden en toda σ (exactamente 2 elementos, solo =′). Si el lenguaje tiene P, ya pueden diferir.
 <b>Versitos:</b> «Más estructuras, menos sentencias.» «Si entra algo sin romper, no era maximal.»`},
