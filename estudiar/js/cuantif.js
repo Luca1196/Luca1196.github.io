@@ -41,18 +41,24 @@
     {c:par(I.to),why:"Es φ ANTES de sustituir, no el resultado."}];
    if(t!=x)I.bad.push({c:other,why:`El término es el que reemplaza a ${x} en el paso: ${t}.`});
    I.ans=`(∗) ${t} libre para ${x} en ${par(phi)}`}
-  else{const phi=conV(x,pick([y,null])),psi=sinV(x),n=1;let prem=[],sup=null,canc=null;
-   if(p.id!="ee-0")prem=[sinV(x)].concat(Math.random()<.5?[sinV(x)]:[]);
-   if(p.id=="ee-s"||(p.id=="ee-c"&&Math.random()<.4))sup=sinV(x);
-   if(p.id=="ee-c")canc=conV(x,null)/* tiene x libre: si la incluyera, la anotación «fallaría»; es la trampa clásica */;
-   prem=[...new Set(prem)].filter(f=>f!=psi);
-   Object.assign(I,{phi,psi,prem,sup,canc,ex:`(∃${x})${par(phi)}`});
+  else{/* 16/12 (Luca: «explicame esta deducción, siento que faltan pasos»): antes ψ salía al azar y NO se derivaba de [φ]: defecto.
+     Ahora ψ se deriva de verdad y se muestra la derivación (en una línea por regla). Ninguna fórmula de la lista tiene x libre. */
+   const k=pick(CT),A=pick(["P","Q"]),Bq=pick(["R","S"]),B=`${Bq}(${pick([y,k])}, ${k})`,Ax=`${A}(${x})`;
+   let phi,psi,der,prem=[],sup=null,canc=null;
+   if(p.id=="ee-0"){phi=`${Ax} ∧ ${B}`;psi=B;der=[`[${phi}]¹ ⟹ ${B} (E∧)`]}
+   else if(p.id=="ee-p"){const w=others.find(v=>v!=y)||y;phi=Ax;const ley=`(∀${w})(${A}(${w}) → ${B})`;prem=[ley].concat(Math.random()<.5?[sinV(x)]:[]);psi=B;
+    der=[`${ley} ⟹ ${Ax} → ${B} (E∀, con ${x} en lugar de ${w})`,`[${Ax}]¹ y ${Ax} → ${B} ⟹ ${B} (E→)`]}
+   else if(p.id=="ee-s"){phi=`${Ax} ∧ ${B}`;sup=`${pick(["P","Q"])}(${k})`;psi=`${B} ∧ ${sup}`;prem=Math.random()<.5?[sinV(x)]:[];
+    der=[`[${phi}]¹ ⟹ ${B} (E∧)`,`${B} y [${sup}]² ⟹ ${psi} (I∧)`]}
+   else{phi=`${Ax} ∧ ${B}`;canc=`${pick(["P","Q"])}(${k})`;psi=`${canc} → (${B} ∧ ${canc})`;prem=Math.random()<.5?[sinV(x)]:[];
+    der=[`[${phi}]¹ ⟹ ${B} (E∧)`,`${B} y [${canc}]³ ⟹ ${B} ∧ ${canc} (I∧)`,`⟹ ${psi} (I→³, cancela [${canc}]³)`]}
+   Object.assign(I,{phi,psi,prem,sup,canc,der,ex:`(∃${x})${par(phi)}`});
    const lista=[psi].concat(prem,sup?[sup]:[]);
    I.slots=[{l:"variable",ok:x},{l:"∉ FV(",ok:"∉ FV("},{l:"lista",lista}];
    I.bad=[{c:"libre para",why:"«libre para» es de E∀ e I∃. E∃ (como I∀) pide «∉ FV»."},
     {c:y,why:`La variable es la del ∃ que se elimina: ${x}.`},
     {c:`[${phi}]¹`,why:`[${phi}]¹ es la suposición que cancela ESTE E∃¹: se excluye (justo es la que tiene ${x} libre).`}];
-   if(canc)I.bad.push({c:`[${canc}]³`,why:`[${canc}]³ ya la canceló el I→³ que está entre la hoja y este paso: acá no es abierta.`});
+   if(canc)I.bad.push({c:`[${canc}]³`,why:`[${canc}]³ ya la canceló el I→³ que está entre la hoja y este paso (mirá la derivación): acá no es abierta.`});
    I.ans=`(∗) ${x} ∉ FV(${lista.join(", ")})`}
   I.bank=mez(I.slots.flatMap(s=>s.lista?s.lista:s.fijo?[]:[s.ok]).concat(I.bad.map(b=>b.c)).filter((c,i,a)=>a.indexOf(c)==i));
   I.k=0;I.put=[];I.err=0;I.msg="";return I}
@@ -73,7 +79,7 @@
    ctx=`<div class="lbl">Hojas arriba de este paso</div><div>${mez(hojas).join("<br>")}</div>
    <div class="lbl" style="margin-top:8px">Reglas entre las hojas y este paso</div><div>${I.canc?"I→³ (dentro de la rama de ψ)":"ninguna"}</div>
    <div class="lbl" style="margin-top:8px">Más abajo de este paso</div><div>${I.sup?"I→² (todavía no se aplicó acá)":"nada que cancele"}</div>
-   <div class="lbl" style="margin-top:8px">Paso</div><div><b>E∃¹</b>: de ${esc(I.ex)} y una derivación de <b>${esc(I.psi)}</b> desde [${esc(I.phi)}]¹ se baja ${esc(I.psi)}</div>`}
+   <div class="lbl" style="margin-top:8px">Derivación de ψ desde [φ]¹</div><div>${I.der.map(esc).join("<br>")}</div><div class="lbl" style="margin-top:8px">Paso</div><div><b>E∃¹</b>: de ${esc(I.ex)} y una derivación de <b>${esc(I.psi)}</b> desde [${esc(I.phi)}]¹ se baja ${esc(I.psi)}</div>`}
   const armado=I.put.map(esc).join(" ")+(I.k>=I.slots.length?(p.r=="E∃"?" )":""):" <b>?</b>");
   const s=I.slots[Math.min(I.k,I.slots.length-1)],fin=I.k>=I.slots.length;
   const pide=fin?"":s.lista?`la lista (orden libre; faltan ${s.lista.filter(f=>!I.put.includes(f)).length})`:s.l;
