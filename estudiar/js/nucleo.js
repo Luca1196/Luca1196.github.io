@@ -194,6 +194,9 @@ const TEMAS=[["Prog4",[["md","Modelo de dominio (1a)"],["dss","Secuencia · DSS 
  ["Lógica",[["lg1","Inducción"],["lg2","Semántica"],["lg3","Deducción"],["lg4","Modelos y consistencia"],["lg5","Tableaux"]]],["Oído",[["oi","Tarjetas de oído"]]]],
  TEMK=TEMAS.flatMap(g=>g[1].map(x=>x[0]));
 const swSel=k=>{const L=S2&&S2.selT;return!Array.isArray(L)||L.includes(k)};window.swSel=swSel;
+/* 16/12: al pasar la meta a Prog4 se deja marcado UNA sola vez el tema de la meta (Comunicación); después manda lo que Luca marque. S2.selV = cuál de
+   estos cambios ya se aplicó en este progreso. */
+const swSelMeta=()=>{if(!S2||S2.selV==1)return;S2.selV=1;S2.selT=["com"];SV2()};
 const swSelSet=(ks,on)=>{let L=Array.isArray(S2.selT)?S2.selT.slice():TEMK.slice();ks.forEach(k=>{L=L.filter(x=>x!=k);if(on)L.push(k)});if(!L.length)return false;S2.selT=L;SV2();return true};
 window.swFiltHTML=()=>`<div style="margin-top:8px">${TEMAS.map(([gn,L])=>`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center"><span class="lbl" style="margin:0 4px 0 0">${gn}</span>${L.map(([k,t])=>{const on=swSel(k);return`<button class="btn chip${on?" sel":""}" data-w="st" data-v="${k}" role="checkbox" aria-checked="${on}">${on?"☑":"☐"} ${t}</button>`}).join("")}${L.length>1?`<button class="btn ghost" style="margin:0;padding:2px 8px;font-size:13px" data-w="sg" data-v="${L.map(x=>x[0]).join(",")}">${L.every(x=>swSel(x[0]))?"ninguno":"todos"}</button>`:""}</div>`).join("")}
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[["all","Temas marcados"],["lin","Líneas sueltas"],["err","Mis errores ("+swPend().size+")"]].map(([k,t])=>`<button class="btn chip${SF==k?" sel":""}" data-w="sf" data-v="${k}">${t}</button>`).join("")}</div></div>`;/* también la usa la tarjeta de oído (musica.js) */
@@ -227,7 +230,10 @@ let SFORCE=null;
    3) si no hay nada vencido, el orden de siempre (ejercicios nuevos de examen primero).
    Lo de fuera de la meta (LGFUERA) no entra. arrDia/arrPend quedan sin uso (reemplazadas por esto). */
 let SREP=null;
-function swCriterio(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const m=mtHoy();
+/* 16/12: este criterio es de Lógica (decisiones nuevas hasta cumplir la meta). Con la meta en Prog4 no corre: Principal usa el orden de siempre
+   (nuevos → con errores → sin errores) dentro de los temas marcados. Para volver a usarlo en otra materia, cambiar MTLG. */
+const MTLG=false;
+function swCriterio(){if(!MTLG||TAB!=3||SF!="all"||!swSel("lg4"))return null;const m=mtHoy();
  /* 7/12: las falladas en esta sesión (AMRET, arranques.js) vuelven «en un rato»: 3 tarjetas después, nunca enseguida */
  const RET=(window.AMRET||[]).map(id=>SWC.find(c=>c.id==id)).filter(Boolean);window.AMRET=[];const FIC=(window.AMFIC||[]).map(id=>SWC.find(c=>c.id==id)).filter(Boolean);window.AMFIC=[];const conRet=L=>{const o=FIC.concat(L.filter(c=>!FIC.includes(c)));RET.forEach((c,i)=>{if(!o.includes(c))o.splice(Math.min(3+i,o.length),0,c)});return o};
  {const RP=typeof amRepaso=="function"&&amRepaso();if(RP&&RP.length){const L=conRet(RP.filter(c=>!RET.includes(c)));if(L.length){SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}}}/* 8/12: semana de repaso primero */
@@ -246,7 +252,7 @@ function arrDia(){if(TAB!=3||SF!="all"||S2.arrD==TD()||!swSel("lg4"))return null
 function arrPend(){if(TAB!=3||SF!="all"||!swSel("lg4"))return null;const L=SWC.filter(c=>c.arr&&!c.jus&&!mtFinC(c)).slice(0,ARRMAX);
  if(!L.length)return null;SDRILL=true;SPACK=L.slice(1);return{c:L[0],i:0,only:false,built:[],err:0}}
 const EXRX=/^(Feb|Jul|Dic)\d\d · |^[12]P\d\d · /;/* paquetes de examen o parcial (ver «EJERCICIOS DE EXAMEN PRIMERO») */
-function swPick(){const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
+function swPick(){if(TAB==3&&SWM==3)swSelMeta();const t=TD();if(S2.day!=t){S2.day=t;S2.today=0}
  if(SDRILL&&!SPACK.some(x=>x.arr))SDRILL=false;{const d=!SFORCE&&!SPACK.length&&swCriterio();if(d)return d}
  if(SFORCE&&TAB==3){const f=SFORCE;SFORCE=null;SPACK=[];if(Array.isArray(f)){SPACK=f.slice(1);return{c:f[0],i:0,only:false,built:[],err:0}}/* 6/12: una lista de tarjetas (un nodo de prueba del Árbol) se juega tal cual, en orden */return swStartBlk(f)}
  if(SPACK.length&&TAB==3){const c=SPACK.shift();return{c,i:0,only:false,built:[],err:0}}
@@ -301,8 +307,9 @@ const KRI=[1,2,4,8],KRMAX=4;
 /* 10/12 noche (Luca: «estamos con tiempos mucho más acotados»): el intervalo se ACHICA según los días que faltan al examen (EXAMEN_LG):
    tope = máx(1, días que faltan ÷ 3). Con 6 días: tope 2 → 1, 2, 2, 2. Así todo vuelve al menos 2 o 3 veces antes del examen. Con más tiempo
    (otra materia) rige 1, 2, 4, 8. krInt es la única definición del intervalo (la usan kDue y el repaso de definiciones de arranques.js). */
-const EXAMEN_LG="2026-12-16";
-function krInt(n){const f=Math.round((new Date(EXAMEN_LG+"T12:00:00")-new Date(TD()+"T12:00:00"))/864e5),cap=Math.max(1,Math.floor(f/3));return Math.min(KRI[Math.max(0,Math.min(n,KRI.length)-1)],cap)}
+/* 16/12 (Luca: «la meta diaria ahora se va a basar solo en programación 4, la fecha del examen es el 6 de febrero»): EXAMEN_LG pasó a llamarse EXAMEN. */
+const EXAMEN="2027-02-06";
+function krInt(n){const f=Math.round((new Date(EXAMEN+"T12:00:00")-new Date(TD()+"T12:00:00"))/864e5),cap=Math.max(1,Math.floor(f/3));return Math.min(KRI[Math.max(0,Math.min(n,KRI.length)-1)],cap)}
 function kDue(x){const r=(S2.kr||{})[x.id];if(!r)return 1e3;const d=Math.round((new Date(TD()+"T12:00:00")-new Date(r.t+"T12:00:00"))/864e5);return d>=krInt(r.n)?d:-1}
 function krRec(c,ok){const R=S2.kr||(S2.kr={});R[c.id]={n:ok?((R[c.id]||{}).n||0)+1:0,t:TD()}}
 /* 6/12 (Luca: «quiero dejar de repetir siempre esas demostraciones que no suman a la meta»): una PRUEBA de «Práctica · probar …» (lgPrbBase) entra
@@ -440,7 +447,15 @@ function swTeo(c,s){const T=(window.THT||[]).filter(x=>x.s==c.s),q=s.q+" "+s.a,o
    CONTADORES (pedido 18/11): «Hoy x/meta» y «Total x/105». Terminado = el bloque tiene estado en S2.bst, o (progreso de antes del 17/11, sin estado)
    lo abriste y acertaste todos sus pasos alguna vez. Cada bloque terminado guarda su día en S2.mt.fd; al estrenar esto, los que ya estaban terminados
    toman el día en que se vieron por última vez (S2.seen), así lo de hoy cuenta para hoy. Meta del día: ver arriba (sin terminar / días que faltan). Racha 🔥 = días seguidos cumpliendo la meta; si hoy todavía no la cumpliste, la racha sigue viva pero gris («en riesgo») hasta medianoche, como en TikTok. Se guarda en S2.mt (localStorage "sw1"). */
-const META_FIN="2026-12-10";/* 6/12 (Luca aceptó): el último día de tarjetas pasa del 8/12 al 9/12 (inclusive) para no pasar de 2,5 h por día; exámenes en papel del 10 al 15. *//* 30/11, pedido de Luca: el examen de Lógica pasó al 16/12 y quiere terminar TODAS las tarjetas una semana antes, para hacer exámenes viejos en papel la última semana → plazo 9/12 (se cuentan los días de hoy al 8/12 inclusive). *//* 26/11, pedido de Luca: «no voy a dar P4 en este período; la meta diaria solo con las de Lógica» → plazo = día antes del examen de Lógica (4/12). P4 se sigue estudiando para febrero: se ve aparte, sin meta. *//* plazo (19/11, pedido de Luca: al 30 de noviembre; exámenes: Lógica 4/12, Prog4 5/12); cambiar acá para mover el plazo */
+/* META DE PROG4 (16/12, Luca: «la meta diaria ahora se va a basar solo en programación 4, la fecha del examen es el 6 de febrero»).
+   - Cuenta SOLO lo que dice mtMeta (única definición de «esta tarjeta es de la meta»): hoy, los mensajes de comunicación con fichas (c.dg && c.bld), que es
+     lo único del contenido viejo de Prog4 que Luca conserva («solo quiero que conserves el formato de fichas para armar mensajes de comunicación»).
+     El resto del contenido viejo (modelo de dominio, DSS, DCD, C++) se rehace con el skill y NO cuenta. Las tarjetas nuevas se marcan con p4n:1 y
+     entran solas en la meta. Plan: doc del proyecto decisiones/prog4-rehacer-desde-cero.md.
+   - META_FIN = primer día SIN tarjetas nuevas: se terminan el 29/1 y queda una semana de repaso antes del examen.
+   - Lógica queda a la vista sin meta (lgBar). */
+const mtMeta=c=>c.s=="p4"&&(!!c.p4n||!!(c.dg&&c.bld));
+const META_FIN="2027-01-30";/* 6/12 (Luca aceptó): el último día de tarjetas pasa del 8/12 al 9/12 (inclusive) para no pasar de 2,5 h por día; exámenes en papel del 10 al 15. *//* 30/11, pedido de Luca: el examen de Lógica pasó al 16/12 y quiere terminar TODAS las tarjetas una semana antes, para hacer exámenes viejos en papel la última semana → plazo 9/12 (se cuentan los días de hoy al 8/12 inclusive). *//* 26/11, pedido de Luca: «no voy a dar P4 en este período; la meta diaria solo con las de Lógica» → plazo = día antes del examen de Lógica (4/12). P4 se sigue estudiando para febrero: se ve aparte, sin meta. *//* plazo (19/11, pedido de Luca: al 30 de noviembre; exámenes: Lógica 4/12, Prog4 5/12); cambiar acá para mover el plazo */
 const mtBlq=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com");return SWC.filter(c=>!c.pk&&!c.hid&&!c.ln&&!bas(c))};
 const dAdd=(t,n)=>{const d=new Date(t+"T12:00:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
 let MTCEL=0;
@@ -490,25 +505,25 @@ function pcImportHex(code){const m=/^P-([0-9a-z]{1,4})-([0-9a-f]+)$/i.exec(Strin
  SV2();return n?"Listo: "+(n==1?"se sumó 1 bloque":"se sumaron "+n+" bloques")+" del otro dispositivo.":"No había nada nuevo: este dispositivo ya tenía todo lo de ese código."}
 function mtHoy(){if(SWM!=3)return null;const t=TD(),M=S2.mt||(S2.mt={rd:{}}),FD=M.fd||(M.fd={}),SE=S2.seen||{},L=mtCards();let ch=0;
  L.forEach(c=>{if(!FD[c.id]&&mtFinC(c)){FD[c.id]=M.v==3||!SE[c.id]?t:new Date(SE[c.id]).toLocaleDateString("en-CA");ch=1}});if(M.v!=3){M.v=3;ch=1}
- const LM=L.filter(c=>c.s=="lg"),tot=LM.length,fin=LM.filter(c=>FD[c.id]).length,done=LM.filter(c=>FD[c.id]==t).length,dl=Math.max(1,Math.round((new Date(META_FIN+"T12:00:00")-new Date(t+"T12:00:00"))/864e5)),goal=Math.ceil((tot-fin+done)/dl);/* 7/12: + done → la meta queda FIJA durante el día (antes bajaba con cada tarjeta hecha hoy) *//* 19/11, pedido de Luca: meta = lo que falta terminar AHORA / días que faltan al 1/12 (se recalcula al momento, no queda fija en el día) */
+ const LM=L.filter(mtMeta),tot=LM.length,fin=LM.filter(c=>FD[c.id]).length,done=LM.filter(c=>FD[c.id]==t).length,dl=Math.max(1,Math.round((new Date(META_FIN+"T12:00:00")-new Date(t+"T12:00:00"))/864e5)),goal=Math.ceil((tot-fin+done)/dl);/* 7/12: + done → la meta queda FIJA durante el día (antes bajaba con cada tarjeta hecha hoy) *//* 19/11, pedido de Luca: meta = lo que falta terminar AHORA / días que faltan al 1/12 (se recalcula al momento, no queda fija en el día) */
  if(done>=goal&&!M.rd[t]){M.rd[t]=1;MTCEL=1;ch=1}if(ch)SV2();
  let k=0,d=M.rd[t]?t:dAdd(t,-1);while(M.rd[d]){k++;d=dAdd(d,-1)}
  /* 6/12 (Luca: «ajustar la meta por neurociencia»): tiempo estimado de la meta de hoy con sus tiempos MEDIDOS (MTSEG; actualizar con
    diagnostico.py) + 20 % de repasos por errores. Tope razonable: MTTOPE = 2,5 h de práctica activa por día; si la meta lo pasa, se avisa. */
- const R=LM.filter(c=>!FD[c.id]),sg=c=>c.jus?MTSEG.jus:c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
+ const R=LM.filter(c=>!FD[c.id]),sg=c=>c.dg?MTSEG.msj:c.jus?MTSEG.jus:c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
  return{done,goal,ok:!!M.rd[t],stk:k,fin,tot,dl,min}}
-const MTSEG={arr:74,jus:35/* estimado: una sola pregunta; medir con diagnostico.py */,fl:34,otra:155},MTTOPE=150;
+const MTSEG={arr:74,jus:35/* estimado: una sola pregunta; medir con diagnostico.py */,fl:34,otra:155,msj:60/* mensaje con fichas: estimado; medir con diagnostico.py */},MTTOPE=150;
 /* 26/11: la meta y los contadores «Hoy»/«Total» cuentan solo Lógica (c.s=="lg"); esta línea muestra Prog4 aparte, sin meta. */
-const LG_FIN="2026-12-10";/* 6/12: igual que META_FIN *//* 30/11: mismo plazo que META_FIN */
-function lgBar(bar){const FD=(S2.mt||{}).fd||{},L=mtCards().filter(c=>c.s=="p4");if(!L.length)return"";const fin=L.filter(c=>FD[c.id]).length;
- return`<div class="row mut" style="margin-top:6px;gap:10px;font-size:12px"><span style="white-space:nowrap">Prog4 (para febrero, sin meta)</span>${bar(fin,L.length)}<span style="white-space:nowrap">${fin}/${L.length}</span></div>`}
+/* 16/12: al revés que antes: la meta es de Prog4 y esta línea muestra Lógica aparte, sin meta. */
+function lgBar(bar){const FD=(S2.mt||{}).fd||{},L=mtCards().filter(c=>c.s=="lg");if(!L.length)return"";const fin=L.filter(c=>FD[c.id]).length;
+ return`<div class="row mut" style="margin-top:6px;gap:10px;font-size:12px"><span style="white-space:nowrap">Lógica (sin meta)</span>${bar(fin,L.length)}<span style="white-space:nowrap">${fin}/${L.length}</span></div>`}
 function mtBar(){const m=mtHoy();if(!m)return"";const bar=(x,n)=>`<div class="pb" style="flex:1"><i style="width:${n?Math.min(100,x/n*100):100}%"></i></div>`;
  /* 10/12 (Luca): pasado META_FIN la meta de «sin terminar ÷ días» no tiene sentido: en la semana de repaso la barra muestra el repaso de hoy */
  {const r=TD()>=META_FIN&&typeof amRepasoEstado=="function"&&amRepasoEstado();if(r)return`<div class="row" style="margin-top:8px;gap:10px"><b style="font-size:18px">🔁</b><span class="mut" style="width:90px">Repaso de hoy</span>${bar(r.hechas,r.n)}<b class="cnt" style="white-space:nowrap">${r.hechas}/${r.n}</b></div>`+lgBar(bar)+`<div class="mut" style="font-size:12px;margin-top:2px">Recta final: todas las tarjetas cada día (52 ⚡ y 65 de teoría); las que fallás vuelven hasta acertarlas 2 veces seguidas · examen el 16/12</div>`}
  if(MTCEL){MTCEL=0;setTimeout(()=>{const x=document.createElement("div");x.className="card";x.style.cssText="position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:60;text-align:center;font-size:18px;box-shadow:0 4px 20px rgba(0,0,0,.3)";x.innerHTML=`🔥 <b>¡Meta de hoy cumplida!</b><br>Racha: ${m.stk} ${m.stk==1?"día":"días"}`;document.body.appendChild(x);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(_){}setTimeout(()=>x.remove(),3500)},50)}
  return`<div class="row" style="margin-top:8px;gap:10px"><b title="Racha: días seguidos cumpliendo la meta" style="font-size:20px;white-space:nowrap;${m.ok?"":"filter:grayscale(1);opacity:.55"}">🔥 ${m.stk}</b><span class="mut" style="width:42px">Hoy</span>${bar(m.done,m.goal)}<b class="cnt" style="white-space:nowrap">${m.done}/${m.goal}</b></div>`+
- `<div class="row" style="margin-top:4px;gap:10px"><span style="width:${String(m.stk).length*11+30}px"></span><span class="mut" style="width:42px">Lógica</span>${bar(m.fin,m.tot)}<b class="cnt" style="white-space:nowrap">${m.fin}/${m.tot}</b></div>`+
- lgBar(bar)+`<div class="mut" style="font-size:12px;margin-top:2px">${m.ok?"Meta de hoy cumplida ✓ (podés seguir sin tope)":m.stk?"Racha en riesgo: cumplí la meta antes de medianoche":"Cumplí la meta de hoy para arrancar la racha"} · faltan ${m.tot-m.fin} sin terminar ÷ ${m.dl} ${m.dl==1?"día":"días"} hasta el ${+META_FIN.slice(8)-1}/${+META_FIN.slice(5,7)} (Lógica) = ${m.goal} por día ≈ ${m.min>=60?Math.floor(m.min/60)+" h "+(m.min%60)+" min":m.min+" min"}${m.min>MTTOPE?` <b style="color:var(--bad)">· ⚠ más que el tope razonable de ${MTTOPE/60} h: a este ritmo el plazo no cierra</b>`:""}</div>`}
+ `<div class="row" style="margin-top:4px;gap:10px"><span style="width:${String(m.stk).length*11+30}px"></span><span class="mut" style="width:42px">Prog4</span>${bar(m.fin,m.tot)}<b class="cnt" style="white-space:nowrap">${m.fin}/${m.tot}</b></div>`+
+ lgBar(bar)+`<div class="mut" style="font-size:12px;margin-top:2px">${m.ok?"Meta de hoy cumplida ✓ (podés seguir sin tope)":m.stk?"Racha en riesgo: cumplí la meta antes de medianoche":"Cumplí la meta de hoy para arrancar la racha"} · faltan ${m.tot-m.fin} sin terminar ÷ ${m.dl} ${m.dl==1?"día":"días"} hasta el ${+META_FIN.slice(8)-1}/${+META_FIN.slice(5,7)} (Prog4, mensajes de comunicación) = ${m.goal} por día ≈ ${m.min>=60?Math.floor(m.min/60)+" h "+(m.min%60)+" min":m.min+" min"}${m.min>MTTOPE?` <b style="color:var(--bad)">· ⚠ más que el tope razonable de ${MTTOPE/60} h: a este ritmo el plazo no cierra</b>`:""}</div>`}
 function swDraw(){const u=SW,c=u.c,lv=Math.floor(S2.ok/25)+1,pr=S2.ok%25;
  if(c.arr&&TAB==3&&typeof amPrincipal=="function"&&amPrincipal(c))return;/* 6/12: las decisiones se juegan en múltiple opción también en Principal (arranques.js) */
  let h=`<div class="s-${c.s}">${TAB==7?`<div class="lbl" style="margin-bottom:6px"><b>Básico</b> · teoría en tarjetas binarias</div>`:""}<div class="row"><b class="sj">Nivel ${lv}</b><div class="pb"><i style="width:${pr/25*100}%"></i></div><span class="mut cnt">${pr}/25</span></div>`+
