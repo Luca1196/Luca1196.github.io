@@ -179,7 +179,9 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
  const dDist=b=>b>=4?2*Object.keys(DS.c).length/* aprendida: al final */:GAP[b];
  const dOrden=()=>Object.keys(DS.c).sort((a,b)=>DS.c[a].d-DS.c[b].d||DS.c[a].b-DS.c[b].b);
  function dSembrar(){let st={},mst={};try{st=(JSON.parse(localStorage.getItem("ar1")||"{}").st)||{}}catch(e){}try{mst=(JSON.parse(localStorage.getItem("mr1")||"{}").st)||{}}catch(e){}
-  DS=DS||{v:3,n:0,c:{}};dArchivar();const P=dPool();const nuevas=[];
+  DS=DS||{v:3,n:0,c:{}};dArchivar();
+  Object.keys(DS.c).forEach(id=>{if(!id.startsWith("mr:")&&!LGARR.some(c=>c.id==id))delete DS.c[id]})/* 15/12: las retiradas salen enseguida, no cuando les toca el turno */;
+  const P=dPool();const nuevas=[];
   P.ids.forEach(id=>{if(DS.ar&&DS.ar[id]&&!DS.c[id])delete DS.ar[id]})/* volvió por una falla nueva: sale del archivo */;
   P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
    if(P.r.has(id)||!s||!s[1]||P.fij.includes(id))b=0;else if(s[0]<s[1])b=2;else b=3;DS.c[id]={b,ok:0,no:0,nueva:!s||!s[1]?1:0,uf:P.r.get(id)||0};nuevas.push(id)/* uf: la falla que ya la puso en caja 0 no la vuelve a mover */});
