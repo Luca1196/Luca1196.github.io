@@ -40,7 +40,7 @@
     {c:I.from,why:"Es la fórmula SIN el ∀: la φ donde se hace la sustitución."},
     {c:par(I.to),why:"Es φ ANTES de sustituir, no el resultado."}];
    if(t!=x)I.bad.push({c:other,why:`El término es el que reemplaza a ${x} en el paso: ${t}.`});
-   I.ans=`(∗) ${t} libre para ${x} en ${par(phi)}`}
+   I.ans=`(∗) ${t} libre para ${x} en ${par(phi)}`;I.tree={r:"E∀",f:I.to,s:"∗",c:[{r:"hip",f:I.from}]};I.libres=prem.slice(1)}
   else{/* 16/12 (Luca: «explicame esta deducción, siento que faltan pasos»): antes ψ salía al azar y NO se derivaba de [φ]: defecto.
      Ahora ψ se deriva de verdad y se muestra la derivación (en una línea por regla). Ninguna fórmula de la lista tiene x libre. */
    const k=pick(CT),A=pick(["P","Q"]),Bq=pick(["R","S"]),B=`${Bq}(${pick([y,k])}, ${k})`,Ax=`${A}(${x})`;
@@ -53,6 +53,16 @@
    else{phi=`${Ax} ∧ ${B}`;canc=`${pick(["P","Q"])}(${k})`;psi=`${canc} → (${B} ∧ ${canc})`;prem=Math.random()<.5?[sinV(x)]:[];
     der=[`[${phi}]¹ ⟹ ${B} (E∧)`,`${B} y [${canc}]³ ⟹ ${B} ∧ ${canc} (I∧)`,`⟹ ${psi} (I→³, cancela [${canc}]³)`]}
    Object.assign(I,{phi,psi,prem,sup,canc,der,ex:`(∃${x})${par(phi)}`});
+   /* 16/12 (Luca: «ya teníamos una manera de renderizar las derivaciones, reciclá ese código»): el árbol se dibuja con rd() de bloques.js
+      (nodo = {r: regla, f: fórmula, l: número de cancelación, c: hijos de arriba, s: nota}). El paso que se anota lleva la nota «∗». */
+   const ex=I.ex,hp={r:"hip",f:phi,l:1},eA=f=>({r:"E∧",f:B,c:[hp]});let rama;
+   if(p.id=="ee-0")rama=eA();
+   else if(p.id=="ee-p")rama={r:"E→",f:B,c:[{r:"hip",f:Ax,l:1},{r:"E∀",f:`${Ax} → ${B}`,c:[{r:"hip",f:prem[0]}]}]};
+   else if(p.id=="ee-s")rama={r:"I∧",f:psi,c:[eA(),{r:"hip",f:sup,l:2}]};
+   else rama={r:"I→",l:3,f:psi,c:[{r:"I∧",f:`${B} ∧ ${canc}`,c:[eA(),{r:"hip",f:canc,l:3}]}]};
+   let t={r:"E∃",l:1,f:psi,s:"∗",c:[{r:"hip",f:ex},rama]};
+   if(p.id=="ee-s")t={r:"I→",l:2,f:`${sup} → (${psi})`,c:[t]};
+   I.tree=t;I.libres=prem.filter(f=>p.id!="ee-p"||f!=prem[0]);
    const lista=[psi].concat(prem,sup?[sup]:[]);
    I.slots=[{l:"variable",ok:x},{l:"∉ FV(",ok:"∉ FV("},{l:"lista",lista}];
    I.bad=[{c:"libre para",why:"«libre para» es de E∀ e I∃. E∃ (como I∀) pide «∉ FV»."},
@@ -72,14 +82,9 @@
  const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
  function draw(){if(!C){ld();C=gen(next())}const I=C,p=I.p,e=S.c[p.id],cnt=[0,1,2,3,4].map(b=>PAT.filter(q=>S.c[q.id].b==b).length);
   const pills=cnt.map((k,b)=>`<span class="chip${b==e.b?" sel":""}" style="font-size:12px">📦${b}: ${k}</span>`).join(" ");
-  let ctx="";
-  if(p.r=="E∀")ctx=`<div class="lbl">Hipótesis abiertas en este punto</div><div>${I.prem.map(esc).join("<br>")}</div>
-   <div class="lbl" style="margin-top:8px">Paso</div><div><b>E∀</b>: de ${esc(I.from)} se obtiene <b>${esc(I.to)}</b></div>`;
-  else{const hojas=I.prem.map(f=>esc(f)+" <span class='mut'>(premisa)</span>").concat(I.sup?[`[${esc(I.sup)}]² <span class='mut'>(suposición)</span>`]:[],[`[${esc(I.phi)}]¹`],I.canc?[`[${esc(I.canc)}]³`]:[]);
-   ctx=`<div class="lbl">Hojas arriba de este paso</div><div>${mez(hojas).join("<br>")}</div>
-   <div class="lbl" style="margin-top:8px">Reglas entre las hojas y este paso</div><div>${I.canc?"I→³ (dentro de la rama de ψ)":"ninguna"}</div>
-   <div class="lbl" style="margin-top:8px">Más abajo de este paso</div><div>${I.sup?"I→² (todavía no se aplicó acá)":"nada que cancele"}</div>
-   <div class="lbl" style="margin-top:8px">Derivación de ψ desde [φ]¹</div><div>${I.der.map(esc).join("<br>")}</div><div class="lbl" style="margin-top:8px">Paso</div><div><b>E∃¹</b>: de ${esc(I.ex)} y una derivación de <b>${esc(I.psi)}</b> desde [${esc(I.phi)}]¹ se baja ${esc(I.psi)}</div>`}
+  /* contexto: el árbol (rd de bloques.js) y las premisas abiertas que el árbol no usa */
+  const arbol=typeof BQ!="undefined"&&BQ.rd?`<div class="pft" style="font-size:12px;padding:8px 28px 8px 4px">${BQ.rd(I.tree)}</div>`:`<div>${esc(p.r)}</div>`;
+  const ctx=`<div class="lbl">Derivación · anotá el paso marcado con (∗)</div>${arbol}`+(I.libres.length?`<div class="lbl" style="margin-top:8px">Otras premisas del problema (abiertas)</div><div>${I.libres.map(esc).join("<br>")}</div>`:"");
   const armado=I.put.map(esc).join(" ")+(I.k>=I.slots.length?(p.r=="E∃"?" )":""):" <b>?</b>");
   const s=I.slots[Math.min(I.k,I.slots.length-1)],fin=I.k>=I.slots.length;
   const pide=fin?"":s.lista?`la lista (orden libre; faltan ${s.lista.filter(f=>!I.put.includes(f)).length})`:s.l;
