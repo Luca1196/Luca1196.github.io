@@ -19,7 +19,11 @@
   {id:"ea-c",r:"E∀",n:"E∀ con una constante"},{id:"ea-f",r:"E∀",n:"E∀ con un término de función"},
   {id:"ea-x",r:"E∀",n:"E∀ con t = x (caso borde)"},{id:"ea-an",r:"E∀",n:"E∀ con un ∀ anidado"},
   {id:"ee-0",r:"E∃",n:"E∃ sin otras abiertas (caso borde)"},{id:"ee-p",r:"E∃",n:"E∃ con premisas abiertas"},
-  {id:"ee-s",r:"E∃",n:"E∃ con una suposición abierta de más abajo"},{id:"ee-c",r:"E∃",n:"E∃ con una suposición ya cancelada"}];
+  {id:"ee-s",r:"E∃",n:"E∃ con una suposición abierta de más abajo"},{id:"ee-c",r:"E∃",n:"E∃ con una suposición ya cancelada"},
+  /* 16/12 (Luca: «en eliminar cuantificadores el E∃ nunca cambia el nombre de la variable; quiero ejemplos en los que sí» y, sobre Feb26 3b,
+     «necesito ejemplos en la sección para practicar eso»). ee-v: la variable del ∃ ya está libre en una premisa, así que el ∃ se abre con
+     una NUEVA. ie-w: I∃ pasa de la variable del testigo a la del ∃ (z ⟶ (∃w)), como Feb26 3b. */
+  {id:"ee-v",r:"E∃",n:"E∃ con variable nueva (la del ∃ está ocupada)"},{id:"ie-w",r:"I∃",n:"I∃ que cambia de variable (como Feb26 3b)"}];
  const pick=a=>a[Math.floor(Math.random()*a.length)],mez=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const V1=["x","y","z","u"],CT=["c","d","e"];
  /* fórmula con la variable v libre y, opcional, otra variable libre w; sin la variable prohibida no */
@@ -28,7 +32,28 @@
  const sust=(f,x,t)=>f.replace(new RegExp("(?<![A-Za-z∀∃])"+x+"(?![A-Za-z])","g"),t);
  const par=f=>{let g=f;for(let i=0;i<4;i++)g=g.replace(/\([^()]*\)/g,"");return /[∧∨→↔]/.test(g)?"("+f+")":f}/* paréntesis solo si hay un conectivo binario afuera */;
  function gen(p){const x=pick(V1),others=V1.filter(v=>v!=x),y=pick(others),I={p,x};
-  if(p.r=="E∀"){let phi,t;
+  if(p.id=="ie-w"){/* I∃: de φ(z) a (∃w)φ(w). Anotación: z libre para w en φ(w) */
+   const w=y,z=pick(others.filter(v=>v!=w)),phi=conV(w,pick(CT)),inst=sust(phi,w,z);
+   Object.assign(I,{phi,t:z,x:w,from:inst,to:`(∃${w})${par(phi)}`,prem:[inst]});
+   I.slots=[{l:"término",ok:z},{l:"relación",ok:"libre para"},{l:"variable",ok:w},{l:"en",ok:"en",fijo:1},{l:"fórmula",ok:par(phi)}];
+   I.bad=[{c:"∉ FV(",why:"I∃, como E∀, sustituye: pide «libre para». «∉ FV» es de E∃ e I∀."},
+    {c:`(∃${w})${par(phi)}`,why:"Es la fórmula SIN el ∃: la φ con la variable del ∃."},
+    {c:par(inst),why:`Esa es la instancia con ${z}; en la anotación va φ con la variable ${w}.`}];
+   I.ans=`(∗) ${z} libre para ${w} en ${par(phi)}`;
+   I.tree={r:"I∃",f:I.to,s:"∗",c:[{r:"hip",f:inst}]};I.libres=[];
+   I.ctxN=`El testigo es ${z} y la variable del ∃ es ${w}: I∃ puede usar el nombre que quiera para la ligada (Feb26 3b: z ⟶ (∃w)).`}
+  else if(p.id=="ee-v"){/* E∃ con variable nueva: la premisa tiene x libre, así que [φ(x)] no sirve */
+   const A=pick(["P","Q"]),Qx=`${A=="P"?"Q":"P"}(${x})`,inst=`${A}(${y})`,psi=`(∃${y})(${inst} ∧ ${Qx})`;
+   Object.assign(I,{phi:`${A}(${x})`,psi,prem:[Qx],ex:`(∃${x})${A}(${x})`,der:[]});
+   I.tree={r:"E∃",l:1,f:psi,s:"∗",c:[{r:"hip",f:I.ex},{r:"I∃",f:psi,c:[{r:"I∧",f:`${inst} ∧ ${Qx}`,c:[{r:"hip",f:inst,l:1},{r:"hip",f:Qx}]}]}]};
+   I.libres=[];const lista=[psi,Qx];
+   I.slots=[{l:"variable",ok:y},{l:"∉ FV(",ok:"∉ FV("},{l:"lista",lista}];
+   I.bad=[{c:x,why:`${x} ya está libre en la premisa ${Qx}: por eso el ∃ se abrió con la nueva ${y}, y la anotación es sobre ${y}.`},
+    {c:"libre para",why:"«libre para» es de E∀ e I∃. E∃ pide «∉ FV»."},
+    {c:`[${inst}]¹`,why:`[${inst}]¹ es la que cancela este E∃: se excluye.`}];
+   I.ans=`(∗) ${y} ∉ FV(${lista.join(", ")})`;
+   I.ctxN=`El ∃ es de ${x}, pero ${x} está libre en la premisa ${Qx}: se supone [${inst}]¹ con una variable nueva. Versito: si la variable ya está ocupada, el ∃ se abre con una nueva.`}
+  else if(p.r=="E∀"){let phi,t;
    if(p.id=="ea-an"){const w=pick(others.filter(v=>v!=y));phi=`(∀${w})${pick(["R","S"])}(${x}, ${w})`;t=pick([pick(CT),`f(${y})`])}
    else{phi=conV(x,pick([y,null]));t=p.id=="ea-c"?pick(CT):p.id=="ea-f"?pick(["f","g"])+"("+pick([y,pick(CT)])+")":x}
    const prem=[`(∀${x})${par(phi)}`].concat(Math.random()<.6?[sinV(null)]:[]);
@@ -84,7 +109,7 @@
   const pills=cnt.map((k,b)=>`<span class="chip${b==e.b?" sel":""}" style="font-size:12px">📦${b}: ${k}</span>`).join(" ");
   /* contexto: el árbol (rd de bloques.js) y las premisas abiertas que el árbol no usa */
   const arbol=typeof BQ!="undefined"&&BQ.rd?`<div class="pft" style="font-size:12px;padding:8px 28px 8px 4px">${BQ.rd(I.tree)}</div>`:`<div>${esc(p.r)}</div>`;
-  const ctx=`<div class="lbl">Derivación · anotá el paso marcado con (∗)</div>${arbol}`+(I.libres.length?`<div class="lbl" style="margin-top:8px">Otras premisas del problema (abiertas)</div><div>${I.libres.map(esc).join("<br>")}</div>`:"");
+  const ctx=`<div class="lbl">Derivación · anotá el paso marcado con (∗)</div>${arbol}`+(I.libres.length?`<div class="lbl" style="margin-top:8px">Otras premisas del problema (abiertas)</div><div>${I.libres.map(esc).join("<br>")}</div>`:"")+(I.ctxN&&I.k>=I.slots.length?`<div class="mut" style="margin-top:8px">${esc(I.ctxN)}</div>`:"");
   const armado=I.put.map(esc).join(" ")+(I.k>=I.slots.length?(p.r=="E∃"?" )":""):" <b>?</b>");
   const s=I.slots[Math.min(I.k,I.slots.length-1)],fin=I.k>=I.slots.length;
   const pide=fin?"":s.lista?`la lista (orden libre; faltan ${s.lista.filter(f=>!I.put.includes(f)).length})`:s.l;
