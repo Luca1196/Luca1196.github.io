@@ -173,14 +173,14 @@ Ninguna otra cancela (I∀ y E∀ tampoco: I∀ solo MIRA las abiertas).
     MA.pin en ⚡) entra a Dudas aunque esté archivado: si lo fijaste, todavía es una duda. */
  const dFijadas=()=>{let a={},m={};try{a=(JSON.parse(localStorage.getItem("ar1")||"{}").pin)||{}}catch(e){}try{m=(JSON.parse(localStorage.getItem("mr1")||"{}").pin)||{}}catch(e){}return Object.keys(a).filter(id=>LGARR.some(c=>c.id==id))/* las retiradas (p. ej. df46) no */.concat(Object.keys(m).map(k=>"mr:"+k))};
  function dPool(){const d=amDudasIds(),r=dRecientes(),ar=(DS&&DS.ar)||{},fij=dFijadas();
-  return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))].filter(id=>!ar[id]||(r.get(id)||0)>ar[id]).concat(fij.filter(id=>!(DS&&DS.c[id]))),r,fij}}
+  return{ids:[...new Set(d.bad.concat(d.chat,[...r.keys()]))].filter(id=>!ar[id]||(r.get(id)||0)>ar[id]).concat(fij.filter(id=>!(DS&&DS.c[id]))).filter(id=>!/^an\d/.test(id))/* 15/12 23:00 (Luca: «quitá de Dudas las tarjetas de anotaciones de cuantificadores»): van a la pestaña ∀∃ (cuantif.js) */,r,fij}}
  function dArchivar(){if(!DS||DS.lim15)return;const now=Date.now();DS.ar=DS.ar||{};Object.keys(DS.c).forEach(id=>{DS.ar[id]=now;delete DS.c[id]});DS.lim15=1}
  const dMete=(id,dist)=>{DS.c[id].d=DS.n+dist};
  const dDist=b=>b>=4?2*Object.keys(DS.c).length/* aprendida: al final */:GAP[b];
  const dOrden=()=>Object.keys(DS.c).sort((a,b)=>DS.c[a].d-DS.c[b].d||DS.c[a].b-DS.c[b].b);
  function dSembrar(){let st={},mst={};try{st=(JSON.parse(localStorage.getItem("ar1")||"{}").st)||{}}catch(e){}try{mst=(JSON.parse(localStorage.getItem("mr1")||"{}").st)||{}}catch(e){}
   DS=DS||{v:3,n:0,c:{}};dArchivar();
-  Object.keys(DS.c).forEach(id=>{if(!id.startsWith("mr:")&&!LGARR.some(c=>c.id==id))delete DS.c[id]})/* 15/12: las retiradas salen enseguida, no cuando les toca el turno */;
+  Object.keys(DS.c).forEach(id=>{if(/^an\d/.test(id)||!id.startsWith("mr:")&&!LGARR.some(c=>c.id==id))delete DS.c[id]})/* 15/12: las retiradas salen enseguida, no cuando les toca el turno */;
   const P=dPool();const nuevas=[];
   P.ids.forEach(id=>{if(DS.ar&&DS.ar[id]&&!DS.c[id])delete DS.ar[id]})/* volvió por una falla nueva: sale del archivo */;
   P.ids.forEach(id=>{if(DS.c[id])return;const s=id.startsWith("mr:")?mst[id.slice(3)]:st[id];let b;
