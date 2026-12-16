@@ -419,6 +419,88 @@ X("2.2.1*","b",":C","A","quitarB","(b)",null,null,"La C debe sacar a la B de las
 X("2.2.1.1*",":C",":B *","A","remove","(b)",null,null,"Se quita la B de la colección de la C.","C ejecuta quitarB(b) · firma: b"),
 X("2.3*","a","b:B","L","destroy","()",null,null,"Cada B ya desenlazada se destruye.","a · b (2.1*)")]}
 );
+/* ===== Las otras cuatro pruebas (16/12): operaciones de comunicación de Feb25, P25, Jul25 y Dic25, con su solución oficial (docs del proyecto
+   examenes/Prog4_*.md). Con estas están las 14 operaciones de las 7 pruebas. Donde la oficial no escribe la visibilidad, se puso según la regla. */
+EXAM.push(
+{g:"P25 · listarTareasDeEtapaProyecto",op:"listarTareasDeEtapaProyecto(codigoProy, idEtapa): Set(String)",clc:"Controlador→Proyecto* · Proyecto→Etapa* · Etapa→Tarea*",L:[
+X("1",":Controlador",":Proyecto *","A","find","(codigoProy)","p",null,"Se necesita el proyecto de código codigoProy.","firma: codigoProy, idEtapa"),
+X("2",":Controlador","p:Proyecto","L","listarTareasEtapa","(idEtapa)","codigos",null,"Se necesitan los códigos de las tareas de esa etapa.","p (1) · firma: idEtapa","Proyecto.listarTareasEtapa(idEtapa) → los códigos de las tareas de la etapa"),
+X("2.1","p",":Etapa *","A","find","(idEtapa)","e",null,"El proyecto busca la etapa entre las suyas.","p ejecuta listarTareasEtapa(idEtapa) · firma: idEtapa"),
+X("2.2","p","e:Etapa","L","listarTareas","()","codigos",null,"La etapa junta los códigos de sus tareas.","p · e (2.1)","Etapa.listarTareas() → los códigos de sus tareas"),
+X("2.2.1*","e",":Tarea *","A","next","()","t","[foreach]","Se recorren las tareas de la etapa.","e ejecuta listarTareas()"),
+X("2.2.2*","e","t:Tarea","L","getCodigos","()","cods",null,"De cada tarea se necesitan sus códigos (una historia da también los de sus tareas).","e · t (2.2.1*, una por vuelta)","Tarea.getCodigos() → su código y, si es Historia, los de sus tareas")]},
+{g:"P25 · altaEsfuerzo",op:"altaEsfuerzo(codigoProy, emailUsuario, idEtapa, codTarea, esfuerzo)",clc:"Controlador→Proyecto* · Proyecto→Etapa*, Usuario* · Etapa→Tarea* · Tarea→Trabajo* · Usuario→Trabajo*",L:[
+X("1",":Controlador",":Proyecto *","A","find","(codigoProy)","p",null,"Se necesita el proyecto de código codigoProy.","firma: codigoProy, emailUsuario, idEtapa, codTarea, esfuerzo"),
+X("2",":Controlador","p:Proyecto","L","altaEsfuerzo","(idEtapa, codTarea, emailUsuario, esfuerzo)",null,null,"Se registra el esfuerzo en ese proyecto.","p (1) · firma: idEtapa, codTarea, emailUsuario, esfuerzo","Proyecto.altaEsfuerzo(…) → registra el esfuerzo del usuario en la tarea"),
+X("2.1","p",":Etapa *","A","find","(idEtapa)","e",null,"El proyecto busca la etapa entre las suyas.","p ejecuta altaEsfuerzo(…) · firma: idEtapa, codTarea, emailUsuario, esfuerzo"),
+X("2.2","p",":Usuario *","A","find","(emailUsuario)","u",null,"El proyecto busca al usuario entre los asignados.","p · e (2.1) · firma: emailUsuario"),
+X("2.3","p","e:Etapa","L","altaEsfuerzoTarea","(codTarea, u, esfuerzo)",null,null,"La etapa tiene la tarea: se le pide el alta.","p · e (2.1), u (2.2) · firma: codTarea, esfuerzo","Etapa.altaEsfuerzoTarea(codTarea, u, esfuerzo) → registra el trabajo en esa tarea"),
+X("2.3.1","e",":Tarea *","A","find","(codTarea)","t",null,"La etapa busca la tarea entre las suyas.","e ejecuta altaEsfuerzoTarea(codTarea, u, esfuerzo) · firma: codTarea, u, esfuerzo"),
+X("2.3.2","e","t:Tarea","L","altaTrabajo","(u, esfuerzo)",null,null,"La tarea crea el trabajo y lo registra.","e · t (2.3.1) · firma: u, esfuerzo","Tarea.altaTrabajo(u, esfuerzo) → crea el Trabajo y lo registra"),
+X("2.3.2.1","t","tr:Trabajo","L","create","(u, esfuerzo)","tr",null,"Se crea el trabajo.","t ejecuta altaTrabajo(u, esfuerzo) · firma: u, esfuerzo",null,{new:1}),
+X("2.3.2.2","t",":Trabajo *","A","add","(tr)",null,null,"El trabajo queda guardado del lado de la tarea.","t · tr (2.3.2.1)"),
+X("2.3.2.3","t","u:Usuario","P","agregarTrabajo","(tr)",null,null,"El usuario también tiene que guardarlo.","t · tr (2.3.2.1) · firma: u","Usuario.agregarTrabajo(tr) → guarda el trabajo",{sig:"u, esfuerzo"}),
+X("2.3.2.3.1","u",":Trabajo *","A","add","(tr)",null,null,"El trabajo queda guardado del lado del usuario.","u ejecuta agregarTrabajo(tr) · firma: tr")]},
+{g:"Feb25 · genPaq",op:"genPaq(doc, fecha, dist, prods): String",clc:"Controlador→Cliente*, Empleado*, Producto*, Paquete* (singleton) · Paquete→PaqueteProducto* · Repartidor→Entrega*",L:[
+X("1",":Controlador",":Cliente *","A","find","(doc)","c",null,"Se necesita el cliente de documento doc.","firma: doc, fecha, dist, prods"),
+X("2",":Controlador","pq:Paquete","L","create","(c, fecha, dist, prods)","pq",null,"Se crea el paquete, con su link al cliente.","c (1) · firma: fecha, dist, prods",null,{new:1}),
+X("2.1","pq",":Controlador","G","getInstance","()","cont",null,"El paquete necesita los productos, que los tiene el Controlador.","pq ejecuta create(c, fecha, dist, prods)"),
+X("2.2*","pq","cont:Controlador","L","getProducto","(dp.idProducto)","prod","[foreach dp in prods]","Por cada dato de prods se necesita el producto.","pq · cont (2.1) · firma: prods","Controlador.getProducto(id) → devuelve el producto"),
+X("2.2.1*","cont",":Producto *","A","find","(idProducto)","prod",null,"El Controlador busca el producto por su id.","cont ejecuta getProducto(idProducto) · firma: idProducto"),
+X("2.3*","pq","pp:PaqueteProducto","L","create","(prod, dp.cantidad)","pp",null,"Por cada producto se crea su línea, con la cantidad.","pq · prod (2.2*, uno por vuelta)",null,{new:1}),
+X("2.4*","pq",":PaqueteProducto *","A","add","(pp)",null,null,"El paquete guarda cada línea.","pq · pp (2.3*, una por vuelta)"),
+X("3",":Controlador","pq:Paquete","L","calcularVolumen","()","vol",null,"Se necesita el volumen del paquete.","pq (2)","Paquete.calcularVolumen() → suma volumen × cantidad de sus productos"),
+X("4*",":Controlador",":Empleado *","A","next","()","e","[foreach]","Se recorren los empleados para encontrar un repartidor con lugar.","vol (3)"),
+X("5*",":Controlador","e:Empleado","L","esRepartidor","()","er",null,"De cada empleado se necesita saber si es repartidor.","e (4*, uno por vuelta)","Empleado.esRepartidor() → true en Repartidor, false en Oficinista"),
+X("6*",":Controlador","e:Repartidor","L","tieneCapacidad","(fecha, vol)","disp","[er]","Solo si er: se necesita saber si tiene lugar ese día.","e (4*) · er (5*) · vol (3) · firma: fecha","Repartidor.tieneCapacidad(fecha, vol) → true si le entra el paquete ese día"),
+X("7*",":Controlador","e:Repartidor","L","asignarPaquete","(pq)",null,"[disp]","Solo si disp: se le asigna el paquete.","e (4*) · disp (6*) · pq (2)","Repartidor.asignarPaquete(pq) → crea la entrega y la guarda"),
+X("7.1*","e","en:Entrega","L","create","(pq)","en",null,"Se crea la entrega, con su link al paquete.","e ejecuta asignarPaquete(pq) · firma: pq",null,{new:1}),
+X("7.2*","e",":Entrega *","A","add","(en)",null,null,"El repartidor guarda la entrega.","e · en (7.1*)"),
+X("8",":Controlador",":Paquete *","A","add","(pq)",null,null,"El paquete queda en la colección del Controlador.","pq (2)")]},
+{g:"Feb25 · Repartidor.calcularSueldo",op:"calcularSueldo(inicio, fin): float  (ejecuta e:Repartidor)",ent:"e:Repartidor",clc:"Repartidor→Entrega* · Entrega→Paquete",L:[
+X("1*","e",":Entrega *","A","next","()","en","[foreach]","Se recorren las entregas del repartidor.","e ejecuta calcularSueldo(inicio, fin) · firma: inicio, fin"),
+X("2*","e","en:Entrega","L","getFechaPaquete","()","f",null,"De cada entrega se necesita la fecha de su paquete.","e · en (1*, una por vuelta)","Entrega.getFechaPaquete() → la fecha de su paquete"),
+X("2.1*","en",":Paquete","A","getFecha","()","f",null,"La entrega le pide la fecha a su paquete.","en ejecuta getFechaPaquete()","Paquete.getFecha() → devuelve su fecha",{one:1}),
+X("3*","e","en:Entrega","L","getDistancia","()","dist","[inicio <= f && f <= fin]","Solo si inicio <= f <= fin: se necesita la distancia.","e · en (1*) · f (2*) · firma: inicio, fin","Entrega.getDistancia() → devuelve la distancia")]},
+{g:"Jul25 · calcImpoAduana",op:"calcImpoAduana(idb, dest, arribo): float",clc:"Controlador→Barco* · Barco→Manifiesto* · Manifiesto→Importacion* (subclases Pequena y Contenedor)",L:[
+X("1",":Controlador",":Barco *","A","find","(idb)","b",null,"Se necesita el barco de id idb.","firma: idb, dest, arribo"),
+X("2",":Controlador","b:Barco","L","marcarArriboTasa","(dest, arribo)","total",null,"Se necesita la tasa total del barco para ese destino.","b (1) · firma: dest, arribo","Barco.marcarArriboTasa(dest, arribo) → marca los arribos y suma las tasas"),
+X("2.1*","b",":Manifiesto *","A","next","()","m","[foreach]","Se recorren los manifiestos del barco.","b ejecuta marcarArriboTasa(dest, arribo)"),
+X("2.2*","b","m:Manifiesto","L","getDestino","()","mdest",null,"De cada manifiesto se necesita su destino.","b · m (2.1*, uno por vuelta)","Manifiesto.getDestino() → devuelve el destino"),
+X("2.3*","b","m:Manifiesto","L","arribarTasa","(arribo)","tm","[mdest == dest]","Solo si el destino es dest: se necesita la tasa del manifiesto.","b · m (2.1*) · mdest (2.2*) · firma: dest, arribo","Manifiesto.arribarTasa(arribo) → marca el arribo y suma las tasas"),
+X("2.3.1*","m",":Importacion *","A","next","()","i","[foreach]","Se recorren las importaciones del manifiesto.","m ejecuta arribarTasa(arribo)"),
+X("2.3.2*","m","i:Importacion","L","setArribo","(arribo)",null,null,"A cada importación se le actualiza la fecha de arribo.","m · i (2.3.1*, una por vuelta) · firma: arribo","Importacion.setArribo(arribo) → actualiza la fecha"),
+X("2.3.3*","m","i:Importacion","L","calcularTasa","()","tasa",null,"De cada importación se necesita su tasa (según el subtipo).","m · i (2.3.1*)","Importacion.calcularTasa() → abstracta: Pequena y Contenedor la redefinen")]},
+{g:"Jul25 · planificarInspeccion",op:"planificarInspeccion(idDesp, idb, idi, f)",clc:"Controlador→Barco*, Despachante* (singleton) · Barco→Manifiesto* · Manifiesto→Importacion* · Importacion→Inspeccion* · Despachante→Inspeccion*",L:[
+X("1",":Controlador",":Barco *","A","find","(idb)","b",null,"Se necesita el barco de id idb.","firma: idDesp, idb, idi, f"),
+X("2",":Controlador","b:Barco","L","genInspec","(idDesp, idi, f)",null,null,"Se le pide al barco que genere la inspección.","b (1) · firma: idDesp, idi, f","Barco.genInspec(idDesp, idi, f) → genera la inspección de esa importación"),
+X("2.1*","b",":Manifiesto *","A","next","()","m","[foreach]","No se sabe en qué manifiesto está: se recorren.","b ejecuta genInspec(idDesp, idi, f)"),
+X("2.2*","b","m:Manifiesto","L","genInspecSiCorresponde","(idDesp, idi, f)","corresponde",null,"A cada uno se le pide que la genere si tiene la importación.","b · m (2.1*, uno por vuelta) · firma: idDesp, idi, f","Manifiesto.genInspecSiCorresponde(…) → true si la tenía y la generó"),
+X("2.2.1*","m",":Importacion *","A","exists","(idi)","existe",null,"El manifiesto se fija si tiene la importación.","m ejecuta genInspecSiCorresponde(idDesp, idi, f) · firma: idi"),
+X("2.2.2*","m",":Importacion *","A","find","(idi)","i","[existe]","Solo si existe: se necesita la importación.","m · existe (2.2.1*) · firma: idi"),
+X("2.2.3*","m","i:Importacion","L","crearInspeccion","(idDesp, f)",null,"[existe]","Solo si existe: la importación crea la inspección.","m · existe (2.2.1*) · i (2.2.2*) · firma: idDesp, f","Importacion.crearInspeccion(idDesp, f) → crea la inspección y la guarda"),
+X("2.2.3.1*","i","ins:Inspeccion","L","create","(idDesp, i, f)","ins",null,"Se crea la inspección.","i ejecuta crearInspeccion(idDesp, f) · firma: idDesp, f",null,{new:1}),
+X("2.2.3.1.1*","ins",":Controlador","G","getInstance","()","cont",null,"La inspección necesita un id y al despachante: primero, el Controlador.","ins ejecuta create(idDesp, i, f)"),
+X("2.2.3.1.2*","ins","cont:Controlador","L","getIdInspeccion","()","id",null,"Se necesita el id incremental.","ins · cont (2.2.3.1.1*)","Controlador.getIdInspeccion() → el último id + 1"),
+X("2.2.3.1.3*","ins","cont:Controlador","L","getDespachante","(idDesp)","d",null,"Se necesita el despachante de id idDesp.","ins · cont (2.2.3.1.1*) · firma: idDesp","Controlador.getDespachante(idDesp) → devuelve el despachante"),
+X("2.2.3.1.4*","ins","d:Despachante","L","agregarInspeccion","(ins)",null,null,"El despachante tiene que guardar la inspección.","ins · d (2.2.3.1.3*)","Despachante.agregarInspeccion(ins) → guarda la inspección"),
+X("2.2.3.2*","i",":Inspeccion *","A","add","(ins)",null,null,"La importación guarda la inspección.","i · ins (2.2.3.1*)")]},
+{g:"Dic25 · calcularCostoTotalMultasLector",op:"calcularCostoTotalMultasLector(nombreBiblio, cedula): int",clc:"Controlador→Biblioteca* · Biblioteca→Lector* · Lector→Reserva* · Reserva→Multa",L:[
+X("1",":Controlador",":Biblioteca *","A","find","(nombreBiblio)","b",null,"Se necesita la biblioteca de nombre nombreBiblio.","firma: nombreBiblio, cedula"),
+X("2",":Controlador","b:Biblioteca","L","calcularCostoMulta","(cedula)","total",null,"Se necesita el total de multas de ese lector.","b (1) · firma: cedula","Biblioteca.calcularCostoMulta(cedula) → el total de multas del lector"),
+X("2.1","b",":Lector *","A","find","(cedula)","lec",null,"La biblioteca busca al lector entre los suyos.","b ejecuta calcularCostoMulta(cedula) · firma: cedula"),
+X("2.2","b","lec:Lector","L","calcularCostoMulta","()","total",null,"El lector suma sus multas.","b · lec (2.1)","Lector.calcularCostoMulta() → suma las multas de sus reservas"),
+X("2.2.1*","lec",":Reserva *","A","next","()","r","[foreach]","Se recorren las reservas del lector.","lec ejecuta calcularCostoMulta()"),
+X("2.2.2*","lec","r:Reserva","L","tieneMulta","()","multa",null,"De cada reserva se necesita saber si tiene multa.","lec · r (2.2.1*, una por vuelta)","Reserva.tieneMulta() → true si generó multa"),
+X("2.2.3*","lec","r:Reserva","L","getCostoMulta","()","costo","[multa]","Solo si tiene multa: se necesita su costo.","lec · r (2.2.1*) · multa (2.2.2*)","Reserva.getCostoMulta() → el costo de su multa"),
+X("2.2.3.1*","r",":Multa","A","getCosto","()","costo",null,"La reserva le pide el costo a su multa.","r ejecuta getCostoMulta()","Multa.getCosto() → costoBase × diasAtraso",{one:1})]},
+{g:"Dic25 · altaRevista",op:"altaRevista(nombreBiblio, issn, autores, editorial)",clc:"Controlador→Biblioteca* · Biblioteca→Material* (subclases Libro y Revista)",L:[
+X("1",":Controlador",":Biblioteca *","A","find","(nombreBiblio)","b",null,"Se necesita la biblioteca de nombre nombreBiblio.","firma: nombreBiblio, issn, autores, editorial"),
+X("2",":Controlador","b:Biblioteca","L","agregarRevista","(issn, autores, editorial)",null,null,"Se da de alta la revista en esa biblioteca.","b (1) · firma: issn, autores, editorial","Biblioteca.agregarRevista(issn, autores, editorial) → crea la revista y la guarda"),
+X("2.1","b","b:Biblioteca","L","getCodigoIncr","()","cod",null,"Se necesita el código, incremental dentro de la biblioteca.","b ejecuta agregarRevista(issn, autores, editorial)",null,{self:1}),
+X("2.2","b","r:Revista","L","create","(cod, issn, autores, editorial)","r",null,"Se crea la revista.","b · cod (2.1) · firma: issn, autores, editorial",null,{new:1}),
+X("2.3","b",":Revista *","A","add","(r)",null,null,"La biblioteca guarda la revista.","b · r (2.2)")]}
+);
 const PATS={"Patrón · Recorrer":{id:"rec",msg:"2"},"Patrón · Recorrer y filtrar":{id:"filtro",msg:"2"},"Patrón · Obtener por un intermediario":{id:"interm",msg:"2"},"Patrón · Total en cascada":{id:"cascada",msg:"2"},"Patrón · Crear y registrar":{id:"crear",msg:"3"},"Patrón · Condición con un dato previo":{id:"cond",msg:"3"},"Patrón · Id único":{id:"id",msg:"2"},"Patrón · Recorrer y eliminar":{id:"elim",msg:"2"}},PDEP={filtro:["rec","cond"],cascada:["rec"],elim:["rec"]};
 EXAM.forEach(setGoals);
 /* Dominio de cada examen = las operaciones de las clases que usa el ejercicio (como en la letra), sin decir cuál va en cada línea. */

@@ -34,6 +34,7 @@
   const hoy=top.find(x=>/Hoy/.test(x.textContent)&&x.querySelector(".pb")&&x.querySelector(".cnt"));
   const rest=top.filter(x=>x!==hoy);if(rest.length)R.insertBefore(fold("⚙ Temas y progreso",rest,OP.temas,"temas"),card);
   const c=SW.c,sn=card.querySelector(":scope>.sn"),qt=card.querySelector(":scope>.qt");
+  if(c.p4n&&sn&&qt)return nueva(c,card,sn,qt);
   if(!cor(c)||!sn||!qt)return;
   const b=SW.bs||{},show=document.createElement("div");show.className="cctx";
   const add=(h,x)=>{const d=document.createElement("div");d.innerHTML=h;if(x)d.className=x;show.appendChild(d)};
@@ -50,9 +51,28 @@
   bot.sort((x,y)=>"tns,tsh,tmk".indexOf(x.dataset.w)-"tns,tsh,tmk".indexOf(y.dataset.w)).forEach(x=>{x.textContent=NM[x.dataset.w];x.removeAttribute("style");row.appendChild(x)});
   if(bot.length)card.insertBefore(row,nt);
   const f=fold("Letra y diagrama",(teo?[teo]:[]).concat([sn],mv),OP.letra,"letra");card.insertBefore(f,nt||null)}
+ /* botones de abajo en una sola fila */
+ const botones=card=>{const bot=[...card.querySelectorAll(':scope>[data-w="tns"],:scope>[data-w="tsh"],:scope>[data-w="tmk"]')],nt=card.querySelector(":scope>.nt"),row=document.createElement("div");row.className="cbot";
+  const mk=/✓/.test((bot.find(x=>x.dataset.w=="tmk")||{}).textContent||""),NM={tns:"No sé",tsh:"Ver",tmk:mk?"★ Marcada":"☆ Marcar"};
+  bot.sort((x,y)=>"tns,tsh,tmk".indexOf(x.dataset.w)-"tns,tsh,tmk".indexOf(y.dataset.w)).forEach(x=>{x.textContent=NM[x.dataset.w];x.removeAttribute("style");row.appendChild(x)});if(bot.length)card.insertBefore(row,nt)};
+ /* TARJETAS GENERADAS (p4motor.js): contexto de 1 a 3 líneas, la pregunta, el dibujo o la línea que se arma y las opciones. Sin letra ni plegados.
+    Al terminar se muestra la regla en una línea y se sigue con «Continuar» (nunca sola). */
+ function nueva(c,card,sn,qt){const b=SW.bs||{},q=((S2.q4||{}).c||{})[c.id],lb=card.querySelector(":scope>.lbl");
+  if(lb)lb.innerHTML=`<b class="sj">${esc(c.sub)}</b> · ${q?"📦 caja "+Math.max(0,q.b):"🆕 nueva"}`;
+  const teo=card.querySelector("#teob");if(teo)teo.remove();const glo=card.querySelector("#glo");if(glo)glo.remove();
+  if(c.msj){const L=c.ctx.split("\n"),op=c.dg.cur.op,show=document.createElement("div");show.className="cctx";
+   show.innerHTML=L.map(l=>`<div>${esc(l)}</div>`).join("")+(c.ya.length?`<div class="mut">Ya está:<div class="cmsg">${c.ya.map(esc).join("<br>")}</div></div>`:"")+(/^(find|next|create|add|remove|destroy|getInstance)$/.test(op)?"":`<div class="mut">La operación se llama <b>${esc(op)}</b></div>`);
+   for(let x=sn.nextElementSibling;x&&x!==qt;){const y=x.nextElementSibling;x.remove();x=y}sn.replaceWith(show);qt.remove()}
+  else{sn.className="cctx";if(c.mo){card.classList.add("cmo");const p=card.querySelector(":scope>.bpl");if(p)p.remove();const v=card.querySelector('[data-w="tsh"]');if(v)v.remove()}}
+  const fe=card.querySelector(":scope>.fb.no");if(fe){fe.querySelectorAll(":scope>.th,:scope>details,:scope>.mut").forEach(x=>x.remove())}
+  if(b.done){clearTimeout(STM);const f=card.querySelector(":scope>.fb.ok")||[...card.querySelectorAll(":scope>.fb.no")].pop(),ok=c.mo?`<div class="cmsg" style="margin-top:4px">✓ ${esc(c.ins.ok)}</div>`:"";
+   if(f)f.innerHTML=`<b>${b.e?"Vuelve en un rato":"¡Bien!"}</b>${ok}${c.ok4?`<div style="margin-top:4px">${esc(c.ok4)}</div>`:""}`;
+   [...card.querySelectorAll(":scope>.fb.no")].slice(0,-1).forEach(x=>x.remove());
+   if(!card.querySelector(':scope>[data-w="go"]')&&f)f.insertAdjacentHTML("afterend",'<button class="btn pri big" data-w="go">Continuar</button>')}
+  botones(card)}
  const s=document.createElement("style");s.textContent=`.cfold{margin:6px 0;font-size:14px}.cfold>summary{cursor:pointer;color:var(--mut,#667);padding:4px 0}
 .cctx{font-size:15px;line-height:1.4;margin:6px 0 8px}.cctx>div{margin:3px 0}.cmsg{font-family:var(--m);font-size:13px;overflow-wrap:anywhere}
 .cbot{display:flex;gap:8px;margin-top:8px}.cbot .btn{flex:1;margin:0;padding:8px 4px;font-size:14px}
-#swc .bank{gap:6px;margin-top:8px}#swc .bank .tile{padding:6px 9px;margin:0;font-size:13px}#swc .bpl{padding:6px;margin:6px 0}#swc .bpl .chip{padding:4px 8px;font-size:12px}#swc .bpl .chip.sel .mut{color:#fff}#swc>.lbl{margin-bottom:2px}#swc{padding:10px 12px;margin-top:6px}#swc .bpl .row{gap:3px!important}`;document.head.appendChild(s);
+#swc .bank{gap:6px;margin-top:8px}#swc .bank .tile{padding:6px 9px;margin:0;font-size:13px}#swc .bpl{padding:6px;margin:6px 0}#swc .bpl .chip{padding:4px 8px;font-size:12px}#swc .bpl .chip.sel .mut{color:#fff}#swc>.lbl{margin-bottom:2px}#swc{padding:10px 12px;margin-top:6px}#swc .bpl .row{gap:3px!important}`;document.head.appendChild(s);s.textContent+=`.cmo .bank{display:grid!important;grid-template-columns:1fr;gap:8px!important}.cmo .bank .tile{text-align:left;padding:11px 12px!important;font-size:14px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.cctx .lt{font-size:15px;margin:3px 0}.cpp{font-family:var(--m);font-size:12.5px;line-height:1.5;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#swc .umq.umc{padding:0 5px}`;
  window.CORTA={cor,G};
 })();

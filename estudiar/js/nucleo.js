@@ -190,14 +190,14 @@ const tema=c=>c.tm?c.tm:c.s=="lg"?"lg3":/ · DCD/.test(c.g)?"dcd":/ · DSS|^Parc
    tarjetas de los temas marcados (S2.selT, se guarda; sin guardar = todos). SF queda solo para el modo: "all" (temas marcados), "lin" (líneas
    sueltas), "err" (mis errores, también dentro de los temas marcados). Oído es un casillero más: con otros temas se intercala una tarjeta de oído
    cada OI_CADA; solo Oído = solo tarjetas de oído (musica.js). Tocar un filtro nunca dispara una de oído (SWNOOI). Siempre queda al menos uno. */
-const TEMAS=[["Prog4",[["com","Comunicación (2a)"]/* 16/12: 1a, 1b, 2b y P3 se retiraron (js/corta.js); cada uno vuelve acá cuando tenga tarjetas nuevas */]],
+const TEMAS=[["Prog4",[["com","Comunicación (2a)"],["md","Modelo de dominio (1a)"],["dss","DSS (1b)"],["dcd","DCD (2b)"],["p3","C++ y patrones (3)"]/* 16/12: contenido nuevo en js/p4motor.js */]],
  ["Lógica",[["lg1","Inducción"],["lg2","Semántica"],["lg3","Deducción"],["lg4","Modelos y consistencia"],["lg5","Tableaux"]]],["Oído",[["oi","Tarjetas de oído"]]]],
  TEMK=TEMAS.flatMap(g=>g[1].map(x=>x[0]));
 const swSel=k=>{const L=S2&&S2.selT;return!Array.isArray(L)||L.includes(k)};window.swSel=swSel;
 /* 16/12: al pasar la meta a Prog4 se deja marcado UNA sola vez el tema de la meta (Comunicación); después manda lo que Luca marque. S2.selV = cuál de
    estos cambios ya se aplicó en este progreso. */
 /* además, si lo marcado son solo temas retirados, se marca Comunicación */
-const swSelMeta=()=>{if(S2&&Array.isArray(S2.selT)&&!S2.selT.some(k=>TEMK.includes(k))){S2.selT=["com"];SV2()}if(!S2||S2.selV==1)return;S2.selV=1;S2.selT=["com"];SV2()};
+const swSelMeta=()=>{if(S2&&Array.isArray(S2.selT)&&!S2.selT.some(k=>TEMK.includes(k))){S2.selT=["com","md","dss","dcd","p3"];SV2()}if(!S2||S2.selV==2)return;S2.selV=2;S2.selT=["com","md","dss","dcd","p3"];/* 2: 16/12 noche, los cinco temas de Prog4 */SV2()};
 const swSelSet=(ks,on)=>{let L=Array.isArray(S2.selT)?S2.selT.slice():TEMK.slice();ks.forEach(k=>{L=L.filter(x=>x!=k);if(on)L.push(k)});if(!L.length)return false;S2.selT=L;SV2();return true};
 window.swFiltHTML=()=>`<div style="margin-top:8px">${TEMAS.map(([gn,L])=>`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center"><span class="lbl" style="margin:0 4px 0 0">${gn}</span>${L.map(([k,t])=>{const on=swSel(k);return`<button class="btn chip${on?" sel":""}" data-w="st" data-v="${k}" role="checkbox" aria-checked="${on}">${on?"☑":"☐"} ${t}</button>`}).join("")}${L.length>1?`<button class="btn ghost" style="margin:0;padding:2px 8px;font-size:13px" data-w="sg" data-v="${L.map(x=>x[0]).join(",")}">${L.every(x=>swSel(x[0]))?"ninguno":"todos"}</button>`:""}</div>`).join("")}
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[["all","Temas marcados"],["lin","Líneas sueltas"],["err","Mis errores ("+swPend().size+")"]].map(([k,t])=>`<button class="btn chip${SF==k?" sel":""}" data-w="sf" data-v="${k}">${t}</button>`).join("")}</div></div>`;/* también la usa la tarjeta de oído (musica.js) */
@@ -416,7 +416,7 @@ const DYK=()=>new Date().toLocaleDateString("en-CA");
 const cpCount=(cp,ok)=>{const C=E1.cp||(E1.cp={}),v=C[cp]||(C[cp]=[0,0]);v[1]++;if(ok)v[0]++;
  const D=E1.cpd||(E1.cpd={}),x=D[DYK()]||(D[DYK()]={}),w=x[cp]||(x[cp]=[0,0]);w[1]++;if(ok)w[0]++};
 function crRec(c,clean,ms){const D=E1.crd||(E1.crd={}),x=D[DYK()]||(D[DYK()]={});x[c.id]=[clean?1:0,Math.min(300,Math.round(Math.max(0,ms||0)/1000))+((x[c.id]||[])[1]||0)];SVE()}/* 30/11 noche: los segundos se SUMAN si la tarjeta se hace dos veces el mismo día (tope 300 s por vez) */
-function bldWhy(e,t){const x=t.t,r=e.t;
+function bldWhy(e,t){const x=t.t,r=e.t;if(t.why&&!e.sl&&!e.fr)return t.why+(e.w?" "+e.w:"");/* 16/12: mensajes generados (p4motor.js): cada ficha equivocada trae su porqué */
  /* 30/11 (Luca: «cuando puse x en lugar de c, la corrección fue "c", en vez de por qué es c y cómo recordarlo»). En los casilleros, el error muestra
     por qué no va lo elegido Y por qué va lo correcto (su razón, e.w), como pide el skill: la regla, por qué no va y qué correspondía. */
  if(e.sl)return t.sl&&t.sl!=e.sl?"Todavía no: ahora va "+e.sn+".":(t.why||"No es eso.")+(e.w?" Va «"+e.t+"»: "+e.w:"");
@@ -468,7 +468,7 @@ let MTCEL=0;
    terminan en la tanda del día de Principal o respondiendo las dos preguntas en la pestaña Arranques (arranques.js marca S2.cf igual que las flashcards);
    (2) LGFUERA (logica-examen.js) saca de la meta lo que no es de examen o Luca ya domina. Para devolver algo a la meta se toca LGFUERA, no esto. */
 const mtCards=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com"),fuera=c=>(typeof LGFUERA=="function"&&LGFUERA(c))||(typeof LGENMETA=="function"&&!LGENMETA(c));return SWC.filter(c=>(!c.hid||c.arr)&&(!c.ln||c.pk)&&!bas(c)&&!fuera(c)).concat(typeof flCards=="function"?flCards():[])};/* los miembros de un paquete llevan ln y pk: cuentan. 29/11 (Luca: «que las flashcards cuenten para la racha y la meta»): se suman las flashcards (flash.js), que cuentan como terminadas al elegir «Fácil» (S2.cf["fl:id"]) */
-const mtFinC=c=>{if((S2.cf||{})[c.id]||(S2.kok||{})[c.id])return true;const B=BST(),own=c.pk||c,st=B[own.id]||(own.then&&B[own.then.id]);
+const mtFinC=c=>{if(c.p4n)return!!(((S2.q4||{}).c||{})[c.id]||{}).ok;/* 16/12: generadas de Prog4: aprendida = salió alguna vez sin errores (p4motor.js) */if((S2.cf||{})[c.id]||(S2.kok||{})[c.id])return true;const B=BST(),own=c.pk||c,st=B[own.id]||(own.then&&B[own.then.id]);
  if(c.steps.every((_,i)=>swBox(c,i)>0))return!!(S2.seen||{})[c.id];return!!st&&!!(S2.seen||{})[c.id]&&c.steps.every((_,i)=>(c.id+":"+i) in S2.box)};
 const pcCardsOf=c=>{const r=[c].concat(c.pack||[]);let t=c.then;while(t&&!r.includes(t)){r.push(t);t=t.then}return r};
 const mtFin=c=>{const B=BST();if(B[c.id]||(c.then&&B[c.then.id]))return true;return!!(S2.seen||{})[c.id]&&c.steps.every((_,i)=>swBox(c,i)>0)};
@@ -511,9 +511,9 @@ function mtHoy(){if(SWM!=3)return null;const t=TD(),M=S2.mt||(S2.mt={rd:{}}),FD=
  let k=0,d=M.rd[t]?t:dAdd(t,-1);while(M.rd[d]){k++;d=dAdd(d,-1)}
  /* 6/12 (Luca: «ajustar la meta por neurociencia»): tiempo estimado de la meta de hoy con sus tiempos MEDIDOS (MTSEG; actualizar con
    diagnostico.py) + 20 % de repasos por errores. Tope razonable: MTTOPE = 2,5 h de práctica activa por día; si la meta lo pasa, se avisa. */
- const R=LM.filter(c=>!FD[c.id]),sg=c=>c.dg?MTSEG.msj:c.jus?MTSEG.jus:c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
+ const R=LM.filter(c=>!FD[c.id]),sg=c=>c.p4n&&!c.msj?MTSEG.p4:c.dg?MTSEG.msj:c.jus?MTSEG.jus:c.arr?MTSEG.arr:/^Flashcards/.test(c.g)?MTSEG.fl:MTSEG.otra,avg=R.length?R.reduce((a,c)=>a+sg(c),0)/R.length:0,min=Math.round(goal*avg*1.2/60);
  return{done,goal,ok:!!M.rd[t],stk:k,fin,tot,dl,min}}
-const MTSEG={arr:74,jus:35/* estimado: una sola pregunta; medir con diagnostico.py */,fl:34,otra:155,msj:60/* mensaje con fichas: estimado; medir con diagnostico.py */},MTTOPE=150;
+const MTSEG={arr:74,jus:35/* estimado: una sola pregunta; medir con diagnostico.py */,fl:34,otra:155,p4:25/* MO o fichas cortas de Prog4: estimado */,msj:60/* mensaje con fichas: estimado; medir con diagnostico.py */},MTTOPE=150;
 /* 26/11: la meta y los contadores «Hoy»/«Total» cuentan solo Lógica (c.s=="lg"); esta línea muestra Prog4 aparte, sin meta. */
 /* 16/12: al revés que antes: la meta es de Prog4 y esta línea muestra Lógica aparte, sin meta. */
 function lgBar(bar){const FD=(S2.mt||{}).fd||{},L=mtCards().filter(c=>c.s=="lg");if(!L.length)return"";const fin=L.filter(c=>FD[c.id]).length;
@@ -524,7 +524,7 @@ function mtBar(){const m=mtHoy();if(!m)return"";const bar=(x,n)=>`<div class="pb
  if(MTCEL){MTCEL=0;setTimeout(()=>{const x=document.createElement("div");x.className="card";x.style.cssText="position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:60;text-align:center;font-size:18px;box-shadow:0 4px 20px rgba(0,0,0,.3)";x.innerHTML=`🔥 <b>¡Meta de hoy cumplida!</b><br>Racha: ${m.stk} ${m.stk==1?"día":"días"}`;document.body.appendChild(x);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(_){}setTimeout(()=>x.remove(),3500)},50)}
  return`<div class="row" style="margin-top:8px;gap:10px"><b title="Racha: días seguidos cumpliendo la meta" style="font-size:20px;white-space:nowrap;${m.ok?"":"filter:grayscale(1);opacity:.55"}">🔥 ${m.stk}</b><span class="mut" style="width:42px">Hoy</span>${bar(m.done,m.goal)}<b class="cnt" style="white-space:nowrap">${m.done}/${m.goal}</b></div>`+
  `<div class="row" style="margin-top:4px;gap:10px"><span style="width:${String(m.stk).length*11+30}px"></span><span class="mut" style="width:42px">Prog4</span>${bar(m.fin,m.tot)}<b class="cnt" style="white-space:nowrap">${m.fin}/${m.tot}</b></div>`+
- lgBar(bar)+`<div class="mut" style="font-size:12px;margin-top:2px">${m.ok?"Meta de hoy cumplida ✓ (podés seguir sin tope)":m.stk?"Racha en riesgo: cumplí la meta antes de medianoche":"Cumplí la meta de hoy para arrancar la racha"} · faltan ${m.tot-m.fin} sin terminar ÷ ${m.dl} ${m.dl==1?"día":"días"} hasta el ${+META_FIN.slice(8)-1}/${+META_FIN.slice(5,7)} (Prog4, mensajes de comunicación) = ${m.goal} por día ≈ ${m.min>=60?Math.floor(m.min/60)+" h "+(m.min%60)+" min":m.min+" min"}${m.min>MTTOPE?` <b style="color:var(--bad)">· ⚠ más que el tope razonable de ${MTTOPE/60} h: a este ritmo el plazo no cierra</b>`:""}</div>`}
+ lgBar(bar)+`<div class="mut" style="font-size:12px;margin-top:2px">${m.ok?"Meta de hoy cumplida ✓ (podés seguir sin tope)":m.stk?"Racha en riesgo: cumplí la meta antes de medianoche":"Cumplí la meta de hoy para arrancar la racha"} · faltan ${m.tot-m.fin} sin terminar ÷ ${m.dl} ${m.dl==1?"día":"días"} hasta el ${+META_FIN.slice(8)-1}/${+META_FIN.slice(5,7)} (Prog4) = ${m.goal} por día ≈ ${m.min>=60?Math.floor(m.min/60)+" h "+(m.min%60)+" min":m.min+" min"}${m.min>MTTOPE?` <b style="color:var(--bad)">· ⚠ más que el tope razonable de ${MTTOPE/60} h: a este ritmo el plazo no cierra</b>`:""}</div>`}
 function swDraw(){const u=SW,c=u.c,lv=Math.floor(S2.ok/25)+1,pr=S2.ok%25;
  if(c.arr&&TAB==3&&typeof amPrincipal=="function"&&amPrincipal(c))return;/* 6/12: las decisiones se juegan en múltiple opción también en Principal (arranques.js) */
  let h=`<div class="s-${c.s}">${TAB==7?`<div class="lbl" style="margin-bottom:6px"><b>Básico</b> · teoría en tarjetas binarias</div>`:""}<div class="row"><b class="sj">Nivel ${lv}</b><div class="pb"><i style="width:${pr/25*100}%"></i></div><span class="mut cnt">${pr}/25</span></div>`+

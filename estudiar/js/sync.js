@@ -26,6 +26,8 @@
   r.kok=U(a.kok,b.kok);r.cf=U(a.cf,b.cf);/* tarjetas terminadas: se unen */r.bqok=U(a.bqok,b.bqok);["xp","n","ok","best"].forEach(k=>r[k]=mx(a[k],b[k]));r.idv=mx(a.idv,b.idv)||undefined;
   if(a.mt||b.mt){const A=a.mt||{},B=b.mt||{},fd={};new Set([...Object.keys(A.fd||{}),...Object.keys(B.fd||{})]).forEach(i=>{const x=(A.fd||{})[i],y=(B.fd||{})[i];fd[i]=x&&y?(x<y?x:y):(x||y)});
    r.mt=Object.assign({},n.mt||{},{rd:U(A.rd,B.rd),fd,v:mx(A.v,B.v)})}
+  /* 16/12: cajas de Prog4 (p4motor.js): por tarjeta gana la respuesta más reciente */
+  if(a.q4||b.q4){const A=a.q4||{c:{}},B=b.q4||{c:{}},c={};new Set([...Object.keys(A.c||{}),...Object.keys(B.c||{})]).forEach(i=>{const x=(A.c||{})[i],y=(B.c||{})[i];c[i]=x&&y?((x.t||0)>=(y.t||0)?x:y):(x||y)});r.q4={n:mx(A.n,B.n),c}}
   return r}
  function mErr(a,b,ta,tb){const n=ta>=tb?a:b,r=Object.assign({},b,a,n),key=e=>e.t+"|"+e.w+"|"+e.g+"|"+(e.q||"").slice(0,80),M=new Map();
   const NK=new Map((n.log||[]).map(e=>[key(e),e]));
