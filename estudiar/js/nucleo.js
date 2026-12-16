@@ -190,13 +190,14 @@ const tema=c=>c.tm?c.tm:c.s=="lg"?"lg3":/ · DCD/.test(c.g)?"dcd":/ · DSS|^Parc
    tarjetas de los temas marcados (S2.selT, se guarda; sin guardar = todos). SF queda solo para el modo: "all" (temas marcados), "lin" (líneas
    sueltas), "err" (mis errores, también dentro de los temas marcados). Oído es un casillero más: con otros temas se intercala una tarjeta de oído
    cada OI_CADA; solo Oído = solo tarjetas de oído (musica.js). Tocar un filtro nunca dispara una de oído (SWNOOI). Siempre queda al menos uno. */
-const TEMAS=[["Prog4",[["md","Modelo de dominio (1a)"],["dss","Secuencia · DSS (1b)"],["com","Comunicación (2a)"],["dcd","DCD (2b)"],["p3","Código C++ (P3)"]]],
+const TEMAS=[["Prog4",[["com","Comunicación (2a)"]/* 16/12: 1a, 1b, 2b y P3 se retiraron (js/corta.js); cada uno vuelve acá cuando tenga tarjetas nuevas */]],
  ["Lógica",[["lg1","Inducción"],["lg2","Semántica"],["lg3","Deducción"],["lg4","Modelos y consistencia"],["lg5","Tableaux"]]],["Oído",[["oi","Tarjetas de oído"]]]],
  TEMK=TEMAS.flatMap(g=>g[1].map(x=>x[0]));
 const swSel=k=>{const L=S2&&S2.selT;return!Array.isArray(L)||L.includes(k)};window.swSel=swSel;
 /* 16/12: al pasar la meta a Prog4 se deja marcado UNA sola vez el tema de la meta (Comunicación); después manda lo que Luca marque. S2.selV = cuál de
    estos cambios ya se aplicó en este progreso. */
-const swSelMeta=()=>{if(!S2||S2.selV==1)return;S2.selV=1;S2.selT=["com"];SV2()};
+/* además, si lo marcado son solo temas retirados, se marca Comunicación */
+const swSelMeta=()=>{if(S2&&Array.isArray(S2.selT)&&!S2.selT.some(k=>TEMK.includes(k))){S2.selT=["com"];SV2()}if(!S2||S2.selV==1)return;S2.selV=1;S2.selT=["com"];SV2()};
 const swSelSet=(ks,on)=>{let L=Array.isArray(S2.selT)?S2.selT.slice():TEMK.slice();ks.forEach(k=>{L=L.filter(x=>x!=k);if(on)L.push(k)});if(!L.length)return false;S2.selT=L;SV2();return true};
 window.swFiltHTML=()=>`<div style="margin-top:8px">${TEMAS.map(([gn,L])=>`<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center"><span class="lbl" style="margin:0 4px 0 0">${gn}</span>${L.map(([k,t])=>{const on=swSel(k);return`<button class="btn chip${on?" sel":""}" data-w="st" data-v="${k}" role="checkbox" aria-checked="${on}">${on?"☑":"☐"} ${t}</button>`}).join("")}${L.length>1?`<button class="btn ghost" style="margin:0;padding:2px 8px;font-size:13px" data-w="sg" data-v="${L.map(x=>x[0]).join(",")}">${L.every(x=>swSel(x[0]))?"ninguno":"todos"}</button>`:""}</div>`).join("")}
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${[["all","Temas marcados"],["lin","Líneas sueltas"],["err","Mis errores ("+swPend().size+")"]].map(([k,t])=>`<button class="btn chip${SF==k?" sel":""}" data-w="sf" data-v="${k}">${t}</button>`).join("")}</div></div>`;/* también la usa la tarjeta de oído (musica.js) */
@@ -454,7 +455,7 @@ function swTeo(c,s){const T=(window.THT||[]).filter(x=>x.s==c.s),q=s.q+" "+s.a,o
      entran solas en la meta. Plan: doc del proyecto decisiones/prog4-rehacer-desde-cero.md.
    - META_FIN = primer día SIN tarjetas nuevas: se terminan el 29/1 y queda una semana de repaso antes del examen.
    - Lógica queda a la vista sin meta (lgBar). */
-const mtMeta=c=>c.s=="p4"&&(!!c.p4n||!!(c.dg&&c.bld));
+const mtMeta=c=>c.s=="p4"&&!c.hid&&(!!c.p4n||!!(c.dg&&c.bld));
 const META_FIN="2027-01-30";/* 6/12 (Luca aceptó): el último día de tarjetas pasa del 8/12 al 9/12 (inclusive) para no pasar de 2,5 h por día; exámenes en papel del 10 al 15. *//* 30/11, pedido de Luca: el examen de Lógica pasó al 16/12 y quiere terminar TODAS las tarjetas una semana antes, para hacer exámenes viejos en papel la última semana → plazo 9/12 (se cuentan los días de hoy al 8/12 inclusive). *//* 26/11, pedido de Luca: «no voy a dar P4 en este período; la meta diaria solo con las de Lógica» → plazo = día antes del examen de Lógica (4/12). P4 se sigue estudiando para febrero: se ve aparte, sin meta. *//* plazo (19/11, pedido de Luca: al 30 de noviembre; exámenes: Lógica 4/12, Prog4 5/12); cambiar acá para mover el plazo */
 const mtBlq=()=>{const bas=c=>!!c.arch||(c.s=="p4"&&!c.bld&&!c.dg&&area(c)=="com");return SWC.filter(c=>!c.pk&&!c.hid&&!c.ln&&!bas(c))};
 const dAdd=(t,n)=>{const d=new Date(t+"T12:00:00");d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
