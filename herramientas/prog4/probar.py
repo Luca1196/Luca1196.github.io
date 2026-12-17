@@ -23,6 +23,16 @@ with sync_playwright() as p:
     g.route("**/*",lambda r:r.continue_() if r.request.url.startswith(B) else r.abort());g.goto(B+"prog4/index.html")
     if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"));g.evaluate("siguiente()")
     n=g.evaluate("PAT.length");print("patrones",n)
+    if n and not a.muestra:
+        k=g.evaluate("""()=>{const f=[],X=Object.values(ARBOL).flatMap(t=>t.flatMap(q=>q[1]));X.forEach(c=>{if(!PID[c[3]])f.push('camino sin tarjeta '+c[3]);if(c[2]!='*'&&c[2]&&c[2].split(' ').some(e=>!PRUEBAS[e]))f.push('prueba rara '+c[0])});
+         PAT.forEach(p=>{if(p.tipo=='camino'&&!X.some(c=>c[3]==p.id))f.push('no está en el árbol de decisiones '+p.id);if(!ES_EX(p)&&!NOMBRE[p.id])f.push('sin nombre '+p.id);p.usa.forEach(u=>{if(!PID[u])f.push('previa inexistente '+p.id)})});
+         const ok=new Set();for(let c=1;c;){c=0;PAT.forEach(p=>{if(!ok.has(p.id)&&p.usa.every(u=>ok.has(u))){ok.add(p.id);c=1}})}PAT.forEach(p=>{if(!ok.has(p.id))f.push('bloqueada para siempre '+p.id)});
+         const t0=performance.now(),cr=Object.keys(TEMAS).flatMap(t=>tramos(t).map(([n,re])=>[t+' '+n,plano(t,re).k])).map(([t,k])=>{return t+': '+k.x+' cruces, '+k.tapa+' tapados'});return{f,cr,ms:Math.round(performance.now()-t0),caminos:X.length}}""")
+        print("árboles",k)
+        for v in("progreso","decisiones"):
+            g.click(f"nav [data-v={v}]");w=g.evaluate("document.documentElement.scrollWidth");print(v,"ancho",w);er+=["desborda "+v]*(w>390)
+            if a.captura:g.screenshot(path=f"{a.captura}/{v}.png",full_page=True)
+        g.click("nav [data-v=tarjeta]");er+=k["f"]
     if n:
         if a.captura:
             for i in range(min(n,8)):g.evaluate("i=>abrir(PAT[i],5)",i);g.screenshot(path=f"{a.captura}/t{i}.png")

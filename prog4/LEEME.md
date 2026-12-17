@@ -8,6 +8,8 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 | `js/cola.js` | Cajas, meta, racha y qué tarjeta sale |
 | `js/dibujo.js` | Mensaje de comunicación, clases, DSS, código |
 | `js/tarjeta.js` | Cómo se ve y se responde una tarjeta |
+| `js/arboles.js` | Las tres secciones (Practicar, Árbol de progreso, Árbol de decisiones) y el dibujo de los dos árboles |
+| `patrones/arbol.js` | El árbol de decisiones (condición → método → tarjeta) y el nombre corto de cada tarjeta. Un patrón nuevo lleva su nombre; si es de tipo «camino», también su rama |
 | `js/sync.js` | Rama `datos`, archivo `prog4.json` |
 | `patrones/<tema>.js` | Las tarjetas (330). Cada patrón declara qué decide, qué varía, sus trampas y de dónde sale |
 
