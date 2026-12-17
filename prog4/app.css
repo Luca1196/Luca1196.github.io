@@ -1,0 +1,23 @@
+:root{--fg:#16181d;--bg:#f3f5f9;--card:#fff;--mut:#5c6675;--li:#d8dee8;--ac:#2456c7;--ok:#17803d;--okb:#e2f3e8;--no:#b3261e;--nob:#fbe6e4;--dato:#ffe58a;--m:ui-monospace,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--fg:#e8ebf1;--bg:#111419;--card:#1b2028;--mut:#9aa5b5;--li:#333b47;--ac:#7da2ff;--ok:#6fd08f;--okb:#173323;--no:#ff9a92;--nob:#3b1d1b;--dato:#6b5600}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:10px 14px 24px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--li);border-bottom-width:3px;border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer}
+button:disabled{opacity:.35}button:focus-visible{outline:3px solid var(--ac)}
+header{display:flex;align-items:center;gap:10px}#meta{flex:1;color:var(--mut);font-size:14px}#act{padding:4px 12px;min-height:36px}
+#prog{margin:6px 0 8px;font-size:14px;color:var(--mut)}#prog summary{cursor:pointer;padding:4px 0}
+.tema{margin:3px 4px 3px 0;padding:6px 10px;min-height:36px}.tema.si{background:var(--ac);color:#fff}
+main{background:var(--card);border:1px solid var(--li);border-radius:14px;padding:12px}
+.rot{font-size:12.5px;color:var(--mut)}.rot b{color:var(--ac)}.ctx p{margin:4px 0}.preg{font-size:18px;font-weight:700;margin:8px 0}
+mark{background:var(--dato);color:inherit;border-radius:3px;padding:0 2px}
+.ops{display:grid;gap:8px}.ops button{text-align:left;overflow-wrap:anywhere}.ops .bien{border-color:var(--ok);background:var(--okb)}.ops .mal{border-color:var(--no);background:var(--nob)}
+.hoja{border:1.5px dashed var(--li);border-radius:10px;padding:8px;margin:6px 0;font:14px/2 var(--m);overflow-x:auto}
+.banco{display:flex;flex-wrap:wrap;gap:7px}.banco button{font:14px var(--m);padding:8px 10px}
+.hu{display:inline-block;border:1.5px dashed var(--mut);border-radius:8px;padding:0 7px;min-height:0;background:none;font:13px/1.8 var(--m);color:var(--mut)}.hu.sel{background:var(--fg);color:var(--card);border-style:solid}.hu.ya{border:0;color:var(--ac);font-weight:700;padding:0 2px;font-size:14px}
+.av{border-radius:10px;padding:9px 11px;margin:8px 0}.av.ok{background:var(--okb)}.av.no{background:var(--nob)}.av.ne{background:var(--bg)}.av p{margin:3px 0}
+.pie{display:flex;gap:8px;margin-top:10px}.pie button{flex:1;font-size:14px}.pri{width:100%;background:var(--ac);color:#fff;font-weight:700;margin-top:6px}
+pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}textarea{width:100%;min-height:54px;font:inherit;background:var(--bg);color:inherit;border:1px solid var(--li);border-radius:8px;padding:6px}
+/* UML y DSS (copiado de estudiar/js/examen.js) */
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.cl{border:1.5px solid var(--fg);min-width:110px;font:13px/1.7 var(--m);background:var(--card)}.cl .h{padding:2px 8px;text-align:center;border-bottom:1.5px solid var(--fg);font-weight:700}.cl .h i{display:block;font:11px/1.5 var(--m)}.cl .a{padding:2px 8px;min-height:1.2em}.cl .a+.a{border-top:1.5px solid var(--fg)}
+.gen{display:inline-flex;flex-direction:column;align-items:center}.gen .tri{line-height:1}.gen .hijos{display:flex;gap:8px;border-top:1.5px solid var(--fg);padding-top:6px}
+.aso{display:flex;align-items:center;gap:4px;margin:6px 0}.aso .ln{flex:1;min-width:34px;border-top:1.5px solid var(--fg)}.aso.dep .ln{border-top-style:dashed}
+.dss{padding:0 8px}.dss .vida{display:flex;justify-content:space-between}.dss .vida span{border:1.5px solid var(--fg);padding:0 8px}.dss .cpo{margin:0 34px;border:dashed var(--fg);border-width:0 1px;padding:4px 0}.dss .ms{text-align:center;border-bottom:1.5px solid var(--fg);margin:6px 0}.dss .nota{display:block;width:max-content;max-width:90%;margin:2px 0 2px auto;border:1px solid var(--fg);padding:0 6px;font-size:12px}.dss .fr{border:1.5px solid var(--fg);margin:6px -14px;padding:2px 14px 6px}.dss .fr>b{border:solid var(--fg);border-width:0 1.5px 1.5px 0;margin-left:-14px;padding:0 8px}.dss .sep{border-top:1.5px dashed var(--fg);margin:6px -14px;padding:2px 14px}

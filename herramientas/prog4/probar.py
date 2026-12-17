@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Prueba /prog4 en un Chrome de 390 × 844. Necesita: pip install playwright.
+   python3 herramientas/prog4/probar.py            → con los patrones publicados
+   python3 herramientas/prog4/probar.py --muestra  → con los de muestra.js (prueba el motor)
+   --mazo salida.jsonl exporta 200 instancias por patrón para scripts/controlar.py del skill. --captura carpeta guarda imágenes."""
+import argparse,functools,http.server,json,pathlib,shutil,sys,threading
+from playwright.sync_api import sync_playwright
+R=pathlib.Path(__file__).resolve().parents[2];a=argparse.ArgumentParser();a.add_argument("--muestra",action="store_true");a.add_argument("--mazo");a.add_argument("--captura");a=a.parse_args()
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*_):pass
+S=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(H,directory=str(R)));threading.Thread(target=S.serve_forever,daemon=True).start();B=f"http://127.0.0.1:{S.server_port}/"
+JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;k++){const p=T.p,i=T.ins,b=document.querySelector('.pie').getBoundingClientRect().bottom+scrollY;o.alto[p.id]=Math.max(o.alto[p.id]||0,Math.round(b));
+ if(!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
+ if(!i.pregunta.includes(i.dato)&&!i.contexto.some(l=>l.includes(i.dato)))o.falla.push('sin dato '+p.id);
+ if(modo=='nose')c('[data-a=nose]').click();else if(i.opciones)c(`[data-o="${i.lista.findIndex(x=>modo=='mal'?x.t!=i.correcta:x.t==i.correcta)}"]`).click();
+ else{if(modo=='mal')c(`[data-f="${i.lista.findIndex(x=>x.por)}"]`).click();/* orden al revés: no debe contar como error */
+  for(const h of i.huecos.filter(h=>h.t!=null).reverse()){const z=c(`[data-h="${h.k}"]`);z&&z.click();const j=i.lista.findIndex((x,j)=>x.t===h.t&&!T.usadas.includes(j));c(`[data-f="${j}"]`).click()}}
+ if(!T.fin)o.falla.push('no termina '+p.id);else if(T.fin.bien!=(modo=='bien'))o.falla.push(modo+' mal contado '+p.id);if(T.fin&&!c('mark'))o.falla.push('sin marca '+p.id);c('[data-a=seguir]').click()}
+ o.n=E.n;o.meta=[hechasHoy(),metaHoy(),racha()];o.cajas=Object.fromEntries(Object.entries(E.c).map(([k,v])=>[k,v.b]));return o}"""
+with sync_playwright() as p:
+    c=shutil.which("google-chrome") or shutil.which("chromium");b=p.chromium.launch(args=["--no-sandbox"],**({"executable_path":c} if c else {}));g=b.new_page(viewport={"width":390,"height":844});er=[];g.on("pageerror",lambda e:er.append(str(e)))
+    g.route("**/*",lambda r:r.continue_() if r.request.url.startswith(B) else r.abort());g.goto(B+"prog4/index.html")
+    if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"));g.evaluate("siguiente()")
+    n=g.evaluate("PAT.length");print("patrones",n)
+    if n:
+        if a.captura:
+            for i in range(min(n,8)):g.evaluate("i=>abrir(PAT[i],5)",i);g.screenshot(path=f"{a.captura}/t{i}.png")
+            g.evaluate("siguiente()")
+        x=g.evaluate(JUGAR,[max(60,n*4)]);alto=[k for k,v in x["alto"].items() if v>844];print("no entran:",alto,"· más alta",max(x["alto"].items(),key=lambda t:t[1]));print("fallas:",x["falla"][:10]);print("orden de nuevas:",x["nuevas"][:15]);print("respuestas",x["n"],"meta/hoy/racha",x["meta"],"cajas",x["cajas"])
+        f=g.evaluate("""()=>{const a=JSON.parse(JSON.stringify(E)),b=VACIO(),r=SYNC.fusionar(a,b),s=SYNC.fusionar(b,a),id=Object.keys(a.c)[0],n=JSON.parse(JSON.stringify(a));n.c[id].b=0;n.c[id].t=Date.now()+9e9;return[JSON.stringify(r.c)==JSON.stringify(a.c),JSON.stringify(s.c)==JSON.stringify(a.c),r.err.length==a.err.length,SYNC.fusionar(a,n).c[id].b==0]}""");print("fusión",f)
+        g.reload();print("progreso tras recargar:",g.evaluate("E.n")==x["n"])
+        mal=alto or x["falla"] or not all(f)
+        if a.mazo:
+            if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"))
+            L=g.evaluate("()=>PAT.flatMap(p=>Array.from({length:200},(_,s)=>{const i=instancia(p,s*7919+1);return{patron:p.id,tema:p.tema,tipo:p.tipo,contexto:i.contexto,pregunta:i.pregunta,opciones:(i.opciones||i.extra).map(o=>({t:o.t,por:o.por})),correcta:i.correcta,lado:i.lado,borde:i.borde||'',dato:i.dato,fuente:i.fuente}}))");open(a.mazo,"w").write("\n".join(json.dumps(x,ensure_ascii=False) for x in L))
+    else:mal=False;print(g.inner_text("#tarjeta"))
+    print("errores js",er);b.close();sys.exit(1 if mal or er else 0)

@@ -1,0 +1,31 @@
+/* TARJETA: dibuja una instancia y recibe la respuesta. Una pantalla, una pregunta. Nada se resuelve solo y nunca pasa sola: hay «Continuar». */
+let T=null; /* {p, ins, t0, puestas:{k:1}, usadas:[], sel, err, fin, aviso} */
+const instancia=(p,semilla)=>{const r=azar(semilla),i=p.gen(r);i.semilla=semilla;i.lista=i.opciones?(i.fijo?i.opciones:r.mez(i.opciones)):r.mez(i.huecos.filter(h=>h.t!=null).map(h=>({t:h.t})).concat(i.extra||[]));return i};
+function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,fin:null,aviso:null};dibujar()}
+/* el dato se marca al responder. Si no está en la tarjeta, a la tarjeta le falta información: se avisa en consola y lo detecta el control. */
+const conDato=l=>{const d=T.ins.dato,h=esc(l);if(!T.fin||!d)return h;const e=esc(d);return h.includes(e)?h.replace(e,`<mark>${e}</mark>`):h};
+const faltan=()=>T.ins.huecos.filter(h=>h.t!=null&&!T.puestas[h.k]);
+const hueco=k=>{const h=T.ins.huecos.find(x=>x.k==k);if(T.puestas[k])return`<span class="hu ya">${esc(h.t)}</span>`;if(T.fin)return"";const s=T.sel||faltan()[0].k;return`<button class="hu${s==k?" sel":""}" data-h="${k}">${esc(h.nombre)}</button>`};
+function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
+ const av=T.aviso?`<div class="av ${T.aviso.c}" role="status">${T.aviso.h}</div>`:"";
+ const cuerpo=i.opciones?`<div class="ops">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}>${esc(o.t)}</button>`).join("")}</div>`
+  :`<div class="hoja">${i.dibujar(hueco)}</div>${F?"":`<div class="banco">${i.lista.map((o,j)=>`<button data-f="${j}"${T.usadas.includes(j)?" disabled":""}>${esc(o.t)}</button>`).join("")}</div>`}`;
+ $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div><div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
+ ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
+ cabecera()}
+const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
+function terminar(bien,el,nose,h){T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose);T.aviso={c:bien?"ok":"no",h};dibujar()}
+function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
+function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k);
+ if(h.t===o.t){T.puestas[k]=1;T.usadas.push(j);T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}
+ /* ficha correcta de otro casillero: no es error (en el examen el orden da igual), salvo que el casillero elegido vaya vacío */
+ else if(h.t!=null&&!o.por)T.aviso={c:"ne",h:`Esa va en otro casillero. Ahora: <b>${esc(h.nombre)}</b>.`};
+ else{T.err++;T.pe=T.pe||o.t;T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va:</b> ${esc(o.por)}${h.por?" "+esc(h.por):""}`}}
+ dibujar()}
+function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null)T.puestas[h.k]=1});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
+function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">Todavía no hay tarjetas</div><p>Primero se revisa la tabla de cada tema. Comunicación es el primero.</p><p>Mientras tanto, las de antes siguen en <a href="../estudiar/">/estudiar</a>.</p>`;cabecera()}}
+$("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
+ else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();
+ else if(d.a=="marca"){const m=E.marca[T.p.id];E.marca[T.p.id]={t:Date.now(),si:m&&m.si?0:1};guardar();dibujar()}
+ else if(d.a=="nota"){const n=E.nota[T.p.id],t=document.createElement("textarea");t.value=n?n.x:"";t.placeholder="¿Qué no te cierra?";t.oninput=()=>{E.nota[T.p.id]={t:Date.now(),x:t.value,s:T.ins.semilla};guardar()};b.replaceWith(t);t.focus()}});
