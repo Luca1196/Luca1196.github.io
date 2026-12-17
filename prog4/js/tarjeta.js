@@ -14,13 +14,13 @@ function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
  ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
  cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
-function terminar(bien,el,nose,h){T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose);T.aviso={c:bien?"ok":"no",h};dibujar()}
+function terminar(bien,el,nose,h){T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph);T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
 function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k);
  if(h.t===o.t){T.puestas[k]=1;T.usadas.push(j);T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}
  /* ficha correcta de otro casillero: no es error (en el examen el orden da igual), salvo que el casillero elegido vaya vacío */
  else if(h.t!=null&&!o.por)T.aviso={c:"ne",h:`Esa va en otro casillero. Ahora: <b>${esc(h.nombre)}</b>.`};
- else{T.err++;T.pe=T.pe||o.t;T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va:</b> ${esc(o.por)}${h.por?" "+esc(h.por):""}`}}
+ else{T.err++;if(!T.pe){T.pe=o.t;T.ph=h}T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va:</b> ${esc(o.por)}${h.por?" "+esc(h.por):""}`}}
  dibujar()}
 function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null)T.puestas[h.k]=1});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
 function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}

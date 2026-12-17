@@ -29,7 +29,7 @@ with sync_playwright() as p:
          const ok=new Set();for(let c=1;c;){c=0;PAT.forEach(p=>{if(!ok.has(p.id)&&p.usa.every(u=>ok.has(u))){ok.add(p.id);c=1}})}PAT.forEach(p=>{if(!ok.has(p.id))f.push('bloqueada para siempre '+p.id)});
          const t0=performance.now(),cr=Object.keys(TEMAS).flatMap(t=>tramos(t).map(([n,re])=>[t+' '+n,plano(t,re).k])).map(([t,k])=>{return t+': '+k.x+' cruces, '+k.tapa+' tapados'});return{f,cr,ms:Math.round(performance.now()-t0),caminos:X.length}}""")
         print("árboles",k)
-        for v in("progreso","decisiones"):
+        for v in("progreso","decisiones","errores"):
             g.click(f"nav [data-v={v}]");w=g.evaluate("document.documentElement.scrollWidth");print(v,"ancho",w);er+=["desborda "+v]*(w>390)
             if a.captura:g.screenshot(path=f"{a.captura}/{v}.png",full_page=True)
         g.click("nav [data-v=tarjeta]");er+=k["f"]
@@ -39,6 +39,8 @@ with sync_playwright() as p:
             g.evaluate("siguiente()")
         x=g.evaluate(JUGAR,[max(60,n*4)]);alto=[k for k,v in x["alto"].items() if v>844];print("no entran:",alto,"· más alta",max(x["alto"].items(),key=lambda t:t[1]));print("fallas:",x["falla"][:10]);print("orden de nuevas:",x["nuevas"][:15]);print("respuestas",x["n"],"meta/hoy/racha",x["meta"],"cajas",x["cajas"])
         f=g.evaluate("""()=>{const a=JSON.parse(JSON.stringify(E)),b=VACIO(),r=SYNC.fusionar(a,b),s=SYNC.fusionar(b,a),id=Object.keys(a.c)[0],n=JSON.parse(JSON.stringify(a));n.c[id].b=0;n.c[id].t=Date.now()+9e9;return[JSON.stringify(r.c)==JSON.stringify(a.c),JSON.stringify(s.c)==JSON.stringify(a.c),r.err.length==a.err.length,SYNC.fusionar(a,n).c[id].b==0]}""");print("fusión",f)
+        z=g.evaluate("""()=>{ver('errores');HI.f='todo';HI.n=1e4;verErrores();const t=textoErrores();return{filas:document.querySelectorAll('.his').length,log:E.log.length,mal:E.log.filter(x=>x.r!=1).length,fallos:E.err.length,cubre:historial().filter(x=>x.r!=1).every(x=>x.e),ancho:document.documentElement.scrollWidth,flojas:flojas().length,conf:confusiones().length,texto:t.length,raro:/undefined|NaN|null/.test(t+document.querySelector('#errores').innerText)}}""");print("errores",z)
+        if z["filas"]!=z["log"] or z["mal"]!=z["fallos"] or not z["cubre"] or z["raro"] or z["ancho"]>390:er.append("sección Errores")
         g.reload();print("progreso tras recargar:",g.evaluate("E.n")==x["n"])
         mal=alto or x["falla"] or not all(f)
         if a.tabla:

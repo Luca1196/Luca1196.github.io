@@ -1,10 +1,10 @@
-/* SECCIONES: Practicar (la cola) · Progreso (árbol de progreso: las tarjetas con sus previas) · Decisiones (árbol de decisiones: condición → método).
+/* SECCIONES (Errores está en errores.js): Practicar (la cola) · Progreso (árbol de progreso: las tarjetas con sus previas) · Decisiones (árbol de decisiones: condición → método).
    Pedido de Luca, 17/12: «No está la sección árbol de progreso, ni el árbol de decisiones». Las aristas se calculan de `usa`; acá no se escriben. */
 const SERIE=p=>p.id.replace(/(-t\d+)?-\d+$/,""),ES_EX=p=>p.tipo=="ejercicio";
 /* fallada = la última vez salió mal. Se avisa aunque antes se haya aprendido. */
 const estado=p=>est(p)&&(est(p).b==0||!aprendida(p))?"mal":aprendida(p)?est(p).b==4?"fija":"bien":disponible(p)?"libre":"trabada";
 const SIMB={mal:"!",fija:"★",bien:"✓",libre:"",trabada:"🔒"},DICE={mal:"con errores",fija:"fija (caja 4)",bien:"aprendida",libre:"disponible",trabada:"bloqueada"};
-const nom=id=>(NOMBRE[id]||id).replace("-/","").replace("/"," ");
+const nom=id=>(NOMBRE[id]||id).replace("-/","").replace(":/",":").replace("/"," ");
 
 /* --- lugar de cada nodo: fila = después de todas sus previas, 4 por fila; dentro de la fila, el orden con menos cruces --- */
 const COL=90,FIL=86,PLANO={};
@@ -53,8 +53,8 @@ function verDecisiones(){ABIERTOS=ABIERTOS||new Set([T?T.p.tema:"2a"]);const n=x
 $("#decisiones").addEventListener("toggle",e=>{const z=e.target.dataset.z;if(z)ABIERTOS[e.target.open?"add":"delete"](z)},true);
 
 /* --- secciones --- */
-const VISTAS=["tarjeta","progreso","decisiones"],ALTURA={};let VISTA="tarjeta";
-function ver(v){ALTURA[VISTA]=scrollY;VISTA=v;VISTAS.forEach(x=>{$("#"+x).hidden=x!=v;document.querySelector(`nav [data-v=${x}]`).setAttribute("aria-current",x==v)});if(v=="progreso")verProgreso();if(v=="decisiones")verDecisiones();ficha();scrollTo(0,ALTURA[v]||0)}
+const VISTAS=["tarjeta","progreso","decisiones","errores"],ALTURA={};let VISTA="tarjeta";
+function ver(v){ALTURA[VISTA]=scrollY;VISTA=v;VISTAS.forEach(x=>{$("#"+x).hidden=x!=v;document.querySelector(`nav [data-v=${x}]`).setAttribute("aria-current",x==v)});if(v=="progreso")verProgreso();if(v=="decisiones")verDecisiones();if(v=="errores")verErrores();ficha();scrollTo(0,ALTURA[v]||0)}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ver(b.dataset.v)});
 const irA=id=>{if(!T||T.p.id!=id||T.fin)abrir(PID[id]);ALTURA.tarjeta=0;ver("tarjeta")};
 const tocar=e=>{const i=e.target.closest("[data-ir]"),n=e.target.closest("[data-n]");if(i)return irA(i.dataset.ir);if(e.target.closest("[data-cerrar]"))SEL=null;else if(n)SEL=SEL==n.dataset.n?null:n.dataset.n;else return;const y=scrollY;verProgreso();scrollTo(0,y)};
