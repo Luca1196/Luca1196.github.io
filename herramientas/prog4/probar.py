@@ -2,10 +2,11 @@
 """Prueba /prog4 en un Chrome de 390 × 844. Necesita: pip install playwright.
    python3 herramientas/prog4/probar.py            → con los patrones publicados
    python3 herramientas/prog4/probar.py --muestra  → con los de muestra.js (prueba el motor)
+   --tabla tabla.csv exporta la tabla de patrones (la fila vive junto a su generador).
    --mazo salida.jsonl exporta 200 instancias por patrón para scripts/controlar.py del skill. --captura carpeta guarda imágenes."""
 import argparse,functools,http.server,json,pathlib,shutil,sys,threading
 from playwright.sync_api import sync_playwright
-R=pathlib.Path(__file__).resolve().parents[2];a=argparse.ArgumentParser();a.add_argument("--muestra",action="store_true");a.add_argument("--mazo");a.add_argument("--captura");a=a.parse_args()
+R=pathlib.Path(__file__).resolve().parents[2];a=argparse.ArgumentParser();a.add_argument("--muestra",action="store_true");a.add_argument("--mazo");a.add_argument("--captura");a.add_argument("--tabla");a=a.parse_args()
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*_):pass
 S=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(H,directory=str(R)));threading.Thread(target=S.serve_forever,daemon=True).start();B=f"http://127.0.0.1:{S.server_port}/"
@@ -30,8 +31,12 @@ with sync_playwright() as p:
         f=g.evaluate("""()=>{const a=JSON.parse(JSON.stringify(E)),b=VACIO(),r=SYNC.fusionar(a,b),s=SYNC.fusionar(b,a),id=Object.keys(a.c)[0],n=JSON.parse(JSON.stringify(a));n.c[id].b=0;n.c[id].t=Date.now()+9e9;return[JSON.stringify(r.c)==JSON.stringify(a.c),JSON.stringify(s.c)==JSON.stringify(a.c),r.err.length==a.err.length,SYNC.fusionar(a,n).c[id].b==0]}""");print("fusión",f)
         g.reload();print("progreso tras recargar:",g.evaluate("E.n")==x["n"])
         mal=alto or x["falla"] or not all(f)
+        if a.tabla:
+            import csv
+            F=g.evaluate("""()=>PAT.map(p=>{const i=instancia(p,7);return{id:p.id,tema:p.tema,tipo:p.tipo,pregunta:i.pregunta,decide:p.decide||'',varia:p.tipo=='ejercicio'?'':p.varia||'',bordes:p.bordes?'sí':'',respuesta:p.resp||'',trampas:p.trampas||'',sale_de:p.sale||'',usa:p.usa.join(';'),examenes:p.ex||1}})""")
+            with open(a.tabla,"w",newline="",encoding="utf-8") as h:w=csv.DictWriter(h,F[0].keys());w.writeheader();w.writerows(F)
         if a.mazo:
             if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"))
-            L=g.evaluate("()=>PAT.flatMap(p=>Array.from({length:200},(_,s)=>{const i=instancia(p,s*7919+1);return{patron:p.id,tema:p.tema,tipo:p.tipo,contexto:i.contexto,pregunta:i.pregunta,opciones:(i.opciones||i.extra).map(o=>({t:o.t,por:o.por})),correcta:i.correcta,lado:i.lado,borde:i.borde||'',dato:i.dato,fuente:i.fuente}}))");open(a.mazo,"w").write("\n".join(json.dumps(x,ensure_ascii=False) for x in L))
+            L=g.evaluate("()=>PAT.flatMap(p=>Array.from({length:200},(_,s)=>{const i=instancia(p,s*7919+1);return{patron:p.id,tema:p.tema,tipo:p.tipo,contexto:i.contexto,pregunta:i.pregunta,opciones:(i.opciones||i.extra).map(o=>({t:o.t,por:o.por})),correcta:i.correcta,lado:i.lado,borde:i.borde||'',dato:i.dato,fuente:i.fuente,arma:!i.opciones}}))");open(a.mazo,"w").write("\n".join(json.dumps(x,ensure_ascii=False) for x in L))
     else:mal=False;print(g.inner_text("#tarjeta"))
     print("errores js",er);b.close();sys.exit(1 if mal or er else 0)

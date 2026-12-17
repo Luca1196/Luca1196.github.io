@@ -9,8 +9,8 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 | `js/dibujo.js` | Mensaje de comunicación, clases, DSS, código |
 | `js/tarjeta.js` | Cómo se ve y se responde una tarjeta |
 | `js/sync.js` | Rama `datos`, archivo `prog4.json` |
-| `patrones/<tema>.js` | Las tarjetas. Salen de `herramientas/prog4/tablas/`, ya revisadas por Luca |
+| `patrones/<tema>.js` | Las tarjetas (330). Cada patrón declara qué decide, qué varía, sus trampas y de dónde sale |
 
-Para sumar un tema: tabla → `controlar.py tabla` → Luca la corrige → `patrones/<tema>.js` → `<script>` en `index.html` antes de `sync.js`.
+Se arma todo el proyecto de una y después se retoca (Luca, 17/12). Para retocar: se cambia el patrón en `patrones/<tema>.js`, se sube el `?v=` en `index.html` y se regenera la tabla con `probar.py --tabla herramientas/prog4/tabla.csv`. La tabla se exporta, no se edita.
 
 Antes de publicar: `python3 herramientas/prog4/probar.py --mazo mazo.jsonl` y `controlar.py mazo mazo.jsonl`.

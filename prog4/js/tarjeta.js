@@ -23,7 +23,7 @@ function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i
  else{T.err++;T.pe=T.pe||o.t;T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va:</b> ${esc(o.por)}${h.por?" "+esc(h.por):""}`}}
  dibujar()}
 function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null)T.puestas[h.k]=1});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
-function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">Todavía no hay tarjetas</div><p>Primero se revisa la tabla de cada tema. Comunicación es el primero.</p><p>Mientras tanto, las de antes siguen en <a href="../estudiar/">/estudiar</a>.</p>`;cabecera()}}
+function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
 $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
  else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();

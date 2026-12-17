@@ -1,7 +1,7 @@
 /* PROG4 · BASE. Carpeta nueva (17/12, Luca: sí a «una carpeta nueva en el mismo git, código limpio»). No usa nada de /estudiar.
    Todo el método está en el skill practica-tipo-duolingo; acá se comenta solo lo propio de este código.
 
-   PATRÓN = una tarjeta. Se declara con patron({...}) en patrones/<tema>.js, siempre a partir de la tabla aprobada por Luca:
+   PATRÓN = una tarjeta. Se declara con patron({...}) en patrones/<tema>.js, con su fila de la tabla (decide, varia, trampas, sale):
      id       fijo para siempre (el progreso cuelga de él)
      tema     uno de TEMAS       tipo  definicion|resultado|camino|truquito|fichas|dibujo|ejercicio|calculo
      rot      rótulo corto       ex    en cuántos exámenes aparece (ordena lo nuevo)
