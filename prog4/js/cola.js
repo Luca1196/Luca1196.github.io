@@ -7,7 +7,7 @@ let E=VACIO();try{E=Object.assign(VACIO(),JSON.parse(localStorage.getItem(CLAVE)
    En la raíz del archivo de sincronización: metaCumplida = {"AAAA-MM-DD": 1}. La clave es el DÍA DE ESTUDIO, que cambia a las 4:00
    (fecha de ahora − 4 h). Se marca al cumplir la meta y nunca se borra; la fusión une las claves. Sin nuevas por aprender (meta 0,
    repaso final), cuenta como cumplida con haber respondido algo ese día. */
-const diaEstudio=()=>hoy(new Date(Date.now()-4*36e5));
+const diaEstudio=()=>hoy(); /* hoy() ya cambia a las 4:00 (base.js) */
 function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0;if(ok)(E.metaCumplida=E.metaCumplida||{})[diaEstudio()]=1}catch(e){}}
 const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
