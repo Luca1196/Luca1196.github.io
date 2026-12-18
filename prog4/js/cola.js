@@ -17,7 +17,7 @@ function responder(p,ins,bien,ms,elegida,nose,hu){const t=Date.now(),x=E.c[p.id]
  x.d=E.n+VUELVE[x.b];guardar()}
 /* META: aprendidas nuevas. Se calcula una vez por día; tope 20 (límite diario de conceptos nuevos). */
 const hechasHoy=()=>((E.dia[hoy()]||{}).ap||[]).length;
-function metaHoy(){const h=hoy();if(!E.meta||E.meta.dia!=h||E.meta.tot!=PAT.length){const f=PAT.filter(p=>!aprendida(p)).length+hechasHoy(),d=dias(h,FIN_NUEVAS);E.meta={dia:h,tot:PAT.length,k:d>0?Math.min(20,Math.ceil(f/d)):0}}return E.meta.k}
+function metaHoy(){const h=hoy();if(!E.meta||E.meta.dia!=h||E.meta.tot!=PAT.length||E.meta.fin!=FIN_NUEVAS){const f=PAT.filter(p=>!aprendida(p)).length+hechasHoy(),d=dias(h,FIN_NUEVAS);E.meta={dia:h,tot:PAT.length,fin:FIN_NUEVAS,k:d>0?Math.min(20,Math.ceil(f/d)):0}}return E.meta.k}
 const faltaMeta=()=>hechasHoy()<metaHoy();
 function racha(){let k=0;const d=new Date();for(let i=0;i<400;i++){const x=E.dia[hoy(d)];if(x&&x.ap.length||x&&!PAT.some(nueva)&&x.r)k++;else if(i)break;d.setDate(d.getDate()-1)}return k}
 /* QUÉ SALE AHORA: falladas → con la meta sin cumplir, dos nuevas por repaso → repasos → nuevas → la de turno más bajo. Nunca queda vacía. */

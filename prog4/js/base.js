@@ -13,7 +13,7 @@
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=q=>document.querySelector(q);
 const TEMAS={"2a":"Comunicación","1a":"Modelo de dominio","1b":"DSS","2b":"DCD","3":"C++ y patrones"};
-const EXAMEN="2027-02-06",FIN_NUEVAS="2027-01-30"; /* del 30/1 al 5/2 no hay nuevas: solo repaso */
+const EXAMEN="2027-02-06",FIN_NUEVAS="2027-01-24"; /* Luca, 17/12: «2 semanas antes del examen tengo que haber acertado todo». Nuevas hasta el 23/1; del 24/1 al 5/2, solo repaso */
 const PAT=[],PID={};
 const patron=p=>{if(PID[p.id])throw Error("id repetido: "+p.id);if(!TEMAS[p.tema])throw Error("tema desconocido en "+p.id);PID[p.id]=Object.assign({usa:[],ex:0},p);PAT.push(PID[p.id])};
 /* azar con semilla: la instancia de una respuesta se puede reproducir */
