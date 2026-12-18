@@ -3,7 +3,13 @@
         err: [detalle de cada fallo], log: [{t,id,s semilla,r 1 bien|0 mal|2 no sé,ms,l lado}] todas las respuestas, nota: {id: {t,x}}, marca: {id: {t,si}}, tema} */
 const CLAVE="p41",VACIO=()=>({n:0,c:{},dia:{},err:[],log:[],nota:{},marca:{}});
 let E=VACIO();try{E=Object.assign(VACIO(),JSON.parse(localStorage.getItem(CLAVE)||"{}"))}catch(e){}
-const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
+/* PROTOCOLO «META CUMPLIDA» (Luca, 18/12: el mismo en todas las apps de estudio, para que la app Android «Repaso redes» lo lea).
+   En la raíz del archivo de sincronización: metaCumplida = {"AAAA-MM-DD": 1}. La clave es el DÍA DE ESTUDIO, que cambia a las 4:00
+   (fecha de ahora − 4 h). Se marca al cumplir la meta y nunca se borra; la fusión une las claves. Sin nuevas por aprender (meta 0,
+   repaso final), cuenta como cumplida con haber respondido algo ese día. */
+const diaEstudio=()=>hoy(new Date(Date.now()-4*36e5));
+function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0;if(ok)(E.metaCumplida=E.metaCumplida||{})[diaEstudio()]=1}catch(e){}}
+const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
 const LENTO={mo:25e3,fichas:9e4}; /* 25 s del skill para una MO; armar una línea lleva más */
 const est=p=>E.c[p.id],aprendida=p=>!!(est(p)&&est(p).ok),disponible=p=>p.usa.every(u=>PID[u]&&aprendida(PID[u])),nueva=p=>!est(p),toca=p=>!!est(p)&&est(p).d<=E.n;

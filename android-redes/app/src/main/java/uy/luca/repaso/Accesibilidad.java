@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * Servicio de accesibilidad (Honor congela los servicios comunes y retrasa las alarmas; este no).
  * Android avisa al instante cada cambio de app. Si pasás el límite seguido en TikTok/Instagram/X,
- * tapa la red con una pantalla propia y abre /estudiar. Salidas de menos de 20 s no reinician.
+ * tapa la red con una pantalla propia y abre la página de estudio. Salidas de menos de 20 s no reinician.
  * En reposo no muestra ninguna notificación; mientras contás, una cuenta regresiva.
  */
 public class Accesibilidad extends AccessibilityService {
@@ -180,7 +180,7 @@ public class Accesibilidad extends AccessibilityService {
     // ---------- Interrupción ----------
 
     private Intent intentEstudio() {
-        return new Intent(Intent.ACTION_VIEW, Uri.parse(Config.URL_ESTUDIO))
+        return new Intent(Intent.ACTION_VIEW, Uri.parse(Config.urlEstudio(this)))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
     }
 
@@ -278,7 +278,7 @@ public class Accesibilidad extends AccessibilityService {
         nm.notify(ID_CUENTA, new Notification.Builder(this, CANAL_CUENTA)
                 .setSmallIcon(android.R.drawable.ic_menu_agenda)
                 .setContentTitle("Tiempo en redes")
-                .setContentText("Al llegar a 0 se abre /estudiar")
+                .setContentText("Al llegar a 0 se abre la página de estudio")
                 .setWhen(inicioRacha + Config.limiteMs(this))
                 .setShowWhen(true)
                 .setUsesChronometer(true)

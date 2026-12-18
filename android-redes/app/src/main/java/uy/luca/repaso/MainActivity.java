@@ -94,15 +94,32 @@ public class MainActivity extends Activity {
             reactivar.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
             lista.addView(reactivar);
         } else texto(activo ? "✅ Activa y funcionando" : "⏸ En pausa", 16);
-        texto("Si la meta diaria de /estudiar ya está cumplida, no te interrumpe."
+        texto("Si la meta diaria ya está cumplida, no te interrumpe hasta las 4:00 del día siguiente."
                 + (Meta.cumplidaGuardada(this) ? "\n🔥 Hoy ya la cumpliste: libre." : ""), 14);
         espacio();
 
         Button probar = new Button(this);
         probar.setText("Abrir la página de estudio");
         probar.setOnClickListener(v -> startActivity(
-                new Intent(Intent.ACTION_VIEW, Uri.parse(Config.URL_ESTUDIO))));
+                new Intent(Intent.ACTION_VIEW, Uri.parse(Config.urlEstudio(this)))));
         lista.addView(probar);
+        espacio();
+
+        texto("Página de estudio (la que se abre)", 16);
+        android.widget.EditText url = campo(Config.urlEstudio(this));
+        texto("Archivo de progreso en la rama datos (de ahí lee la meta)", 16);
+        android.widget.EditText archivo = campo(Config.archivoProgreso(this));
+        Button guardar = new Button(this);
+        guardar.setText("Guardar enlace y archivo");
+        guardar.setOnClickListener(v -> {
+            String u = url.getText().toString().trim(), f = archivo.getText().toString().trim();
+            prefs.edit().putString(Config.KEY_URL, u.isEmpty() ? Config.URL_DEFECTO : u)
+                    .putString(Config.KEY_ARCHIVO, f.isEmpty() ? Config.ARCHIVO_DEFECTO : f)
+                    .remove(Config.KEY_META_OK).apply(); // la meta se vuelve a consultar en el archivo nuevo
+            android.widget.Toast.makeText(this, "Guardado", android.widget.Toast.LENGTH_SHORT).show();
+            dibujar();
+        });
+        lista.addView(guardar);
         espacio();
 
         texto("Diagnóstico (lo más nuevo arriba)", 16);
@@ -117,6 +134,15 @@ public class MainActivity extends Activity {
                 java.util.Locale.US).format(new java.util.Date()) + ")");
         refrescar.setOnClickListener(v -> dibujar());
         lista.addView(refrescar);
+    }
+
+    private android.widget.EditText campo(String valor) {
+        android.widget.EditText e = new android.widget.EditText(this);
+        e.setText(valor);
+        e.setSingleLine(true);
+        e.setTextSize(14);
+        lista.addView(e);
+        return e;
     }
 
     private void cambiarLimite(int d) {

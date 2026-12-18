@@ -7,7 +7,19 @@ import java.util.Set;
 final class Config {
     private Config() {}
 
-    static final String URL_ESTUDIO = "https://luca1196.github.io/estudiar/";
+    /** Página que se abre y archivo de progreso (rama datos) que se lee: se cambian desde la app (Luca, 18/12). */
+    static final String KEY_URL = "urlEstudio";
+    static final String KEY_ARCHIVO = "archivoProgreso";
+    static final String URL_DEFECTO = "https://luca1196.github.io/prog4/";
+    static final String ARCHIVO_DEFECTO = "prog4.json";
+
+    static String urlEstudio(android.content.Context c) {
+        return c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY_URL, URL_DEFECTO);
+    }
+
+    static String archivoProgreso(android.content.Context c) {
+        return c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY_ARCHIVO, ARCHIVO_DEFECTO);
+    }
 
     /** Minutos seguidos en redes antes de abrir la página de estudio. */
     /** Minutos seguidos en redes antes de interrumpir (se cambia desde la app). */
@@ -40,9 +52,8 @@ final class Config {
             "com.twitter.android"
     ));
 
-    /** Progreso sincronizado por /estudiar (rama datos). sw1.mt.rd[día] = 1 cuando se cumplió la meta. */
-    static final String URL_PROGRESO =
-            "https://api.github.com/repos/Luca1196/Luca1196.github.io/contents/progreso.json?ref=datos";
+    /** Archivo de sincronización de los sitios de estudio (rama datos del repo). */
+    static final String API_DATOS = "https://api.github.com/repos/Luca1196/Luca1196.github.io/contents/";
 
     static final String PREFS = "repaso";
     static final String KEY_META_OK = "metaOk";

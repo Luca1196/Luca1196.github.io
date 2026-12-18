@@ -5,7 +5,7 @@
  const tok=()=>{try{return localStorage.getItem("gh1")||""}catch(e){return""}},H=()=>({Authorization:"Bearer "+tok(),Accept:"application/vnd.github+json"});
  const S={sucio:false,ocupado:false,t:null,msg:""};
  const nuevo=(a,b)=>{const r={};new Set([...Object.keys(a||{}),...Object.keys(b||{})]).forEach(k=>{const x=(a||{})[k],y=(b||{})[k];r[k]=!x?y:!y?x:(x.t||0)>=(y.t||0)?x:y});return r};
- S.fusionar=(a,b)=>{const r=Object.assign(VACIO(),b,a);r.n=Math.max(a.n||0,b.n||0);r.c=nuevo(a.c,b.c);r.nota=nuevo(a.nota,b.nota);r.marca=nuevo(a.marca,b.marca);
+ S.fusionar=(a,b)=>{const r=Object.assign(VACIO(),b,a);r.n=Math.max(a.n||0,b.n||0);r.c=nuevo(a.c,b.c);r.metaCumplida=Object.assign({},b.metaCumplida,a.metaCumplida);r.nota=nuevo(a.nota,b.nota);r.marca=nuevo(a.marca,b.marca);
   Object.keys(r.c).forEach(k=>{const x=(a.c||{})[k],y=(b.c||{})[k];if(x&&y){r.c[k]=Object.assign({},r.c[k],{ok:Math.max(x.ok,y.ok),no:Math.max(x.no,y.no)});if(x.bo||y.bo)r.c[k].bo=1}});
   r.dia={};new Set([...Object.keys(a.dia||{}),...Object.keys(b.dia||{})]).forEach(d=>{const x=(a.dia||{})[d]||{ap:[]},y=(b.dia||{})[d]||{ap:[]};r.dia[d]={ap:[...new Set([...x.ap,...y.ap])],ms:Math.max(x.ms||0,y.ms||0),r:Math.max(x.r||0,y.r||0),ok:Math.max(x.ok||0,y.ok||0)}});
   ["err","log"].forEach(k=>{const M=new Map();[...(a[k]||[]),...(b[k]||[])].forEach(e=>M.set(e.t+e.id,e));r[k]=[...M.values()].sort((x,y)=>x.t-y.t).slice(-3000)});return r};
