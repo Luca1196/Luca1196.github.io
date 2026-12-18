@@ -8,11 +8,11 @@ const faltan=()=>T.ins.huecos.filter(h=>h.t!=null&&!T.puestas[h.k]);
 const hueco=k=>{const h=T.ins.huecos.find(x=>x.k==k);if(T.puestas[k])return`<span class="hu ya">${esc(h.t)}</span>`;if(T.fin)return"";const s=T.sel||faltan()[0].k;return`<button class="hu${s==k?" sel":""}" data-h="${k}">${esc(h.nombre)}</button>`};
 function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
  const av=T.aviso?`<div class="av ${T.aviso.c}" role="status">${T.aviso.h}</div>`:"";
- const cuerpo=i.opciones?`<div class="ops">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}>${esc(o.t)}</button>`).join("")}</div>`
+ const cuerpo=i.opciones?`<div class="ops">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}><span>${esc(o.t)}</span>${miniDib(o.t)}</button>`).join("")}</div>`
   :`<div class="hoja">${i.dibujar(hueco)}</div>${F?"":`<div class="banco">${i.lista.map((o,j)=>`<button data-f="${j}"${T.usadas.includes(j)?" disabled":""}>${esc(o.t)}</button>`).join("")}</div>`}`;
  $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div><div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
  ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
- cabecera()}
+ conectar($("#tarjeta"));cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
 function terminar(bien,el,nose,h){T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph);T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}

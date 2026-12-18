@@ -6,6 +6,7 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 |---|---|
 | `js/base.js` | Cómo se declara un patrón y una instancia, temas, fechas, azar con semilla |
 | `js/cola.js` | Cajas, meta, racha y qué tarjeta sale |
+| `js/uml.js` | Dibuja el UML de verdad: cajas con compartimentos, + y -, multiplicidades en cada punta, punteada, flechas y herencia. También los dibujos chicos de las opciones |
 | `js/dibujo.js` | Mensaje de comunicación, clases, DSS, código |
 | `js/tarjeta.js` | Cómo se ve y se responde una tarjeta |
 | `js/arboles.js` | Las secciones (Practicar, Árbol de progreso, Árbol de decisiones, Errores) y el dibujo de los dos árboles |
