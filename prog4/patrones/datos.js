@@ -56,7 +56,7 @@ const cap=s=>s[0].toUpperCase()+s.slice(1),yy=a=>a[0]+(/^h?i/i.test(a[1])?" e ":
 const mo=(contexto,pregunta,correcta,ops,o)=>Object.assign({contexto,pregunta,correcta,fijo:true,opciones:ops.map(([t,por])=>({t,por:t==correcta?"":por}))},o);
 /* las dos primeras distractoras que no coinciden con ninguna ficha buena */
 /* DISTRACTORAS: una por hueco (nota de Luca, 18/12: «faltan distractores, uno por cada hueco»; antes eran 2). Primero las de errores reales (mal); después, las que salen de cada hueco. */
-const dos=(H,L,n=H.length)=>{const ya=new Set(H.map(h=>h.t)),R=[];L.forEach(x=>{if(x&&x[0]&&!ya.has(x[0])&&R.length<n){ya.add(x[0]);R.push({t:x[0],por:x[1]})}});return R};
+const dos=(H,L,n=H.length)=>{const ya=new Set(H.flatMap(h=>h.partes?h.partes.filter(t=>t!=":"&&t!="*"):[h.t])),R=[];L.forEach(x=>{if(x&&x[0]&&!ya.has(x[0])&&R.length<n){ya.add(x[0]);R.push({t:x[0],por:x[1]})}});return R};
 const OTRO_EST={"«association»":"«local»","«local»":"«association»","«parameter»":"«local»","«global»":"«association»"};
 function malMsj(m){const g=[],t=m.t||"",n=m.n||"";
  if(m.f)g.push(m.f==":Controlador"?["Controlador","Falta el «:»: es un objeto."]:[":Controlador",`Lo manda ${m.f}, que es quien ejecuta.`]);
@@ -72,8 +72,10 @@ function malMsj(m){const g=[],t=m.t||"",n=m.n||"";
 /* Con o.antes (los mensajes anteriores que importan), el anterior se DIBUJA arriba y se saca la frase que lo contaba («Tengo: …»,
    «x ejecuta el 3…», «Antes: …»). La firma se conserva: son datos. El que se arma se ve como en la hoja del examen. */
 const sinRelleno=(C,antes)=>!antes||!antes.length?C:C.map(l=>/^Tengo:/.test(l)&&/Firma:/.test(l)?l.slice(l.indexOf("Firma:")):l).filter(l=>!/^Tengo:|^Antes[,:]| ejecuta el /.test(l)).map(l=>l.replace(/^▶ /,""));
+/* con origen y destino en piezas, una distractora que es un objeto entero no tiene sentido: van «:» y «*» de más */
+const esObj=t=>/^\w*:\w+( \*)?$|^\w+ \*$/.test(t)&&!/^\d/.test(t),PIEZA=[[":","Ese «:» sobra: un objeto que ya apareció va solo con su nombre; «:Clase» es para el anónimo o el que aparece por primera vez."],["*","Ese «*» sobra: va solo en la colección (find, next, add, remove)."]];
 const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por)),A=o.antes||[],C=sinRelleno(contexto,A),dato=C.some(l=>l.includes(o.dato))?o.dato:C[C.length-1];
- return Object.assign({contexto:C,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,(mal||[]).concat(malMsj(m))),dibujar:A.length?dNuevo:dMensaje,correcta:lineaMsj(m)},o,{dato,bloque:A.length?dCom(A):"",antes:undefined})};
+ return Object.assign({contexto:C,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,PIEZA.concat((mal||[]).concat(malMsj(m)).filter(x=>x&&!esObj(x[0])))),dibujar:A.length?dNuevo:dMensaje,correcta:lineaMsj(m)},o,{dato,bloque:A.length?dCom(A):"",antes:undefined})};
 /* dibujo o código con huecos: H = [[k, nombre, texto, por qué]] */
 const fDib=(contexto,pregunta,H,mal,dibujar,o)=>{const h=H.map(([k,nombre,t,por])=>({k,nombre,t,por}));return Object.assign({contexto,pregunta,huecos:h,extra:dos(h,mal),dibujar,correcta:h.map(x=>x.t||"—").join(" | ")},o)};
 /* GLOSARIO: definiciones en los dos sentidos. Salen de cómo lo usan las 7 soluciones oficiales; se revisan cuando esté el teórico. */

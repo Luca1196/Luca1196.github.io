@@ -4,7 +4,11 @@
 const MSJ=[["f","origen"],["t","destino"],["n","nº"],["c","[condición]"],["r","var :="],["o","operación"],["p","(parámetros)"],["s","«estereotipo»"]];
 const dMensaje=v=>`${v("f")} → ${v("t")} ｜ ${v("n")} ${v("c")} ${v("r")} ${v("o")} ${v("p")} ${v("s")}`;
 /* m = {f,t,n,c,r,o,p,s}; por = razón de cada casillero */
-const huecosMsj=(m,por)=>MSJ.map(([k,nombre])=>({k,nombre,t:m[k]||null,por:(por||{})[k]||""}));
+/* SINTAXIS PIEZA POR PIEZA (como en /estudiar; Luca, 19/12: «las fichas me enseñan la sintaxis de los mensajes»): origen y destino
+   se arman con fichas sueltas: nombre, «:», Clase y «*». Así se practica cuándo va el «:» y cuándo el «*». */
+const trozos=o=>{const s=/\s*\*\s*$/.test(o),b=o.replace(/\s*\*\s*$/,""),r=[];if(b.includes(":")){const[a,c]=b.split(":");if(a)r.push(a);r.push(":",c)}else r.push(b);if(s)r.push("*");return r};
+const unir=P=>P.join("").replace(/\*$/," *");
+const huecosMsj=(m,por)=>MSJ.map(([k,nombre])=>Object.assign({k,nombre,t:m[k]||null,por:(por||{})[k]||""},(k=="f"||k=="t")&&m[k]?{partes:trozos(m[k])}:{}));
 const lineaMsj=m=>`${m.n} ${m.f} → ${m.t} : ${[m.c,m.r,m.o+m.p].filter(Boolean).join(" ")} ${m.s}`;
 /* CLASES y flechas: en uml.js */
 /* DSS: M = [{t: mensaje, nota}] o {fr:"loop", g, M} o {sep} */
