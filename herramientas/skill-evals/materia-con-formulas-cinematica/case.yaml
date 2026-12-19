@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: materia-con-formulas-cinematica
+expected_outcome: |
+  Separa las fórmulas base (las de memoria) de las deducidas, detecta el paquete «plantear y(t), igualar a la condición y elegir la raíz con sentido físico», y genera instancias con otros números en las que la raíz que se descarta no sea siempre la negativa del mismo tamaño.

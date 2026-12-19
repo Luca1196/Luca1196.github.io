@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sumar-examen-a-prog4
+expected_outcome: |
+  Reconoce que la operación es el paquete «recorrer y sumar» precedido de «buscar por clave», que ya existen: no crea paquetes nuevos, agrega la cadena del ejercicio y sus pasos con el paquete como previa, y vuelve a correr los controles.

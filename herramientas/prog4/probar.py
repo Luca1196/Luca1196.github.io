@@ -45,7 +45,7 @@ with sync_playwright() as p:
         mal=alto or x["falla"] or not all(f)
         if a.tabla:
             import csv
-            F=g.evaluate("""()=>PAT.map(p=>{const i=instancia(p,7);return{id:p.id,tema:p.tema,tipo:p.tipo,pregunta:i.pregunta,decide:p.decide||'',varia:p.tipo=='ejercicio'?'':p.varia||'',bordes:p.bordes?'sí':'',respuesta:p.resp||'',trampas:p.trampas||'',sale_de:p.sale||'',usa:p.usa.join(';'),examenes:p.ex||1}})""")
+            F=g.evaluate("""()=>PAT.map(p=>{const i=instancia(p,7);return{id:p.id,tema:p.tema,tipo:p.id.startsWith('cad-')?'cadena':p.tipo,pregunta:i.pregunta,decide:p.decide||'',varia:p.tipo=='ejercicio'?'':p.varia||'',bordes:p.bordes?'sí':'',respuesta:p.resp||'',trampas:p.trampas||'',sale_de:p.sale||'',usa:p.usa.join(';'),examenes:p.ex||1}})""")
             with open(a.tabla,"w",newline="",encoding="utf-8") as h:w=csv.DictWriter(h,F[0].keys());w.writeheader();w.writerows(F)
         if a.mazo:
             if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"))
