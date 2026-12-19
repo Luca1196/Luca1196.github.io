@@ -14,7 +14,7 @@ JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;
  if(!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
  if(!i.pregunta.includes(i.dato)&&!i.contexto.some(l=>l.includes(i.dato)))o.falla.push('sin dato '+p.id);
  if(modo=='nose')c('[data-a=nose]').click();else if(i.opciones)c(`[data-o="${i.lista.findIndex(x=>modo=='mal'?x.t!=i.correcta:x.t==i.correcta)}"]`).click();
- else{if(modo=='mal')c(`[data-f="${i.lista.findIndex(x=>x.por)}"]`).click();/* orden al revés: no debe contar como error */
+ else{if(modo=='mal'){const need=new Set(i.huecos.filter(h=>h.t!=null).flatMap(h=>h.partes||[h.t]));c(`[data-f="${i.lista.findIndex(x=>x.por&&!need.has(x.t))}"]`).click()}/* orden al revés: no debe contar como error */
   for(const h of i.huecos.filter(h=>h.t!=null).reverse()){const z=c(`[data-h="${h.k}"]`);z&&z.click();for(const t of h.partes||[h.t]){const z2=c(`[data-h="${h.k}"]`);z2&&z2.click();const j=i.lista.findIndex((x,j)=>x.t===t&&!T.usadas.includes(j));c(`[data-f="${j}"]`).click()}}}
  if(!T.fin)o.falla.push('no termina '+p.id);else if(T.fin.bien!=(modo=='bien'))o.falla.push(modo+' mal contado '+p.id);if(T.fin&&!c('mark'))o.falla.push('sin marca '+p.id);c('[data-a=seguir]').click()}
  o.n=E.n;o.meta=[hechasHoy(),metaHoy(),racha()];o.cajas=Object.fromEntries(Object.entries(E.c).map(([k,v])=>[k,v.b]));return o}"""
