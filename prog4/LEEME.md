@@ -11,6 +11,7 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 | `js/tarjeta.js` | Cómo se ve y se responde una tarjeta |
 | `js/arboles.js` | Las secciones (Practicar, Árbol de progreso, Árbol de decisiones, Errores) y el dibujo de los dos árboles |
 | `js/errores.js` | Sección Errores: estadística por día y por tema, lo más flojo, confusiones repetidas, historial y «Copiar para Claude» |
+| `patrones/cadenas.js` | Cada ejercicio de examen como cadena de paquetes unidos por decisiones: tarjetas «¿qué paquete sigue?» |
 | `patrones/paquetes.js` | Paquetes que se repiten entre ejercicios (sumar, filtrar, niveles, delegar, crear, baja, singleton): ¿qué sigue?, ¿qué falta?, ¿qué está mal? |
 | `patrones/arbol.js` | El árbol de decisiones (condición → método → tarjeta) y el nombre corto de cada tarjeta. Un patrón nuevo lleva su nombre; si es de tipo «camino», también su rama |
 | `js/sync.js` | Rama `datos`, archivo `prog4.json` |

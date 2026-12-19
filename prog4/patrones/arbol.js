@@ -42,39 +42,29 @@ const ARBOL={
   ["Muestra varios datos juntos","Un DataType (Set si son varios)","f5 p5 j5 f6 p6 j6","dss-ret"],
   ["Lo que muestra cambia según el subtipo","DataTypes con herencia","j5 f6","dss-dther"]]]],
 "2a":[
- ["¿Cómo consigo el objeto?",[
-  ["Tengo la clave y la flecha a la colección","var := find(clave)","*","com-clave"],
-  ["Está detrás de otro","Se lo pido a ese otro, que busca por dentro","p5 d5 f6 p6 j6","com-dueño"],
-  ["No sé en cuál está","Recorro y le pregunto a cada uno","j5 f6 p6","com-cual"],
-  ["Todavía no tengo al que hace el trabajo","Primero lo consigo; después le pido","","com-orden"]]],
- ["¿Con cuántos trabajo?",[
-  ["Necesito algo de cada uno","next() con [foreach] y un mensaje a esa variable","f5 p5 j5 p6 j6","com-todos"],
-  ["Solo los que cumplen algo","Recorro, pido el dato, lo guardo y pongo la [condición]","f5 j5 d5 f6","com-todos"],
-  ["El total sale de varios niveles","Cada nivel suma lo suyo y le pide al siguiente","f5 j5 f6","com-nivel"]]],
- ["¿Cambia según el caso?",[
-  ["El cálculo depende del subtipo","Una sola operación y un diagrama por subtipo","f5 p5 j5 p6 j6","com-subtipo"],
-  ["Solo se hace si vale algo","Consigo el dato antes, lo guardo y pongo la [condición]","f5 j5 f6 p6 j6","com-subtipo"]]],
- ["¿Se crea o se da de baja?",[
-  ["Se crea y queda vinculado","create y después un add por cada lado","*","com-lados"],
-  ["Necesita un id único en el sistema","getInstance() «global» y se lo pide","f5 j5 f6","com-id"],
-  ["El id es único dentro de su dueño","El dueño se lo pide a sí mismo","d5","com-id"],
-  ["Se da de baja","remove de cada lado y al final destroy","j6","com-baja"]]],
- ["¿Qué paquete es?",[
-  ["Sumar algo de cada uno","find, pedir el total al dueño, [foreach] next, pedir el dato","f5 p5 j5 p6 j6","paq-sumar-sigue"],
-  ["Sumar solo los que cumplen","como sumar, pidiendo antes el dato y con la [condición]","f5 j5 d5 f6","paq-filtrar-sigue"],
-  ["El total sale de varios niveles","cada nivel recorre lo suyo y devuelve su subtotal","f5 j5 f6","paq-niveles-sigue"],
-  ["El dato está en un objeto de otro","find al dueño, él busca entre los suyos","p5 d5 f6 p6 j6","paq-delegar-sigue"],
-  ["Se crea algo entre dos","find de los dos, create, un add por cada lado","*","paq-crear-sigue"],
-  ["Se elimina","find, remove de la colección, destroy al final","j6","paq-baja-sigue"],
-  ["Hace falta algo del Controlador","cont := getInstance() «global» y se le pide","f5 j5 f6","paq-singleton-sigue"],
-  ["Cada subclase lo calcula distinto","el mensaje a la abstracta; un diagrama por subclase","f5 p5 j5 p6 j6","paq-subtipo-sigue"],
-  ["Hay que encontrar uno, pero no por su clave","[foreach] next, pedir el dato, [dato == buscado]","j5 f6 p6","paq-encontrar-sigue"],
-  ["A todos se les hace algo y no se devuelve nada","[foreach] next y el mensaje a cada uno, sin :=","f5 j5 j6","paq-accion-sigue"],
-  ["El dato está en un objeto asociado, uno solo","al asociado sin * ni find, «association»","f5 d5 f6 p6","paq-asociado-sigue"],
-  ["Lo sabe el mismo objeto","mensaje a sí mismo: b → b:Clase","d5 j6","paq-mismo-sigue"],
-  ["Devuelve los datos de varios","[foreach] next, getDT() a cada uno, se agrega al Set","p5","paq-armar-sigue"],
-  ["Al borrar, hay que borrar lo que cuelga","cada uno se suelta del otro lado (remove) y se destruye","j6","paq-cascada-sigue"],
-  ["Puede que no exista","exists(id) y después [existe] find(id)","j5","paq-existe-sigue"]]],
+ ["¿Quién tiene lo que necesito?",[
+  ["El Controlador, y llega la clave","buscar por clave: find","*","com-clave"],
+  ["Otro objeto que lo guarda","buscar y delegar: se lo pido a ese, que busca por dentro","p5 d5 f6 p6 j6","com-dueño"],
+  ["El único objeto asociado","dato de un asociado: sin * ni find, «association»","f5 d5 f6 p6","paq-asociado-sigue"],
+  ["El mismo objeto","mensaje a sí mismo","d5 j6","paq-mismo-sigue"],
+  ["Solo el Controlador, y no tengo flecha","pedir al singleton: cont := getInstance() «global»","f5 j5 f6","com-id"],
+  ["Todavía no tengo al que hace el trabajo","primero lo consigo; después le pido","","com-orden"]]],
+ ["¿Uno o todos?",[
+  ["Uno, pero no lo guarda por ese dato","encontrar sin clave: recorro y comparo","j5 f6 p6","com-cual"],
+  ["Uno, y puede que no exista","¿existe? y después [existe] find","j5","paq-existe-sigue"],
+  ["Todos","recorrer: [foreach] next y un mensaje a cada uno","f5 p5 j5 p6 j6","com-todos"]]],
+ ["¿Qué hago con cada uno?",[
+  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],
+  ["Solo con los que cumplen algo","recorrer y filtrar: pido el dato y pongo la [condición]","f5 j5 d5 f6 p6 j6","paq-filtrar-sigue"],
+  ["Lo que sumo está un nivel más abajo","sumar por niveles","f5 j5 f6","com-nivel"],
+  ["Les hago algo, sin devolver nada","hacer algo a cada uno","f5 j5 j6","paq-accion-sigue"],
+  ["Devuelvo los datos de todos","armar el Set que se devuelve","p5","paq-armar-sigue"]]],
+ ["¿Cambia según la subclase?",[
+  ["Cada subclase lo resuelve distinto","un diagrama por subclase: el mensaje va a la abstracta","f5 p5 j5 p6 j6","com-subtipo"]]],
+ ["¿Se crea o se borra algo?",[
+  ["Se crea y otros lo guardan","crear y vincular: create y un add por cada lado","*","com-lados"],
+  ["Se borra","dar de baja: remove y al final destroy","j6","com-baja"],
+  ["Se borra con lo que le cuelga","baja en cascada: cada uno se suelta del otro lado","j6","paq-cascada-sigue"]]],
  ["¿Qué número lleva?",[
   ["Lo manda el mismo emisor","Hermano: sigue la cuenta","","not-hijo"],
   ["Lo manda quien está ejecutando","Hijo: agrega .1","","not-hijo"],
