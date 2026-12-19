@@ -30,12 +30,16 @@ function miniDib(t){const m=(a,b,l)=>uDiag([[["a",dClase(a)],["b",dClase(b)]]],[
 const cajaObj=n=>`<div class="uc obj${/\*\s*$/.test(n)?" multi":""}"><div class="h">${esc(n.replace(/\s*\*\s*$/,""))}</div></div>`;
 const etiq=m=>[m.n,m.c,m.r,m.o+m.p].filter(Boolean).join(" ");
 /* un objeto por variable («do» y «do:Docente» son el mismo); la colección y los anónimos, por su clase. Filas por quién manda a quién. */
+/* Diagrama de comunicación como árbol vertical (19/12): un objeto por fila, colgando de quien le manda, con la línea y
+   su flechita a la izquierda y el mensaje abajo de la caja. En un celular de 390 px los objetos lado a lado no entraban:
+   las etiquetas se pisaban con las cajas. Es CSS puro (listas anidadas), así que no se sale del borde. */
 function dCom(M){if(!M.length)return"";const O=[],clave=n=>/^\w+:/.test(n)?n.split(":")[0]:n.trim(),
- id=n=>{const k=clave(n);let i=O.findIndex(o=>o.k==k);if(i<0){O.push({k,n});i=O.length-1}else if(n.length>O[i].n.length)O[i].n=n;return"o"+i};
- const G=new Map();M.forEach(m=>{const a=id(m.f),b=id(m.t),k=a+">"+b;G.has(k)||G.set(k,{a,b,L:[],s:m.s});G.get(k).L.push(m)});
- const prof={};O.forEach((_,i)=>prof["o"+i]=0);for(let v=0;v<O.length;v++)[...G.values()].forEach(g=>{if(g.a!=g.b)prof[g.b]=Math.max(prof[g.b],prof[g.a]+1)});
- const F=[];O.forEach((o,i)=>{const f=prof["o"+i];(F[f]=F[f]||[]).push(["o"+i,cajaObj(o.n)])});
- return uDiag(F,[...G.values()].map(g=>({a:g.a,b:g.b,t:"msg",m:g.L.map(m=>esc(etiq(m))).join("<br>"),mb:`<i>${esc(g.s||"")}</i>`})),"com")}
+ id=n=>{const k=clave(n);let i=O.findIndex(o=>o.k==k);if(i<0){O.push({k,n,hijos:[],msj:[],otros:[]});i=O.length-1}else if(n.length>O[i].n.length)O[i].n=n;return i};
+ const padre={},etq=m=>etiq(m)+(m.s?" «"+m.s.replace(/[«»]/g,"")+"»":"");M.forEach(m=>{const a=id(m.f),b=id(m.t);if(a==b){O[b].otros.push("↺ "+etq(m));return}
+  if(padre[b]==null&&b!=0&&!O[b].hijos.includes(a)&&!(function sube(x){return x==b||(padre[x]!=null&&sube(padre[x]))})(a)){padre[b]=a;O[a].hijos.push(b)}
+  if(padre[b]==a)O[b].msj.push(etq(m));else O[b].otros.push("desde "+O[a].k+": "+etq(m))});
+ const rama=i=>{const o=O[i],t=o.msj.concat(o.otros);return`<li>${padre[i]!=null?'<span class="fl"></span>':""}${cajaObj(o.n)}${t.length?`<div class="cm">${t.map(esc).join("<br>")}</div>`:""}${o.hijos.length?`<ul>${o.hijos.map(rama).join("")}</ul>`:""}</li>`};
+ return`<ul class="ctree">${O.map((_,i)=>i).filter(i=>padre[i]==null).map(rama).join("")}</ul>`}
 /* el mensaje que se arma: dos cajas con huecos, el link con su flechita y la etiqueta abajo, en el orden del examen */
 const dNuevo=v=>uDiag([[["a",`<div class="uc obj"><div class="h">${v("f")}</div></div>`],["b",`<div class="uc obj"><div class="h">${v("t")}</div></div>`]]],[{a:"a",b:"b",t:"msg"}],"com nuevo")+`<div class="etq">${v("n")} ${v("c")} ${v("r")} ${v("o")}${v("p")} ${v("s")}</div>`;
 /* --- geometría --- */
