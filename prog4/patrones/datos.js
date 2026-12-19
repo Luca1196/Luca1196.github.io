@@ -55,9 +55,21 @@ const cap=s=>s[0].toUpperCase()+s.slice(1),yy=a=>a[0]+(/^h?i/i.test(a[1])?" e ":
 /* MO: ops = [[texto, por qué no va]], en orden fijo. La correcta se elige por texto. */
 const mo=(contexto,pregunta,correcta,ops,o)=>Object.assign({contexto,pregunta,correcta,fijo:true,opciones:ops.map(([t,por])=>({t,por:t==correcta?"":por}))},o);
 /* las dos primeras distractoras que no coinciden con ninguna ficha buena */
-const dos=(H,L)=>{const ya=new Set(H.map(h=>h.t)),R=[];L.forEach(x=>{if(x&&x[0]&&!ya.has(x[0])&&R.length<2){ya.add(x[0]);R.push({t:x[0],por:x[1]})}});return R};
+/* DISTRACTORAS: una por hueco (nota de Luca, 18/12: «faltan distractores, uno por cada hueco»; antes eran 2). Primero las de errores reales (mal); después, las que salen de cada hueco. */
+const dos=(H,L,n=H.length)=>{const ya=new Set(H.map(h=>h.t)),R=[];L.forEach(x=>{if(x&&x[0]&&!ya.has(x[0])&&R.length<n){ya.add(x[0]);R.push({t:x[0],por:x[1]})}});return R};
+const OTRO_EST={"«association»":"«local»","«local»":"«association»","«parameter»":"«local»","«global»":"«association»"};
+function malMsj(m){const g=[],t=m.t||"",n=m.n||"";
+ if(m.f)g.push(m.f==":Controlador"?["Controlador","Falta el «:»: es un objeto."]:[":Controlador",`Lo manda ${m.f}, que es quien ejecuta.`]);
+ if(t)g.push(/\*\s*$/.test(t)?[t.replace(/\s*\*\s*$/,""),"Sin «*» es un solo objeto, no la colección."]:[t.replace(/^[^:]*/,"").replace(/$/," *"),"Con «*» sería la colección, no ese objeto."]);
+ if(n)g.push(/\./.test(n)?[n.replace(/\.\d+\*?:$/,":").replace(/(\d+)(\*?):$/,(_,a,b)=>(+a+1)+b+":"),"Ese número es de quien manda arriba: este cuelga."]:[n.replace(/:$/,".1:"),"Lo manda el Controlador: no cuelga de otro."]);
+ g.push(m.c?["[foreach]"==m.c?"[cond]":"[foreach]","Esa condición no es la de este mensaje."]:["[foreach]","No se repite: no lleva [foreach]."]);
+ g.push(m.r?["res :=","El resultado tiene otro nombre: el que se usa después."]:["res :=","El resultado no se usa después."]);
+ if(m.o)g.push(m.o=="find"?["next","next es para recorrer todos; acá se busca uno por clave."]:/^next/.test(m.o)?["find","find busca uno por clave; acá se recorren todos."]:["find","No se busca: se le pide al objeto."]);
+ if(m.p!=null)g.push(m.p&&m.p!="()"?["()","Le faltan los datos que necesita."]:["(id)","No necesita datos."]);
+ if(m.s&&OTRO_EST[m.s])g.push([OTRO_EST[m.s],`Es ${m.s}: ${{"«association»":"llega por una flecha propia","«local»":"lo obtuvo antes","«parameter»":"le llegó en la firma","«global»":"es el singleton"}[m.s]}.`]);
+ return g}
 /* mensaje con casilleros: m = {f,t,n,c,r,o,p,s}, por = razones, mal = candidatas a distractora en orden de importancia */
-const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por));return Object.assign({contexto,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,mal),dibujar:dMensaje,correcta:lineaMsj(m)},o)};
+const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por));return Object.assign({contexto,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,(mal||[]).concat(malMsj(m))),dibujar:dMensaje,correcta:lineaMsj(m)},o)};
 /* dibujo o código con huecos: H = [[k, nombre, texto, por qué]] */
 const fDib=(contexto,pregunta,H,mal,dibujar,o)=>{const h=H.map(([k,nombre,t,por])=>({k,nombre,t,por}));return Object.assign({contexto,pregunta,huecos:h,extra:dos(h,mal),dibujar,correcta:h.map(x=>x.t||"—").join(" | ")},o)};
 /* GLOSARIO: definiciones en los dos sentidos. Salen de cómo lo usan las 7 soluciones oficiales; se revisan cuando esté el teórico. */

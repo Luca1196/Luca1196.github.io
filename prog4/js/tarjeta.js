@@ -1,6 +1,13 @@
 /* TARJETA: dibuja una instancia y recibe la respuesta. Una pantalla, una pregunta. Nada se resuelve solo y nunca pasa sola: hay «Continuar». */
 let T=null; /* {p, ins, t0, puestas:{k:1}, usadas:[], sel, err, fin, aviso} */
-const instancia=(p,semilla)=>{const r=azar(semilla),i=p.gen(r);i.semilla=semilla;i.lista=i.opciones?(i.fijo?i.opciones:r.mez(i.opciones)):r.mez(i.huecos.filter(h=>h.t!=null).map(h=>({t:h.t})).concat(i.extra||[]));return i};
+const instancia=(p,semilla)=>{const r=azar(semilla),usados=[],de=r.de;r.de=a=>{const x=de(a);if(x&&x.constructor===Object)usados.push(x);return x};const i=p.gen(r);r.de=de;i.semilla=semilla;i.lista=i.opciones?(i.fijo?i.opciones:r.mez(i.opciones)):r.mez(i.huecos.filter(h=>h.t!=null).map(h=>({t:h.t})).concat(i.extra||[]));presentar(i,usados);return i};
+/* OBJETOS PRESENTADOS (nota de Luca, 19/12: «¿Qué es pry? Siento que las tarjetas no están funcionando sin contexto»).
+   Todo nombre de objeto que aparece en la tarjeta (em, pry, as…) se presenta arriba como nombre:Clase, salvo que ya esté escrito así. */
+const NO_VAR=new Set(["a","o","y","e","u","de","do","re","con","al","es","se","la","el","en","un","si","no","le","lo"]);
+function presentar(i,U){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
+ const txt=[...(i.contexto||[]),i.pregunta,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
+ const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!new RegExp(lim(v)+":"+c).test(txt.replace(/:/g,":"))&&!txt.includes(v+":"+c));
+ if(P.length)i.contexto=[`Objetos: ${P.map(([v,c])=>v+":"+c).join(" · ")}`,...(i.contexto||[])]}
 function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,fin:null,aviso:null};dibujar()}
 /* el dato se marca al responder. Si no está en la tarjeta, a la tarjeta le falta información: se avisa en consola y lo detecta el control. */
 const conDato=l=>{const d=T.ins.dato,h=esc(l);if(!T.fin||!d)return h;const e=esc(d);return h.includes(e)?h.replace(e,`<mark>${e}</mark>`):h};
