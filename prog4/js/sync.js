@@ -10,7 +10,7 @@
   r.dia={};new Set([...Object.keys(a.dia||{}),...Object.keys(b.dia||{})]).forEach(d=>{const x=(a.dia||{})[d]||{ap:[]},y=(b.dia||{})[d]||{ap:[]};r.dia[d]={ap:[...new Set([...x.ap,...y.ap])],ms:Math.max(x.ms||0,y.ms||0),r:Math.max(x.r||0,y.r||0),ok:Math.max(x.ok||0,y.ok||0)}});
   ["err","log"].forEach(k=>{const M=new Map();[...(a[k]||[]),...(b[k]||[])].forEach(e=>M.set(e.t+e.id,e));r[k]=[...M.values()].sort((x,y)=>x.t-y.t).slice(-3000)});return r};
  S.cambio=()=>{S.sucio=true;clearTimeout(S.t);S.t=setTimeout(S.ir,30000)};
- S.ir=async()=>{if(!tok()||S.ocupado||!navigator.onLine)return;S.ocupado=true;clearTimeout(S.t);
+ S.tok=tok;S.ir=async()=>{if(!tok()){S.msg="Sin sincronizar: falta el token en este navegador";cabecera();return}if(S.ocupado||!navigator.onLine)return;S.ocupado=true;clearTimeout(S.t);
   try{for(let i=0;i<3;i++){const r=await fetch(API+"?ref="+BR+"&t="+Date.now(),{headers:H(),cache:"no-store"});let sha,rem=VACIO(),txt="";
     if(r.ok){const j=await r.json();sha=j.sha;if(j.content)txt=decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))));
       else if(j.size)txt=await(await fetch(API+"?ref="+BR+"&t="+Date.now(),{headers:Object.assign(H(),{Accept:"application/vnd.github.raw+json"}),cache:"no-store"})).text(); /* más de 1 MB */
