@@ -69,7 +69,11 @@ function malMsj(m){const g=[],t=m.t||"",n=m.n||"";
  if(m.s&&OTRO_EST[m.s])g.push([OTRO_EST[m.s],`Es ${m.s}: ${{"«association»":"llega por una flecha propia","«local»":"lo obtuvo antes","«parameter»":"le llegó en la firma","«global»":"es el singleton"}[m.s]}.`]);
  return g}
 /* mensaje con casilleros: m = {f,t,n,c,r,o,p,s}, por = razones, mal = candidatas a distractora en orden de importancia */
-const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por));return Object.assign({contexto,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,(mal||[]).concat(malMsj(m))),dibujar:dMensaje,correcta:lineaMsj(m)},o)};
+/* Con o.antes (los mensajes anteriores que importan), el anterior se DIBUJA arriba y se saca la frase que lo contaba («Tengo: …»,
+   «x ejecuta el 3…», «Antes: …»). La firma se conserva: son datos. El que se arma se ve como en la hoja del examen. */
+const sinRelleno=(C,antes)=>!antes||!antes.length?C:C.map(l=>/^Tengo:/.test(l)&&/Firma:/.test(l)?l.slice(l.indexOf("Firma:")):l).filter(l=>!/^Tengo:|^Antes[,:]| ejecuta el /.test(l)).map(l=>l.replace(/^▶ /,""));
+const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por)),A=o.antes||[],C=sinRelleno(contexto,A),dato=C.some(l=>l.includes(o.dato))?o.dato:C[C.length-1];
+ return Object.assign({contexto:C,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,(mal||[]).concat(malMsj(m))),dibujar:A.length?dNuevo:dMensaje,correcta:lineaMsj(m)},o,{dato,bloque:A.length?dCom(A):"",antes:undefined})};
 /* dibujo o código con huecos: H = [[k, nombre, texto, por qué]] */
 const fDib=(contexto,pregunta,H,mal,dibujar,o)=>{const h=H.map(([k,nombre,t,por])=>({k,nombre,t,por}));return Object.assign({contexto,pregunta,huecos:h,extra:dos(h,mal),dibujar,correcta:h.map(x=>x.t||"—").join(" | ")},o)};
 /* GLOSARIO: definiciones en los dos sentidos. Salen de cómo lo usan las 7 soluciones oficiales; se revisan cuando esté el teórico. */

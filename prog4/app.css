@@ -55,3 +55,8 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .ops.cortas{display:flex;flex-wrap:wrap;gap:6px}.ops.cortas button{flex:1 0 auto;min-width:64px;justify-content:center;font:600 14px var(--m)}
 .paq b.ln{display:inline-block;width:1.6em;color:var(--mut);font-weight:400;text-indent:0}
 .paq.code div,.paq:has(b.ln) div{white-space:pre-wrap;padding-left:1.6em;text-indent:-1.6em}
+/* COMUNICACIÓN COMO EN EL EXAMEN */
+.uml.com{padding:2px 0;margin:2px 0}.uml.com .uf{gap:30px 150px;flex-wrap:nowrap;justify-content:center}.uml.com .uf+.uf{margin-top:38px}.uc.obj{min-width:0}.uc.obj .h{font-weight:600;padding:4px 8px;white-space:nowrap}.uc.multi{box-shadow:4px -4px 0 -1.5px var(--card),4px -4px 0 0 var(--fg);margin-top:4px}
+.uml.com .mu{white-space:normal;max-width:150px;text-align:center;font-weight:500;font-size:11.5px;line-height:1.3}.uml.com .mu i{font-size:10.5px;color:var(--mut)}
+.uml.nuevo{margin-top:4px}.uml.nuevo .uf{gap:10px 70px;flex-wrap:wrap}.uml.nuevo .uf+.uf{margin-top:20px}.etq{text-align:center;margin:4px 0 0;font:13px/2 var(--m)}.paq .uml.com{font-family:system-ui}
+.banco{gap:6px}.banco button{padding:3px 9px;min-height:36px;font-size:14px}

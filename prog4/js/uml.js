@@ -24,6 +24,20 @@ function miniDib(t){const m=(a,b,l)=>uDiag([[["a",dClase(a)],["b",dClase(b)]]],[
  if(/^Clase de asociación/.test(x))return uDiag([[["a",dClase(A)],["b",dClase(B)]],[["x",dClase("X")]]],[{a:"a",b:"b",t:"aso"},{a:"x",b:0,t:"ac"}],"mini");
  if(/^Clase común/.test(x))return uDiag([[["a",dClase(A)],["x",dClase("X")],["b",dClase(B)]]],[{a:"a",b:"x",t:"nav"},{a:"x",b:"b",t:"nav"}],"mini");
  return""}
+/* COMUNICACIÓN COMO EN EL EXAMEN (nota de Luca, 19/12: «ver el mensaje anterior renderizado, como en un examen, sin relleno»).
+   M = mensajes {n,f,t,c,r,o,p,s}. Cada objeto es una caja (la colección, apilada); cada par emisor → receptor, un link con sus mensajes
+   numerados y una flechita del lado del texto; el estereotipo, pegado al receptor. */
+const cajaObj=n=>`<div class="uc obj${/\*\s*$/.test(n)?" multi":""}"><div class="h">${esc(n.replace(/\s*\*\s*$/,""))}</div></div>`;
+const etiq=m=>[m.n,m.c,m.r,m.o+m.p].filter(Boolean).join(" ");
+/* un objeto por variable («do» y «do:Docente» son el mismo); la colección y los anónimos, por su clase. Filas por quién manda a quién. */
+function dCom(M){if(!M.length)return"";const O=[],clave=n=>/^\w+:/.test(n)?n.split(":")[0]:n.trim(),
+ id=n=>{const k=clave(n);let i=O.findIndex(o=>o.k==k);if(i<0){O.push({k,n});i=O.length-1}else if(n.length>O[i].n.length)O[i].n=n;return"o"+i};
+ const G=new Map();M.forEach(m=>{const a=id(m.f),b=id(m.t),k=a+">"+b;G.has(k)||G.set(k,{a,b,L:[],s:m.s});G.get(k).L.push(m)});
+ const prof={};O.forEach((_,i)=>prof["o"+i]=0);for(let v=0;v<O.length;v++)[...G.values()].forEach(g=>{if(g.a!=g.b)prof[g.b]=Math.max(prof[g.b],prof[g.a]+1)});
+ const F=[];O.forEach((o,i)=>{const f=prof["o"+i];(F[f]=F[f]||[]).push(["o"+i,cajaObj(o.n)])});
+ return uDiag(F,[...G.values()].map(g=>({a:g.a,b:g.b,t:"msg",m:g.L.map(m=>esc(etiq(m))).join("<br>"),mb:`<i>${esc(g.s||"")}</i>`})),"com")}
+/* el mensaje que se arma: dos cajas con huecos, el link con su flechita y la etiqueta abajo, en el orden del examen */
+const dNuevo=v=>uDiag([[["a",`<div class="uc obj"><div class="h">${v("f")}</div></div>`],["b",`<div class="uc obj"><div class="h">${v("t")}</div></div>`]]],[{a:"a",b:"b",t:"msg"}],"com nuevo")+`<div class="etq">${v("n")} ${v("c")} ${v("r")} ${v("o")}${v("p")} ${v("s")}</div>`;
 /* --- geometría --- */
 function conectar(raiz){(raiz||document).querySelectorAll(".uml").forEach(U=>{const L=JSON.parse(U.dataset.l),R=U.getBoundingClientRect(),S=U.querySelector("svg.lin");if(!R.width)return;
  const bx=id=>{const r=U.querySelector(`[data-u="${id}"] .uc`).getBoundingClientRect();return{x:r.left-R.left,y:r.top-R.top,w:r.width,h:r.height}},seg=[],ya=new Set();let s="";
@@ -34,12 +48,12 @@ function conectar(raiz){(raiz||document).querySelectorAll(".uml").forEach(U=>{co
   if(l.t=="gen"){p=[a.x+a.w/2,a.y];q=[b.x+b.w/2,b.y+b.h];const y=(b.y+b.h+14+a.y)/2;s+=`<path d="M${p}L${p[0]},${y}L${q[0]},${y}L${q[0]},${q[1]+14}"/>`;if(!ya.has(l.b)){ya.add(l.b);s+=`<path class="tri" d="M${q}L${q[0]-9},${q[1]+14}L${q[0]+9},${q[1]+14}Z"/>`}seg[i]=[p,q];return}
   if(a.x+a.w<=b.x+2||b.x+b.w<=a.x+2){const iz=a.x<b.x,[ya_,yb]=mid(a.y,a.y+a.h,b.y,b.y+b.h);p=[iz?a.x+a.w:a.x,ya_];q=[iz?b.x:b.x+b.w,yb]}
   else{const ar=a.y<b.y,[xa,xb]=mid(a.x,a.x+a.w,b.x,b.x+b.w);p=[xa,ar?a.y+a.h:a.y];q=[xb,ar?b.y:b.y+b.h]}
-  seg[i]=[p,q];s+=linea(p,q,l.t=="dep"?"6 4":l.t=="q"?"2 5":"",l.t=="q"?"q":"");if(/nav|dep|doble/.test(l.t))s+=punta(q,p);if(l.t=="doble")s+=punta(p,q)});
+  seg[i]=[p,q];s+=linea(p,q,l.t=="dep"?"6 4":l.t=="q"?"2 5":"",l.t=="q"?"q":"");if(/nav|dep|doble/.test(l.t))s+=punta(q,p);if(l.t=="msg"){const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,hor=Math.abs(ux)>=Math.abs(uy),nx=hor?0:(q[0]-p[0]<-4?-1:1),ny=hor?-1:0,c=[(p[0]+q[0])/2+nx*7,(p[1]+q[1])/2+ny*7],a=[c[0]-ux*11,c[1]-uy*11],b=[c[0]+ux*11,c[1]+uy*11];s+=`<path d="M${a}L${b}"/>`+punta(b,a)}if(l.t=="doble")s+=punta(p,q)});
  L.forEach((l,i)=>{if(l.t!="ac"||!seg[l.b])return;const[p,q]=seg[l.b],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],x=bx(l.a);s+=linea(m,[x.x+x.w/2,x.y],"6 4");seg[i]=[m,[x.x+x.w/2,x.y]]});
  S.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`);S.setAttribute("width",R.width);S.setAttribute("height",R.height);S.innerHTML=s;
  /* multiplicidades: pegadas a su caja. La de a, arriba de la línea (o a la derecha); la de b, abajo (o a la izquierda): así no se pisan aunque la línea sea corta */
  U.querySelectorAll(".mu").forEach(e=>{const g=seg[+e.dataset.i];if(!g)return;let[p,q]=g;if(e.dataset.e=="mb")[p,q]=[q,p];const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,w=e.offsetWidth,h=e.offsetHeight,hor=Math.abs(ux)>=Math.abs(uy);let x,y;
-  if(e.dataset.e=="m"){const c=[(p[0]+q[0])/2,(p[1]+q[1])/2];[x,y]=hor?[c[0]-w/2,c[1]-h-3]:[c[0]+6,c[1]-h/2]}
+  if(e.dataset.e=="m"){const c=[(p[0]+q[0])/2,(p[1]+q[1])/2],k=U.classList.contains("com")?12:0,kv=k?22:0;[x,y]=hor?[c[0]-w/2,c[1]-h-3-k]:q[0]-p[0]<-4?[c[0]-6-kv-w,c[1]-h/2]:[c[0]+6+kv,c[1]-h/2]}
   else{const A=[p[0]+ux*5,p[1]+uy*5];const o=e.dataset.e=="ma";[x,y]=hor?[ux>0?A[0]:A[0]-w,o?A[1]-h-2:A[1]+3]:[o?A[0]+5:A[0]-w-5,uy>0?A[1]:A[1]-h]}
-  e.style.left=Math.round(x)+"px";e.style.top=Math.round(y)+"px";e.style.visibility="visible"})})}
+  if(e.dataset.e=="m")e.style.textAlign=hor?"center":q[0]-p[0]<-4?"right":"left";e.style.left=Math.round(x)+"px";e.style.top=Math.round(y)+"px";e.style.visibility="visible"})})}
 addEventListener("resize",()=>conectar());
