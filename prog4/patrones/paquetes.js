@@ -19,7 +19,7 @@ const PQ={
   return{op:`total${D}(id${X})`,desc:`Total de ${pl}, por niveles. En el DCD: ${X} → ${Y} * → ${Z} *.`,L:[
   L(1,":Controlador",`:${X} *`,"find",{r:x,p:`(id${X})`,s:"«association»"}),L(2,":Controlador",`${x}:${X}`,`total${D}`,{r:"total"}),
   L("2.1*",x,`:${Y} *`,"next",{c:"[foreach]",r:y,s:"«association»"}),L("2.2*",x,`${y}:${Y}`,`total${D}`,{r:"sub"}),
-  L("2.2*.1*",y,`:${Z} *`,"next",{c:"[foreach]",r:z,s:"«association»"}),L("2.2*.2*",y,`${z}:${Z}`,`get${D}`,{r:"v"})],nota:"cada nivel suma lo suyo y lo devuelve"}}},
+  L("2.2.1*",y,`:${Z} *`,"next",{c:"[foreach]",r:z,s:"«association»"}),L("2.2.2*",y,`${z}:${Z}`,`get${D}`,{r:"v"})],nota:"cada nivel suma lo suyo y lo devuelve"}}},
  delegar:{nom:"buscar/y delegar",ex:5,usa:["com-dueño","not-vis"],rot:"buscar y delegar",gen:r=>{const d=r.de(DM);return{op:`get${d.dat}(${d.ak}, ${d.bk})`,desc:`Devuelve ${d.ld} de ${d.ub} ${d.da}.`,L:[
   L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`get${d.B}`,{r:d.bv,p:`(${d.bk})`}),
   L("2.1",d.av,`:${d.B} *`,"find",{r:d.bv,p:`(${d.bk})`,s:"«association»"}),L(3,":Controlador",`${d.bv}:${d.B}`,`get${d.dat}`,{r:d.dv})],nota:`${d.A} busca entre los suyos: el Controlador no ve sus ${d.pb}`}}},
@@ -31,6 +31,47 @@ const PQ={
   L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`baja${d.B}`,{p:`(${d.bk})`}),
   L("2.1",d.av,`:${d.B} *`,"find",{r:d.bv,p:`(${d.bk})`,s:"«association»"}),L("2.2",d.av,`:${d.B} *`,"remove",{p:`(${d.bv})`,s:"«association»"}),
   L("2.3",d.av,`${d.bv}:${d.B}`,"destroy")],nota:"primero se saca de la colección; destroy al final"}}},
+ subtipo:{nom:"un diagrama/por subclase",ex:5,usa:["com-subtipo","dcd-abs"],rot:"un diagrama por subclase",gen:r=>{const[A,S1,S2,op,v,C,c,g]=r.de(SUB),x=A.toLowerCase().slice(0,3);r.de([{A,av:x}]);return{op:`${op}(id${A}): Real`,desc:`${S1} y ${S2} lo calculan distinto. ${S2} recorre su colección de ${C}.`,L:[
+  L(1,":Controlador",`:${A} *`,"find",{r:x,p:`(id${A})`,s:"«association»"}),
+  Object.assign(L(2,":Controlador",`${x}:${A}`,op,{r:v}),{x2:[[`2: :Controlador → ${x}:${S1} : ${v} := ${op}() «local»`,`El mensaje va a ${A}: cada subclase tiene su propio diagrama.`]]}),
+  X(`en :${S1} · nota: retorna ${v}`,[`en :${A} · nota: retorna ${v}`,`${A} es abstracta: el diagrama es de cada subclase.`]),
+  X(`en :${S2} · 1*: → :${C} * : [foreach] ${c} := next() «association»`,[`en :${S2} · 1: → :${C} * : [foreach] ${c} := next() «association»`,"Se repite: lleva *."],[`en :${A} · 1*: → :${C} * : [foreach] ${c} := next() «association»`,`El recorrido es de ${S2}, no de todas.`]),
+  X(`en :${S2} · 2*: → ${c}:${C} : m := ${g}() «local»`,[`en :${S2} · 2*: → :${C} * : m := ${g}() «local»`,`El dato lo tiene cada uno: ${c}:${C}.`])],nota:`${v} = suma de los m`}}},
+ encontrar:{nom:"encontrar/sin clave",ex:3,usa:["com-cual","paq-filtrar-sigue"],rot:"recorrer hasta encontrar",gen:r=>{const d=r.de(DM);return{op:`${d.A} tiene que actuar sobre ${d.ub} que tiene cierto ${d.fl.toLowerCase()}, pero no lo guarda por ese dato.`,desc:`Llega el ${d.fl.toLowerCase()} buscado: ${d.fv}B.`,L:[
+  L(2,":Controlador",`${d.av}:${d.A}`,`procesar${d.B}`,{p:`(${d.fv}B)`}),
+  L("2.1*",d.av,`:${d.B} *`,"next",{c:"[foreach]",r:d.bv,s:"«association»"}),
+  Object.assign(L("2.2*",d.av,`${d.bv}:${d.B}`,`get${d.fl}`,{r:d.fv}),{x2:[[`2.2*: ${d.av} → :${d.B} * : ${d.fv} := find(${d.fv}B) «association»`,`No los guarda por ${d.fl.toLowerCase()}: find no sirve, se pregunta a cada uno.`]]}),
+  Object.assign(L("2.3*",d.av,`${d.bv}:${d.B}`,"procesar",{c:`[${d.fv} == ${d.fv}B]`}),{x2:[[`2.3*: ${d.av} → ${d.bv}:${d.B} : [${d.fv}B] procesar() «local»`,"La condición compara lo que pidió con lo buscado."]]})],nota:"solo actúa sobre el que coincide"}}},
+ accion:{nom:"hacer algo/a cada uno",ex:3,usa:["com-todos","not-ast"],rot:"recorrer y hacer algo a cada uno",gen:r=>{const d=r.de(DM),a=r.de(["marcar","actualizar","notificar"]);return{op:`${a}${d.B}s(${d.ak}, fecha)`,desc:`A todos los ${d.pb} ${d.da} se les registra la fecha. No devuelve nada.`,L:[
+  L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),
+  L(2,":Controlador",`${d.av}:${d.A}`,`${a}${d.B}s`,{p:"(fecha)"}),
+  L("2.1*",d.av,`:${d.B} *`,"next",{c:"[foreach]",r:d.bv,s:"«association»"}),
+  Object.assign(L("2.2*",d.av,`${d.bv}:${d.B}`,"setFecha",{p:"(fecha)"}),{x2:[[`2.2*: ${d.av} → ${d.bv}:${d.B} : ok := setFecha(fecha) «local»`,"No devuelve nada que se use: sin :=."]]})],nota:""}}},
+ asociado:{nom:"dato de un/asociado",ex:4,usa:["not-vis","not-colec"],rot:"pedirle a un objeto asociado (no colección)",gen:r=>{const x=r.de(CX);return{op:`De cada ${x.X} hace falta el código de su ${x.B}.`,desc:`Cada ${x.X} tiene un solo ${x.B} (flecha ${x.X} → ${x.B} 1).`,L:[
+  L("2.1*",x.av,`:${x.X} *`,"next",{c:"[foreach]",r:x.xv,s:"«association»"}),
+  L("2.2*",x.av,`${x.xv}:${x.X}`,`getCodigo${x.B}`,{r:"cod"}),
+  Object.assign(L("2.2.1*",x.xv,`:${x.B}`,"getCodigo",{r:"cod",s:"«association»"}),{x2:[[`2.2.1*: ${x.xv} → :${x.B} * : cod := getCodigo() «association»`,`Es uno solo (multiplicidad 1): sin «*».`],[`2.2.1*: ${x.xv} → :${x.B} : cod := find(cod) «association»`,"Es el único que tiene: no se busca, se le pide."]]})],nota:""}}},
+ mismo:{nom:"mensaje a/sí mismo",ex:2,usa:["not-hijo","msj-create"],rot:"mensaje a sí mismo",gen:r=>{const d=r.de(DM);return{op:`agregar${d.B}(${d.ak}, datos)`,desc:`El código de ${d.ub} lo lleva ${d.la}: es su último código + 1.`,L:[
+  L(2,":Controlador",`${d.av}:${d.A}`,`agregar${d.B}`,{p:"(datos)"}),
+  Object.assign(L("2.1",d.av,`${d.av}:${d.A}`,"getCodigoIncr",{r:"cod"}),{x2:[[`2.1: ${d.av} → :Controlador : cod := getCodigoIncr() «local»`,`El último código lo guarda ${d.A}: se lo pide a sí mismo.`]]}),
+  L("2.2",d.av,`:${d.B}`,"create",{r:d.bv,p:"(cod, datos)"}),
+  L("2.3",d.av,`:${d.B} *`,"add",{p:`(${d.bv})`,s:"«association»"})],nota:"ultCodigo + 1 y lo actualiza"}}},
+ armar:{nom:"armar el Set/que devuelve",ex:1,usa:["paq-sumar-sigue","dss-ret"],rot:"recorrer y armar lo que se devuelve",gen:r=>{const d=r.de(DM);return{op:`listar${d.B}s(${d.ak}): Set(DT${d.B})`,desc:`Devuelve los datos de todos los ${d.pb} ${d.da}.`,L:[
+  L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),
+  L(2,":Controlador",`${d.av}:${d.A}`,`listar${d.B}s`,{r:"res"}),
+  L("2.1*",d.av,`:${d.B} *`,"next",{c:"[foreach]",r:d.bv,s:"«association»"}),
+  Object.assign(L("2.2*",d.av,`${d.bv}:${d.B}`,"getDT",{r:"dt"}),{x2:[[`2.2*: ${d.av} → :DT${d.B} : dt := create() «local»`,`Cada ${d.B} sabe sus datos: se le pide getDT().`]]})],nota:"cada dt se agrega al Set que se devuelve"}}},
+ cascada:{nom:"baja en/cascada",ex:1,usa:["paq-baja-sigue","paq-crear-sigue"],rot:"baja en cascada",gen:r=>{const x=r.de(CX);return{op:`Se da de baja ${x.av}:${x.A}: antes hay que borrar sus ${x.X}, que también guarda ${x.B}.`,desc:`En 1 y 2 ya se encontró ${x.av} y se le pidió eliminarLinks().`,L:[
+  L("2.1*",x.av,`:${x.X} *`,"next",{c:"[foreach]",r:x.xv,s:"«association»"}),
+  L("2.2*",x.av,`${x.xv}:${x.X}`,"eliminarLink"),
+  Object.assign(L("2.2.1*",x.xv,`:${x.B}`,`quitar${x.X}`,{p:`(${x.xv})`,s:"«association»"}),{x2:[[`2.2.1*: ${x.av} → :${x.X} * : remove(${x.xv}) «association»`,`Primero ${x.B}, el otro lado, lo suelta.`]]}),
+  L("2.2.1.1*",`:${x.B}`,`:${x.X} *`,"remove",{p:`(${x.xv})`,s:"«association»"}),
+  L("2.3*",x.av,`${x.xv}:${x.X}`,"destroy")],nota:"cada uno se suelta de los dos lados y después se destruye"}}},
+ existe:{nom:"¿existe?/y buscar",ex:1,usa:["com-dueño","not-cond"],rot:"ver si existe antes de buscar",gen:r=>{const d=r.de(DM);return{op:`procesar(${d.ak}, ${d.bk})`,desc:`Puede que ${d.la} no tenga ${d.ub} con ese ${d.bk}: si no está, no se hace nada.`,L:[
+  L(2,":Controlador",`${d.av}:${d.A}`,"procesar",{p:`(${d.bk})`}),
+  Object.assign(L("2.1",d.av,`:${d.B} *`,"exists",{r:"existe",p:`(${d.bk})`,s:"«association»"}),{x2:[[`2.1: ${d.av} → :${d.B} * : ${d.bv} := find(${d.bk}) «association»`,"Si no existe, find no tiene qué devolver: primero exists."]]}),
+  L("2.2",d.av,`:${d.B} *`,"find",{c:"[existe]",r:d.bv,p:`(${d.bk})`,s:"«association»"}),
+  L("2.3",d.av,`${d.bv}:${d.B}`,"procesar",{c:"[existe]"})],nota:""}}},
  singleton:{nom:"pedir al/singleton",ex:3,usa:["not-vis","com-id"],rot:"pedir al singleton",gen:r=>{const x=r.de(CX);return{op:`alta${x.X}(…)`,desc:`Al crearse, ${x.xv}:${x.X} necesita un número nuevo, y eso lo sabe solo el Controlador.`,L:[
   L("3.1",x.av,`:${x.X}`,"create",{r:x.xv,p:`(${x.bv}, ${x.d})`}),L("3.1.1",x.xv,":Controlador","getInstance",{r:"cont",s:"«global»"}),
   L("3.1.2",x.xv,"cont:Controlador","nuevoNumero",{r:"num"}),L("3.2",x.av,`:${x.X} *`,"add",{p:`(${x.xv})`,s:"«association»"})],nota:"el Controlador es «singleton»"}}}};
@@ -107,7 +148,7 @@ const CPP={tema:"3",
   X(`    instance = new ${C}();`,[`    ${C}* instance = new ${C}();`,"Así se crea una variable local y la de la clase queda en NULL."]),
   X(`  return instance;`,[`  return new ${C}();`,"Cada llamada daría otro: se devuelve el mismo."]),X(`}`)]}}}};
 /* --- las tres formas, para cualquier paquete --- */
-const T_=l=>l.f?txt(l):l.x,M_=l=>l.f?MUT(l):(l.m||[]),LAB=(l,i)=>l.f?l.n:String(i+1);
+const T_=l=>l.f?txt(l):l.x,M_=l=>l.f?MUT(l).concat(l.x2||[]):(l.m||[]),LAB=(l,i)=>l.f?l.n:String(i+1);
 let MAL="";
 const BLOQUE=(L,nota,ocultar,mal)=>L.map((m,i)=>{const n=m.f?"":`<b class="ln">${i+1}</b>`;return i===ocultar?`<div class="hueco-l">${n}${m.f?esc(m.n)+" ":""}…</div>`:`<div${i===mal?' data-mal':""}>${n}${esc(i===mal?MAL:T_(m))}</div>`}).join("")+(nota?`<div class="nt">nota: ${esc(nota)}</div>`:"");
 const CORTO={};
@@ -121,14 +162,16 @@ function formas(k,q,tema,corto){const id=f=>`paq-${tema=="2a"?"":tema+"-"}${k}-$
  patron(Object.assign({},base,{id:id("error"),rot:q.rot+" · ¿qué está mal?",usa:[id("falta")],trampas:"un paso con una cosa mal",resp:"El paso mal",gen:r=>{const g=q.gen(r),i=r.de(pos(g)),m=g.L[i],[malo,por]=r.de(M_(m));MAL=malo;
   const b=BLOQUE(g.L,g.nota,-1,i);return con(mo(ctx(g),"¿Qué está mal?",LAB(m,i),g.L.map((x,j)=>[LAB(x,j),j==i?"":"Esa está bien."]),{cortas:true,regla:`${por} Va: ${T_(m)}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),g,b)}}));
  ["sigue","falta","error"].forEach((f,j)=>NOMBRE[id(f)]=`${corto}/${["¿qué sigue?","¿qué falta?","¿qué mal?"][j]}`)}
-const C2A={sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
+/* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */
+const SUB=[["Empleado","Oficinista","Repartidor","calcularSueldo","sueldo","Entrega","ep","getMonto"],["Oferta","Remunerada","NoRemunerada","calcularBeneficio","b","Capacitacion","c","getCreditos"],["Tarea","Bug","Historia","contarHoras","horas","Subtarea","st","getHoras"],["Importacion","Pequena","Contenedor","calcularTasa","tasa","Pequena","pq","getValor"]];
+const C2A={subtipo:"subclases",encontrar:"encontrar",accion:"a cada uno",asociado:"asociado",mismo:"a sí mismo",armar:"armar Set",cascada:"cascada",existe:"¿existe?",sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
 Object.entries(PQ).forEach(([k,q])=>formas(k,q,"2a",C2A[k]));
 [[DSS,{listar:"listar",ingresar:"loop",confirmar:"confirmar"}],[DCD,{flechas:"del mensaje",crear:"vincular",singleton:"singleton"}],[CPP,{sumar:"sumar",alta:"alta",baja:"baja",singleton:"Singleton"}]].forEach(([G,c])=>Object.entries(G).forEach(([k,q])=>{if(k!="tema")formas(k,q,G.tema,c[k])}));
 /* PASOS DE EXAMEN DESPUÉS DE SUS PAQUETES: se mira qué hace cada paso y se le suma de previa el «¿qué sigue?» del paquete. */
-const QUE={"2a":[[/getInstance/,"paq-singleton"],[/remove|destroy/,"paq-baja"],[/create|add\w*\(/,"paq-crear"],[/\d\*\.\d+\*/,"paq-niveles"],[/\[(?!foreach)[^\]]+\]/,"paq-filtrar"],[/next\(\)/,"paq-sumar"],[/^\s*\d+\.\d+[^→]*→ :\w+ \* : \w+ := find/m,"paq-delegar"]],
+const QUE={"2a":[[/getInstance/,"paq-singleton"],[/eliminarLink|quitar\w+\(/,"paq-cascada"],[/remove|destroy/,"paq-baja"],[/exists/,"paq-existe"],[t=>/^(\w+)\n\1:/m.test(t),"paq-mismo"],[/create|add\w*\(/,"paq-crear"],[/\d+\.\d+\.\d+\.\d+\*/,"paq-niveles"],[/set\w+\(/,"paq-accion"],[/getDT|Set\(/,"paq-armar"],[/\[(?!foreach)[^\]]+\]/,"paq-filtrar"],[/next/,"paq-sumar"],[/→ :\w+ : [^\n]*«association»/,"paq-asociado"],[/find/,"paq-delegar"]],
  "1b":[[/loop/,"paq-1b-ingresar"],[/\balt\b|onfirmar|ancelar/,"paq-1b-confirmar"],[/Set\(|eleccionar/,"paq-1b-listar"]],
  "2b":[[/singleton|getInstance/,"paq-2b-singleton"],[/⇢|punteada/,"paq-2b-crear"],[/→|\*/,"paq-2b-flechas"]],
  "3":[[/getInstance|instance/,"paq-3-singleton"],[/erase|delete/,"paq-3-baja"],[/\bnew\b/,"paq-3-alta"],[/\bfor\b/,"paq-3-sumar"]]};
 PAT.filter(p=>p.tipo=="ejercicio"&&QUE[p.tema]).forEach(p=>{let t="";try{const i=instancia(p,1);t=[...i.contexto,i.pregunta,i.correcta||"",...(i.huecos||[]).map(h=>h.t||""),...(i.lista||[]).filter(o=>!o.por).map(o=>o.t)].join("\n")}catch(_){return}
- const q=QUE[p.tema].find(([re])=>re.test(t));if(q&&PID[q[1]+"-sigue"]&&!p.usa.includes(q[1]+"-sigue"))p.usa.push(q[1]+"-sigue")});
+ const q=QUE[p.tema].find(([re])=>typeof re=="function"?re(t):re.test(t));if(q&&PID[q[1]+"-sigue"]&&!p.usa.includes(q[1]+"-sigue"))p.usa.push(q[1]+"-sigue")});
 })();
