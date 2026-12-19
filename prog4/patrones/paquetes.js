@@ -46,18 +46,89 @@ function MUT(m){const R=[],c=Object.assign({},m),k=(o,por)=>R.push([txt(Object.a
  if(m.f!=":Controlador")k({f:":Controlador"},`Lo manda ${m.f}, que es quien ejecuta.`);
  if(m.o=="find")k({o:"next",c:"[foreach]"},"Se busca uno por clave: find.");else if(m.o=="next")k({o:"find",c:"",p:"(id)"},"Se recorren todos: next.");
  return R}
-const BLOQUE=(L,nota,ocultar,mal)=>L.map((m,i)=>i===ocultar?`<div class="hueco-l">${esc(m.n)} …</div>`:`<div${i===mal?' data-mal':""}>${esc(i===mal?MAL:txt(m))}</div>`).join("")+(nota?`<div class="nt">nota: ${esc(nota)}</div>`:"");
+/* --- paquetes de DSS, DCD y C++: cada línea es {x: texto, m: [[línea mal, porqué], …]} --- */
+const X=(x,...m)=>({x,m});
+const may=t=>t[0].toUpperCase()+t.slice(1),col=d=>d.B.toLowerCase()+(/[aeiou]$/i.test(d.B)?"s":"es");
+const DSS={tema:"1b",
+ listar:{nom:"listar/y elegir",ex:6,usa:["dss-ret","dss-mem"],rot:"listar y elegir",gen:r=>{const d=r.de(DM);return{op:`El actor elige ${d.ua||"un "+d.A.toLowerCase()} y después ${d.ub}.`,desc:`El Sistema le muestra la lista de cada uno.`,L:[
+  X(`listar${d.A}s(): Set(DT${d.A})`,[`listar${d.A}s()`,"Muestra una lista: devuelve Set(DT…)."],[`listar${d.A}s(): DT${d.A}`,"Son varios: Set(…)."]),
+  X(`seleccionar${d.A}(${d.ak}) «recuerda»`,[`seleccionar${d.A}(${d.ak})`,"Se usa después: el Sistema lo recuerda."],[`seleccionar${d.A}() «recuerda»`,"Tiene que decir cuál: lleva la clave."]),
+  X(`listar${d.B}s(): Set(DT${d.B})`,[`listar${d.B}s(${d.ak}): Set(DT${d.B})`,`El Sistema ya recuerda ${d.la}: no se manda otra vez.`],[`listar${d.B}s()`,"Muestra una lista: devuelve Set(DT…)."]),
+  X(`seleccionar${d.B}(${d.bk}) «recuerda»`,[`seleccionar${d.B}(${d.ak}, ${d.bk}) «recuerda»`,`${may(d.la)} ya está recordado: solo va ${d.bk}.`],[`seleccionar${d.B}(${d.bk})`,"Se usa después: el Sistema lo recuerda."])]}}},
+ ingresar:{nom:"ingresar/varios",ex:7,usa:["dss-frag","dss-dentro"],rot:"ingresar varios (loop)",gen:r=>{const d=r.de(DM);return{op:`El actor elige ${d.la} y le agrega ${d.pb}, uno por vez, hasta que no quiere más.`,desc:"Al final confirma.",L:[
+  X(`ingresar${d.A}(${d.ak}) «recuerda»`,[`ingresar${d.A}(${d.ak})`,"Se usa en cada agregar: el Sistema lo recuerda."]),
+  X(`loop [desea agregar ${d.pb}]`,[`alt [desea agregar ${d.pb}]`,"Se repite: loop, no alt."],[`opt [desea agregar ${d.pb}]`,"opt pasa a lo sumo una vez: se repite, loop."]),
+  X(`   agregar${d.B}(${d.bk}) «recuerda»`,[`   agregar${d.B}(${d.ak}, ${d.bk}) «recuerda»`,`${may(d.la)} ya está recordado.`],[`   agregar${d.B}(${d.bk})`,"Hay que juntarlos hasta confirmar: «recuerda»."]),
+  X(`fin del loop`,[`fin del alt`,"Lo que se repite va en un loop."]),
+  X(`confirmar() «da de alta y libera la memoria»`,[`confirmar()`,"Al final el Sistema libera la memoria."],[`   confirmar() (dentro del loop)`,"Se confirma una sola vez, afuera del loop."])]}}},
+ confirmar:{nom:"confirmar o/cancelar",ex:4,usa:["dss-frag","dss-ret"],rot:"confirmar o cancelar",gen:r=>{const d=r.de(DM);return{op:`El actor elige ${d.ub}, ve un resumen y decide si confirma.`,desc:"Si cancela, no se guarda nada.",L:[
+  X(`seleccionar${d.B}(${d.bk}): DTResumen «recuerda»`,[`seleccionar${d.B}(${d.bk}) «recuerda»`,"Le muestra un resumen: devuelve un DataType."],[`seleccionar${d.B}(${d.bk}): DTResumen`,"Se confirma después: el Sistema lo recuerda."]),
+  X(`alt [desea confirmar]`,[`loop [desea confirmar]`,"Pasa una vez: alt, no loop."],[`opt [desea confirmar]`,"Cancelar también es un mensaje: alt con dos ramas."]),
+  X(`   confirmar() «da de alta y libera la memoria»`,[`   confirmar(${d.bk}) «da de alta y libera la memoria»`,"El Sistema ya lo recuerda: no lleva parámetros."]),
+  X(`[else] cancelar() «libera la memoria»`,[`[else] cancelar()`,"Aunque cancele, el Sistema libera lo que recordaba."],[`[else] cancelar(): DTResumen`,"Cancelar no muestra nada."])]}}}};
+const DCD={tema:"2b",
+ flechas:{nom:"de la comunicación/al DCD",ex:7,usa:["dcd-flecha","dcd-donde"],rot:"de la comunicación al DCD",gen:r=>{const d=r.de(DM);return{op:`total${d.dat}(${d.ak}) en comunicación: find en ${d.A}, ${d.A} recorre sus ${d.B} y le pide ${d.ld} a cada uno.`,desc:"¿Qué queda en el DCD?",L:[
+  X(`Controlador +total${d.dat}(${d.ak}): Real`,[`Controlador +total${d.dat}(): Real`,`Le llega ${d.ak}: va como parámetro.`]),
+  X(`Controlador → ${d.A} *`,[`Controlador ⇢ ${d.A}`,"Hace find en la colección: flecha llena con *."],[`Controlador → ${d.A}`,"Es una colección: lleva *."]),
+  X(`${d.A} +total${d.dat}(): Real`,[`Controlador +get${d.dat}(): Real`,`El mensaje lo recibe ${d.A}: la operación va en ${d.A}.`]),
+  X(`${d.A} → ${d.B} *`,[`${d.B} → ${d.A} *`,`La flecha sale de quien manda: ${d.A}.`],[`${d.A} ⇢ ${d.B}`,"Hace next en la colección: flecha llena con *."]),
+  X(`${d.B} +get${d.dat}(): Real`,[`${d.A} +get${d.dat}(): Real`,`El mensaje lo recibe ${d.B}: la operación va en ${d.B}.`])]}}},
+ crear:{nom:"vincular/en el DCD",ex:5,usa:["dcd-flecha","dcd-doble"],rot:"crear y vincular en el DCD",gen:r=>{const x=r.de(CX);return{op:`En comunicación: ${x.A} crea ${x.X}, lo agrega a los suyos y se lo pasa a ${x.bv}:${x.B} (add «parameter»), que también lo guarda.`,desc:"¿Qué queda en el DCD?",L:[
+  X(`${x.A} +alta${x.X}(${x.B}, ${x.d})`,[`${x.X} +alta${x.X}(${x.B}, ${x.d})`,`El alta la recibe ${x.A}.`]),
+  X(`${x.A} → ${x.X} *`,[`${x.A} ⇢ ${x.X}`,`${x.A} los guarda: flecha llena con *.`]),
+  X(`${x.A} ⇢ ${x.B}`,[`${x.A} → ${x.B} *`,`A ${x.B} lo conoce por parámetro: punteada.`]),
+  X(`${x.B} +add${x.X}(${x.X})`,[`${x.A} +add${x.X}(${x.X})`,`El add lo recibe ${x.B}.`]),
+  X(`${x.B} → ${x.X} *`,[`${x.X} → ${x.B} *`,`Guarda ${x.B}: la flecha sale de ${x.B}.`],[`${x.B} ⇢ ${x.X}`,`${x.B} también los guarda: flecha llena con *.`])]}}},
+ singleton:{nom:"singleton/en el DCD",ex:3,usa:["dcd-sing"],rot:"singleton en el DCD",gen:r=>{const x=r.de(CX);return{op:`En comunicación: ${x.xv}:${x.X} hace cont := getInstance() «global» y le pide nuevoNumero() al Controlador.`,desc:"¿Qué queda en el DCD?",L:[
+  X(`«singleton» Controlador`,[`Controlador`,"Tiene getInstance(): se marca «singleton»."]),
+  X(`Controlador +getInstance(): Controlador`,[`Controlador +getInstance()`,"Devuelve la instancia: : Controlador."]),
+  X(`Controlador +nuevoNumero(): Int`,[`${x.X} +nuevoNumero(): Int`,"El mensaje lo recibe el Controlador."]),
+  X(`${x.X} ⇢ Controlador`,[`${x.X} → Controlador`,"No guarda la referencia: la pide cada vez, punteada."])]}}}};
+const CPP={tema:"3",
+ sumar:{nom:"recorrer y/sumar en C++",ex:5,usa:["cod-for","cpp-col"],rot:"recorrer y sumar en C++",gen:r=>{const d=r.de(DM),c=col(d);return{op:`map<int, ${d.B}*> ${c}; en ${d.A}`,desc:`total${d.dat}() suma ${d.ld} de todos.`,code:1,L:[
+  X(`float ${d.A}::total${d.dat}() {`,[`float total${d.dat}() {`,`Es de la clase: ${d.A}::.`]),
+  X(`  float total = 0;`,[`  float total;`,"Sin inicializar arranca con basura: = 0."]),
+  X(`  for (auto& par : ${c})`,[`  for (${d.B} b : ${c})`,"Es un map: cada elemento es un par clave → puntero."]),
+  X(`    total += par.second->get${d.dat}();`,[`    total += par.second.get${d.dat}();`,"second es un puntero: ->, no punto."],[`    total += par.first->get${d.dat}();`,"first es la clave; el objeto es second."],[`    total = par.second->get${d.dat}();`,"Así se pisa en cada vuelta: +=."]),
+  X(`  return total;`,[`  return 0;`,"Devuelve lo que sumó."]),X(`}`)]}}},
+ alta:{nom:"alta en/un map",ex:5,usa:["cod-alta","cpp-col"],rot:"alta en un map",gen:r=>{const d=r.de(DM),c=col(d),v=d.bv;return{op:`map<int, ${d.B}*> ${c}; en ${d.A}`,desc:`alta${d.B}(${d.bk}) crea uno y lo guarda.`,code:1,L:[
+  X(`void ${d.A}::alta${d.B}(int ${d.bk}) {`,[`void alta${d.B}(int ${d.bk}) {`,`Es de la clase: ${d.A}::.`]),
+  X(`  ${d.B}* ${v} = new ${d.B}(${d.bk});`,[`  ${d.B} ${v} = new ${d.B}(${d.bk});`,"new devuelve un puntero: *."],[`  ${d.B}* ${v} = ${d.B}(${d.bk});`,"Sin new, se destruye al salir de la función."]),
+  X(`  ${c}[${d.bk}] = ${v};`,[`  ${c}.push_back(${v});`,"Es un map: se guarda con su clave."],[`  ${c}[${v}] = ${d.bk};`,"La clave va entre corchetes; el puntero es el valor."]),X(`}`)]}}},
+ baja:{nom:"baja en/un map",ex:3,usa:["cpp-sacar","cod-del"],rot:"baja en un map",gen:r=>{const d=r.de(DM),c=col(d),v=d.bv;return{op:`map<int, ${d.B}*> ${c}; en ${d.A}`,desc:`baja${d.B}(${d.bk}) lo saca y lo destruye.`,code:1,L:[
+  X(`void ${d.A}::baja${d.B}(int ${d.bk}) {`),
+  X(`  ${d.B}* ${v} = ${c}[${d.bk}];`,[`  ${d.B} ${v} = ${c}[${d.bk}];`,"Se guardan punteros: *."]),
+  X(`  ${c}.erase(${d.bk});`,[`  ${c}.remove(${d.bk});`,"En un map de la STL es erase."],[`  delete ${c};`,"Se borra uno, no la colección."]),
+  X(`  delete ${v};`,[`  ${v} = NULL;`,"Así no se libera la memoria: delete."]),X(`}`)]}}},
+ singleton:{nom:"Singleton/en C++",ex:4,usa:["cod-sing","pat-sing"],rot:"Singleton en C++",gen:r=>{const C=r.de(["Controlador","ManejadorPedidos","ManejadorAgenda","Sistema"]);return{op:`static ${C}* instance; y constructor privado en el .h`,desc:"getInstance() da siempre el mismo.",code:1,L:[
+  X(`${C}* ${C}::instance = NULL;`,[`${C}* instance = NULL;`,`Es el atributo de la clase: ${C}::instance.`]),
+  X(`${C}* ${C}::getInstance() {`,[`${C} ${C}::getInstance() {`,"Devuelve un puntero: *."]),
+  X(`  if (instance == NULL)`,[`  if (instance != NULL)`,"Se crea solo si todavía no existe: == NULL."]),
+  X(`    instance = new ${C}();`,[`    ${C}* instance = new ${C}();`,"Así se crea una variable local y la de la clase queda en NULL."]),
+  X(`  return instance;`,[`  return new ${C}();`,"Cada llamada daría otro: se devuelve el mismo."]),X(`}`)]}}}};
+/* --- las tres formas, para cualquier paquete --- */
+const T_=l=>l.f?txt(l):l.x,M_=l=>l.f?MUT(l):(l.m||[]),LAB=(l,i)=>l.f?l.n:String(i+1);
 let MAL="";
-Object.entries(PQ).forEach(([k,q])=>{const base={tema:"2a",tipo:"paquete",ex:q.ex,varia:"dominio, clases, variables y claves",bordes:false,sale:"Soluciones oficiales de las 7 pruebas",decide:"qué mensaje sigue en el paquete"};
- const ctx=(g)=>[`${g.op}`,g.desc];
- patron(Object.assign({},base,{id:`paq-${k}-sigue`,rot:q.rot+" · ¿qué sigue?",usa:q.usa,trampas:"la línea con una cosa mal; saltearse un paso",resp:"La línea siguiente del paquete",gen:r=>{const g=q.gen(r),i=r.ent(1,g.L.length-1),m=g.L[i],M=r.mez(MUT(m)).slice(0,2),sig=g.L[i+1];
-  const ops=[[txt(m),""],...M];if(sig&&ops.length<4)ops.push([txt(sig),"Te salteaste un paso: antes va otra línea."]);
-  return Object.assign(mo(ctx(g),"¿Qué línea sigue?",txt(m),ops,{regla:q.rot[0].toUpperCase()+q.rot.slice(1)+": "+g.L.map(x=>x.o+(x.c=="[foreach]"?" [foreach]":"")).join(" → ")+".",dato:g.desc,lado:"línea "+m.n,fuente:"Paquete "+q.rot}),{fijo:false,bloque:BLOQUE(g.L.slice(0,i),"")})}}));
- patron(Object.assign({},base,{id:`paq-${k}-falta`,rot:q.rot+" · ¿qué falta?",usa:[`paq-${k}-sigue`],trampas:"la línea con una cosa mal",resp:"La línea que falta",gen:r=>{const g=q.gen(r),i=r.ent(0,g.L.length-1),m=g.L[i],M=r.mez(MUT(m)).slice(0,2);
-  return Object.assign(mo(ctx(g),"¿Qué línea falta?",txt(m),[[txt(m),""],...M],{regla:`En ${q.rot}, la línea ${m.n} es ${txt(m)}.`,dato:g.desc,lado:"línea "+m.n,fuente:"Paquete "+q.rot}),{fijo:false,bloque:BLOQUE(g.L,g.nota,i)})}}));
- patron(Object.assign({},base,{id:`paq-${k}-error`,rot:q.rot+" · ¿qué está mal?",usa:[`paq-${k}-falta`],trampas:"una línea con una cosa mal",resp:"La línea mal",gen:r=>{const g=q.gen(r),i=r.ent(0,g.L.length-1),m=g.L[i],[malo,por]=r.de(MUT(m));MAL=malo;
-  const b=BLOQUE(g.L,g.nota,-1,i);return Object.assign(mo(ctx(g),"¿Qué línea está mal?",m.n,g.L.map((x,j)=>[x.n,j==i?"":"Esa está bien."]),{cortas:true,regla:`${por} Va: ${txt(m)}`,dato:g.desc,lado:"línea "+m.n,fuente:"Paquete "+q.rot}),{bloque:b})}}));
-});
-const CORTO={sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
-Object.keys(PQ).forEach(k=>["sigue","falta","error"].forEach((f,j)=>NOMBRE[`paq-${k}-${f}`]=`${CORTO[k]}/${["¿qué sigue?","¿qué falta?","¿qué mal?"][j]}`));
+const BLOQUE=(L,nota,ocultar,mal)=>L.map((m,i)=>{const n=m.f?"":`<b class="ln">${i+1}</b>`;return i===ocultar?`<div class="hueco-l">${n}${m.f?esc(m.n)+" ":""}…</div>`:`<div${i===mal?' data-mal':""}>${n}${esc(i===mal?MAL:T_(m))}</div>`}).join("")+(nota?`<div class="nt">nota: ${esc(nota)}</div>`:"");
+const CORTO={};
+function formas(k,q,tema,corto){const id=f=>`paq-${tema=="2a"?"":tema+"-"}${k}-${f}`,base={tema,tipo:"paquete",ex:q.ex,varia:"dominio, clases, variables y claves",bordes:false,sale:"Soluciones oficiales de las 7 pruebas",decide:"qué paso sigue en el paquete"};
+ const ctx=g=>[g.op,g.desc],con=(i,g,o)=>Object.assign(i,{bloque:o,codigo:!!g.code}),pos=g=>g.L.map((l,i)=>i).filter(i=>M_(g.L[i]).length);
+ patron(Object.assign({},base,{id:id("sigue"),rot:q.rot+" · ¿qué sigue?",usa:q.usa,trampas:"el paso con una cosa mal; saltearse un paso",resp:"El paso siguiente del paquete",gen:r=>{const g=q.gen(r),i=r.de(pos(g).filter(i=>i>0)),m=g.L[i],M=r.mez(M_(m)).slice(0,2),sig=g.L[i+1];
+  const ops=[[T_(m),""],...M];if(sig&&ops.length<4)ops.push([T_(sig),"Te salteaste un paso: antes va otro."]);if(ops.length<3&&i>0)ops.push([T_(g.L[i-1]),"Ese ya está: va el siguiente."]);
+  return con(Object.assign(mo(ctx(g),"¿Qué sigue?",T_(m),ops,{regla:`${may(q.rot)}: ${g.L.map(T_).join(" · ")}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),{fijo:false}),g,BLOQUE(g.L.slice(0,i),""))}}));
+ patron(Object.assign({},base,{id:id("falta"),rot:q.rot+" · ¿qué falta?",usa:[id("sigue")],trampas:"el paso con una cosa mal",resp:"El paso que falta",gen:r=>{const g=q.gen(r),i=r.de(pos(g)),m=g.L[i],M=r.mez(M_(m)).slice(0,2);
+  const ops=[[T_(m),""],...M];g.L.forEach((l,j)=>{if(ops.length<3&&j!=i&&T_(l).length>2&&!ops.some(o=>o[0]==T_(l)))ops.push([T_(l),"Ese paso ya está: falta otro."])});return con(Object.assign(mo(ctx(g),"¿Qué falta?",T_(m),ops,{regla:`En ${q.rot}, el paso ${LAB(m,i)} es ${T_(m)}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),{fijo:false}),g,BLOQUE(g.L,g.nota,i))}}));
+ patron(Object.assign({},base,{id:id("error"),rot:q.rot+" · ¿qué está mal?",usa:[id("falta")],trampas:"un paso con una cosa mal",resp:"El paso mal",gen:r=>{const g=q.gen(r),i=r.de(pos(g)),m=g.L[i],[malo,por]=r.de(M_(m));MAL=malo;
+  const b=BLOQUE(g.L,g.nota,-1,i);return con(mo(ctx(g),"¿Qué está mal?",LAB(m,i),g.L.map((x,j)=>[LAB(x,j),j==i?"":"Esa está bien."]),{cortas:true,regla:`${por} Va: ${T_(m)}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),g,b)}}));
+ ["sigue","falta","error"].forEach((f,j)=>NOMBRE[id(f)]=`${corto}/${["¿qué sigue?","¿qué falta?","¿qué mal?"][j]}`)}
+const C2A={sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
+Object.entries(PQ).forEach(([k,q])=>formas(k,q,"2a",C2A[k]));
+[[DSS,{listar:"listar",ingresar:"loop",confirmar:"confirmar"}],[DCD,{flechas:"del mensaje",crear:"vincular",singleton:"singleton"}],[CPP,{sumar:"sumar",alta:"alta",baja:"baja",singleton:"Singleton"}]].forEach(([G,c])=>Object.entries(G).forEach(([k,q])=>{if(k!="tema")formas(k,q,G.tema,c[k])}));
+/* PASOS DE EXAMEN DESPUÉS DE SUS PAQUETES: se mira qué hace cada paso y se le suma de previa el «¿qué sigue?» del paquete. */
+const QUE={"2a":[[/getInstance/,"paq-singleton"],[/remove|destroy/,"paq-baja"],[/create|add\w*\(/,"paq-crear"],[/\d\*\.\d+\*/,"paq-niveles"],[/\[(?!foreach)[^\]]+\]/,"paq-filtrar"],[/next\(\)/,"paq-sumar"],[/^\s*\d+\.\d+[^→]*→ :\w+ \* : \w+ := find/m,"paq-delegar"]],
+ "1b":[[/loop/,"paq-1b-ingresar"],[/\balt\b|onfirmar|ancelar/,"paq-1b-confirmar"],[/Set\(|eleccionar/,"paq-1b-listar"]],
+ "2b":[[/singleton|getInstance/,"paq-2b-singleton"],[/⇢|punteada/,"paq-2b-crear"],[/→|\*/,"paq-2b-flechas"]],
+ "3":[[/getInstance|instance/,"paq-3-singleton"],[/erase|delete/,"paq-3-baja"],[/\bnew\b/,"paq-3-alta"],[/\bfor\b/,"paq-3-sumar"]]};
+PAT.filter(p=>p.tipo=="ejercicio"&&QUE[p.tema]).forEach(p=>{let t="";try{const i=instancia(p,1);t=[...i.contexto,i.pregunta,i.correcta||"",...(i.huecos||[]).map(h=>h.t||""),...(i.lista||[]).filter(o=>!o.por).map(o=>o.t)].join("\n")}catch(_){return}
+ const q=QUE[p.tema].find(([re])=>re.test(t));if(q&&PID[q[1]+"-sigue"]&&!p.usa.includes(q[1]+"-sigue"))p.usa.push(q[1]+"-sigue")});
 })();

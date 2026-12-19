@@ -53,3 +53,5 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 /* PAQUETES: el bloque de mensajes */
 .paq{font:11.5px/1.45 var(--m);background:var(--bg);border:1px solid var(--li);border-radius:8px;padding:6px 8px;margin:6px 0;overflow-wrap:anywhere}.paq div{padding-left:2.2em;text-indent:-2.2em}.paq .hueco-l{color:var(--ac);font-weight:700}.paq .nt{color:var(--mut);font-style:italic}.paq.fin [data-mal]{background:var(--nob);color:var(--no)}
 .ops.cortas{display:flex;flex-wrap:wrap;gap:6px}.ops.cortas button{flex:1 0 auto;min-width:64px;justify-content:center;font:600 14px var(--m)}
+.paq b.ln{display:inline-block;width:1.6em;color:var(--mut);font-weight:400;text-indent:0}
+.paq.code div,.paq:has(b.ln) div{white-space:pre-wrap;padding-left:1.6em;text-indent:-1.6em}

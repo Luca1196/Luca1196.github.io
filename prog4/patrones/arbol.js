@@ -22,6 +22,10 @@ const ARBOL={
   ["Se llega a lo mismo por dos caminos","Integridad circular","f5 p5 f6 p6 j6","dom-restr"],
   ["Una regla limita y el dibujo no la muestra","Restricción en lenguaje natural","f5 j5 d5 f6 j6","dom-restr"]]]],
 "1b":[
+ ["¿Qué paquete es?",[
+  ["Elige uno de una lista y después otro","listar → seleccionar «recuerda» → listar → seleccionar","f5 p5 j5 f6 p6 j6","paq-1b-listar-sigue"],
+  ["Agrega varios, uno por vez","ingresar «recuerda» → loop [guarda] { agregar } → confirmar y liberar","*","paq-1b-ingresar-sigue"],
+  ["Ve un resumen y decide","seleccionar: DTResumen → alt [confirma] confirmar / [else] cancelar","p5 f6 p6 j6","paq-1b-confirmar-sigue"]]],
  ["¿Quién lo hace?",[
   ["El actor da o pide algo","Mensaje al Sistema","","dss-msj"],
   ["El Sistema muestra o lista","Retorno del mensaje anterior, no un mensaje nuevo","f5 p5 j5 f6 p6 j6","dss-msj"]]],
@@ -76,6 +80,10 @@ const ARBOL={
   ["Dudo de quién manda","Manda el que recibió el número de arriba","","ver-quien"],
   ["Terminé el diagrama","Miro quién manda, número, receptor y variable","","ver-error"]]]],
 "2b":[
+ ["¿Qué paquete es?",[
+  ["Pasar un recorrido al DCD","flecha llena con * a cada colección; cada operación en la clase que la recibe","*","paq-2b-flechas-sigue"],
+  ["Pasar un crear y vincular al DCD","→ * de los que guardan; ⇢ al que llega por parámetro","j5 p6 j6","paq-2b-crear-sigue"],
+  ["Alguien usa getInstance()","«singleton» Controlador +getInstance() y una punteada hacia él","f5 f6","paq-2b-singleton-sigue"]]],
  ["¿Qué flecha va?",[
   ["find, next, add o remove a una colección","Flecha llena con *","*","dcd-flecha"],
   ["Lo conoce solo por «local» o «parameter»","Flecha punteada","f5 j5 f6 p6 j6","dcd-flecha"],
@@ -87,6 +95,11 @@ const ARBOL={
   ["Era clase de asociación","Clase común con una flecha a cada lado que se use","*","dcd-asocclase"],
   ["Alguien usa getInstance()","«singleton»","f5 f6","dcd-sing"]]]],
 "3":[
+ ["¿Qué paquete es?",[
+  ["Sumar algo de cada uno del map","total = 0; for (auto& par : …) total += par.second->get…(); return","*","paq-3-sumar-sigue"],
+  ["Dar de alta en un map","B* b = new B(…); coleccion[clave] = b;","p5 d5 f6 p6 j6","paq-3-alta-sigue"],
+  ["Dar de baja de un map","tomar el puntero, erase(clave), delete","p5","paq-3-baja-sigue"],
+  ["Escribir el Singleton","instance = NULL; getInstance(): if (== NULL) new; return instance","f5 j5 p6 j6","paq-3-singleton-sigue"]]],
  ["¿Cómo lo declaro?",[
   ["Flecha con *","Colección STL de punteros (map si se busca por clave)","*","cpp-col"],
   ["Operación abstracta","virtual … = 0 y se redefine en cada subclase","f5 p5 f6 p6 j6","cpp-virtual"],
