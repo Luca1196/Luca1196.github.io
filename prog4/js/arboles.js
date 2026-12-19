@@ -9,7 +9,7 @@ const nom=id=>(NOMBRE[id]||id).replace("-/","").replace(":/",":").replace("/"," 
 /* --- lugar de cada nodo: fila = después de todas sus previas, 4 por fila; dentro de la fila, el orden con menos cruces --- */
 const COL=90,FIL=86,PLANO={};
 /* Un tema largo se parte en tramos. Las previas de otro tramo no se dibujan (en un solo dibujo, 2a tenía 13 cruces): se marcan al tocar y las dice la ficha. */
-const TRAMOS={"2a":[["¿Por dónde?",/^com-/],["Cómo se escribe",/^not-/],["Armar el mensaje",/^(msj|ver|def)-/]],"3":[["C++",/^(cpp|cod|def)-/],["Patrones de diseño",/^pat-/]]},tramos=t=>TRAMOS[t]||[["",/./]];
+const TRAMOS={"2a":[["¿Por dónde?",/^com-/],["Paquetes que se repiten",/^paq-/],["Cómo se escribe",/^not-/],["Armar el mensaje",/^(msj|ver|def)-/]],"3":[["C++",/^(cpp|cod|def)-/],["Patrones de diseño",/^pat-/]]},tramos=t=>TRAMOS[t]||[["",/./]];
 function cruces(N,A){const pt=id=>[N[id].c*COL+45,N[id].f*FIL+22],g=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let x=0,tapa=0,largo=0;
  const S=A.map(([a,b])=>[a,b,pt(a),pt(b)]);
  S.forEach(([a,b,p,q],i)=>{largo+=Math.abs(p[0]-q[0])/COL;for(let j=0;j<i;j++){const[c,d,r,s]=S[j];if(a==c||a==d||b==c||b==d)continue;if(g(p,q,r)*g(p,q,s)<0&&g(r,s,p)*g(r,s,q)<0)x++}

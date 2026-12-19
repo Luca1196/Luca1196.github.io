@@ -5,8 +5,8 @@ const instancia=(p,semilla)=>{const r=azar(semilla),usados=[],de=r.de;r.de=a=>{c
    Todo nombre de objeto que aparece en la tarjeta (em, pry, as…) se presenta arriba como nombre:Clase, salvo que ya esté escrito así. */
 const NO_VAR=new Set(["a","o","y","e","u","de","do","re","con","al","es","se","la","el","en","un","si","no","le","lo"]);
 function presentar(i,U){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
- const txt=[...(i.contexto||[]),i.pregunta,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
- const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!new RegExp(lim(v)+":"+c).test(txt.replace(/:/g,":"))&&!txt.includes(v+":"+c));
+ const bl=(i.bloque||"").replace(/<[^>]*>/g," "),vis=[...(i.contexto||[]),i.pregunta,bl].join(" \n "),txt=[vis,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
+ const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!vis.includes(v+":"+c));
  if(P.length)i.contexto=[`Objetos: ${P.map(([v,c])=>v+":"+c).join(" · ")}`,...(i.contexto||[])]}
 function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,fin:null,aviso:null};dibujar()}
 /* el dato se marca al responder. Si no está en la tarjeta, a la tarjeta le falta información: se avisa en consola y lo detecta el control. */
@@ -15,9 +15,9 @@ const faltan=()=>T.ins.huecos.filter(h=>h.t!=null&&!T.puestas[h.k]);
 const hueco=k=>{const h=T.ins.huecos.find(x=>x.k==k);if(T.puestas[k])return`<span class="hu ya">${esc(h.t)}</span>`;if(T.fin)return"";const s=T.sel||faltan()[0].k;return`<button class="hu${s==k?" sel":""}" data-h="${k}">${esc(h.nombre)}</button>`};
 function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
  const av=T.aviso?`<div class="av ${T.aviso.c}" role="status">${T.aviso.h}</div>`:"";
- const cuerpo=i.opciones?`<div class="ops">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}><span>${esc(o.t)}</span>${miniDib(o.t)}</button>`).join("")}</div>`
+ const cuerpo=i.opciones?`<div class="ops${i.cortas?" cortas":""}">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}><span>${esc(o.t)}</span>${miniDib(o.t)}</button>`).join("")}</div>`
   :`<div class="hoja">${i.dibujar(hueco)}</div>${F?"":`<div class="banco">${i.lista.map((o,j)=>`<button data-f="${j}"${T.usadas.includes(j)?" disabled":""}>${esc(o.t)}</button>`).join("")}</div>`}`;
- $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div><div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
+ $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div>${i.bloque?`<div class="paq${F&&T.p.id.endsWith("-error")?" fin":""}">${i.bloque}</div>`:""}<div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
  ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
  conectar($("#tarjeta"));cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;

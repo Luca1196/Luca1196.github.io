@@ -55,6 +55,14 @@ const ARBOL={
   ["Necesita un id único en el sistema","getInstance() «global» y se lo pide","f5 j5 f6","com-id"],
   ["El id es único dentro de su dueño","El dueño se lo pide a sí mismo","d5","com-id"],
   ["Se da de baja","remove de cada lado y al final destroy","j6","com-baja"]]],
+ ["¿Qué paquete es?",[
+  ["Sumar algo de cada uno","find, pedir el total al dueño, [foreach] next, pedir el dato","f5 p5 j5 p6 j6","paq-sumar-sigue"],
+  ["Sumar solo los que cumplen","como sumar, pidiendo antes el dato y con la [condición]","f5 j5 d5 f6","paq-filtrar-sigue"],
+  ["El total sale de varios niveles","cada nivel recorre lo suyo y devuelve su subtotal","f5 j5 f6","paq-niveles-sigue"],
+  ["El dato está en un objeto de otro","find al dueño, él busca entre los suyos","p5 d5 f6 p6 j6","paq-delegar-sigue"],
+  ["Se crea algo entre dos","find de los dos, create, un add por cada lado","*","paq-crear-sigue"],
+  ["Se elimina","find, remove de la colección, destroy al final","j6","paq-baja-sigue"],
+  ["Hace falta algo del Controlador","cont := getInstance() «global» y se le pide","f5 j5 f6","paq-singleton-sigue"]]],
  ["¿Qué número lleva?",[
   ["Lo manda el mismo emisor","Hermano: sigue la cuenta","","not-hijo"],
   ["Lo manda quien está ejecutando","Hijo: agrega .1","","not-hijo"],
