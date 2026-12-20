@@ -21,7 +21,9 @@ function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
  ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
  conectar($("#tarjeta"));cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
-function terminar(bien,el,nose,h){T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph);T.aviso={c:bien?"ok":"no",h};dibujar()}
+/* Al acertar se dice si sumó a la meta (primera vez que la acertás) o si fue un repaso, que no suma (Luca, 20/12: «tengo acertadas que no suben el contador»). */
+function terminar(bien,el,nose,h){const era=aprendida(T.p);T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph);
+ if(bien)h+=`<div class="mt">${era?"Repaso: ya la habías aprendido, no suma a la meta.":`＋1 a la meta (${hechasHoy()}/${metaHoy()}).`}</div>`;T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
 function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k),falta=x=>x.partes?x.partes[T.puestas[x.k]||0]:x.t;
  if(h.t!=null&&falta(h)===o.t){T.puestas[k]=(T.puestas[k]||0)+1;T.usadas.push(j);if((T.puestas[k]||0)>=nP(h))T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}

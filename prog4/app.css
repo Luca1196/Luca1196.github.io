@@ -69,3 +69,5 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .ctree ul>li::after{content:"";position:absolute;left:0;top:18px;width:20px;border-top:1.5px solid var(--fg)}
 .ctree .fl{display:block;width:0;height:0;padding:0;margin:0;background:none;position:absolute;left:13px;top:13px;border-left:9px solid var(--fg);border-top:5.5px solid transparent;border-bottom:5.5px solid transparent}
 .ctree .uc{display:inline-block}.ctree .cm{font:12.5px/1.4 var(--m);margin:2px 0 1px;overflow-wrap:anywhere}
+
+.av .mt{margin-top:4px;font-size:13px;opacity:.85}
