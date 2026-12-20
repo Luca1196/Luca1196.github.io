@@ -11,14 +11,11 @@ const diaEstudio=()=>hoy(); /* hoy() ya cambia a las 4:00 (base.js) */
 function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0;if(ok)(E.metaCumplida=E.metaCumplida||{})[diaEstudio()]=1}catch(e){}}
 const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
-const LENTO={mo:25e3,dib:6e4,fichas:9e4}; /* 25 s del skill para una MO; leer un diagrama o un paquete, 60 s; armar una línea, 90 s */
 const est=p=>E.c[p.id],aprendida=p=>!!(est(p)&&est(p).ok),disponible=p=>p.usa.every(u=>PID[u]&&aprendida(PID[u])),nueva=p=>!est(p),toca=p=>!!est(p)&&est(p).d<=E.n;
 const delTema=p=>!E.tema||p.tema==E.tema;
 function responder(p,ins,bien,ms,elegida,nose,hu){const t=Date.now(),x=E.c[p.id]||(E.c[p.id]={b:-1,ok:0,no:0}),D=E.dia[hoy()]||(E.dia[hoy()]={ap:[],r:0,ok:0});
  const era=aprendida(p);metaHoy();E.n++;D.r++;D.ms=(D.ms||0)+Math.min(ms,18e4);x.t=t;E.log.push({t,id:p.id,s:ins.semilla,r:bien?1:nose?2:0,ms,l:ins.lado||""});E.log=E.log.slice(-3000);if(bien){D.ok++;x.ok++;if(ins.borde)x.bo=1;
-   const lento=ms>(ins.opciones?(ins.bloque?LENTO.dib:LENTO.mo):LENTO.fichas);
-   /* acierto lento: sale de la caja 0 pero no pasa de la 1 (20/12: quedaba en 0 para siempre y tapaba las nuevas) */
-   x.b=x.b<0?(lento?1:2):lento?Math.max(x.b,1):Math.min(4,x.b+1);
+   x.b=x.b<0?2:Math.min(4,x.b+1); /* el tiempo no cuenta (Luca, 20/12): un acierto sube de caja aunque haya tardado */
    if(x.b==4&&p.bordes&&!x.bo)x.b=3; /* sin haber acertado un caso borde no llega a la 4 */
    if(!era)D.ap.push(p.id)}
  else{x.no++;x.b=0;E.err.push({t,id:p.id,s:ins.semilla,lado:ins.lado,borde:ins.borde||"",ok:ins.correcta,el:elegida||"",nose:nose?1:0,ms,...(hu?{h:hu.nombre,hc:hu.t==null?"(vacío)":hu.t}:{})});E.err=E.err.slice(-3000)}
