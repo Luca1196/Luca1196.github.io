@@ -21,9 +21,11 @@ const PQ={
   L("2.1*",x,`:${Y} *`,"next",{c:"[foreach]",r:y,s:"«association»"}),L("2.2*",x,`${y}:${Y}`,`total${D}`,{r:"sub"}),
   L("2.2.1*",y,`:${Z} *`,"next",{c:"[foreach]",r:z,s:"«association»"}),L("2.2.2*",y,`${z}:${Z}`,`get${D}`,{r:"v"})],nota:"cada nivel suma lo suyo y lo devuelve"}}},
  delegar:{nom:"buscar/y delegar",ex:5,usa:["com-dueño","not-vis"],rot:"buscar y delegar",gen:r=>{const d=r.de(DM);return{op:`get${d.dat}(${d.ak}, ${d.bk})`,desc:`Devuelve ${d.ld} de ${d.ub} ${d.da}.`,L:[
-  L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`get${d.B}`,{r:d.bv,p:`(${d.bk})`}),
-  L("2.1",d.av,`:${d.B} *`,"find",{r:d.bv,p:`(${d.bk})`,s:"«association»"}),L(3,":Controlador",`${d.bv}:${d.B}`,`get${d.dat}`,{r:d.dv})],nota:`${d.A} busca entre los suyos: el Controlador no ve sus ${d.pb}`}}},
- crear:{nom:"crear y/vincular",ex:7,usa:["com-lados","msj-create"],rot:"crear y vincular",gen:r=>{const x=r.de(CX);return{op:`alta${x.X}(id${x.A}, id${x.B}, ${x.d})`,desc:`Da de alta ${x.X} entre ${x.ua} y ${x.ub}. Los dos guardan sus ${x.X}. En 1 y 2 ya se encontraron ${x.av} y ${x.bv}.`,L:[
+  L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`get${d.dat}`,{r:d.dv,p:`(${d.bk})`}),
+  L("2.1",d.av,`:${d.B} *`,"find",{r:d.bv,p:`(${d.bk})`,s:"«association»"}),L("2.2",d.av,`${d.bv}:${d.B}`,`get${d.dat}`,{r:d.dv})],
+  /* nota de Luca 20/12 («¿por qué lo envía el controlador y no cam?»): con un solo dato se delega entero, como en P25 listarTareas y Jul26 bajaMascota; el Controlador se trae el objeto solo si lo vuelve a usar (Feb26, Jul26 reservar) */
+  nota:`Delego: ${d.av} busca entre los suyos y le pide el dato. El Controlador no ve sus ${d.pb} y no necesita el objeto después`}}},
+ crear:{nom:"crear y/vincular",ex:7,usa:["com-lados","msj-create","not-yo"],rot:"crear y vincular",gen:r=>{const x=r.de(CX);return{op:`alta${x.X}(id${x.A}, id${x.B}, ${x.d})`,desc:`Da de alta ${x.X} entre ${x.ua} y ${x.ub}. Los dos guardan sus ${x.X}. En 1 y 2 ya se encontraron ${x.av} y ${x.bv}.`,L:[
   L(3,":Controlador",`${x.av}:${x.A}`,`alta${x.X}`,{p:`(${x.bv}, ${x.d})`}),L("3.1",x.av,`:${x.X}`,"create",{r:x.xv,p:`(${x.bv}, ${x.d})`}),
   L("3.2",x.av,`:${x.X} *`,"add",{p:`(${x.xv})`,s:"«association»"}),L("3.3",x.av,`${x.bv}:${x.B}`,`add${x.X}`,{p:`(${x.xv})`,s:"«parameter»"}),
   L("3.3.1",x.bv,`:${x.X} *`,"add",{p:`(${x.xv})`,s:"«association»"})],nota:"un add por cada lado que guarda"}}},

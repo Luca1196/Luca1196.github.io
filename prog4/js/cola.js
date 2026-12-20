@@ -1,6 +1,8 @@
 /* COLA ÚNICA por turnos y ESTADO. Cada noción de estado es una función de acá; nadie más lee E por dentro.
    E = {n: respuestas, c: {id: {b caja, d turno, ok, no, t última vez, bo acertó un borde}}, dia: {fecha: {ap:[ids aprendidos], r, ok}}, meta: {dia, k},
         err: [detalle de cada fallo], log: [{t,id,s semilla,r 1 bien|0 mal|2 no sé,ms,l lado}] todas las respuestas, nota: {id: {t,x}}, marca: {id: {t,si}}, tema} */
+/* notas: clave «id~momento» (una por aparición, con su semilla); las viejas tienen el id del patrón como clave */
+const notasDe=id=>Object.entries(E.nota).filter(([k,n])=>n&&n.x&&(n.id||k)==id).sort((a,b)=>a[1].t-b[1].t);
 const CLAVE="p41",VACIO=()=>({n:0,c:{},dia:{},err:[],log:[],nota:{},marca:{}});
 let E=VACIO();try{E=Object.assign(VACIO(),JSON.parse(localStorage.getItem(CLAVE)||"{}"))}catch(e){}
 /* PROTOCOLO «META CUMPLIDA» (Luca, 18/12: el mismo en todas las apps de estudio, para que la app Android «Repaso redes» lo lea).

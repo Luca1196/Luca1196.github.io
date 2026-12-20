@@ -37,4 +37,8 @@ $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
  else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();
  else if(d.a=="marca"){const m=E.marca[T.p.id];E.marca[T.p.id]={t:Date.now(),si:m&&m.si?0:1};guardar();dibujar()}
- else if(d.a=="nota"){const n=E.nota[T.p.id],t=document.createElement("textarea");t.value=n?n.x:"";t.placeholder="¿Qué no te cierra?";t.oninput=()=>{E.nota[T.p.id]={t:Date.now(),x:t.value,s:T.ins.semilla};guardar()};b.replaceWith(t);t.focus()}});
+ else if(d.a=="nota"){/* una nota por aparición (20/12): antes la nota era del patrón, se abría con la de otra instancia y la pisaba */
+  const k=T.nk||(T.nk=T.p.id+"~"+Date.now()),n=E.nota[k],w=document.createElement("div"),t=document.createElement("textarea"),
+   viejas=notasDe(T.p.id).filter(([kk])=>kk!=k);
+  w.innerHTML=viejas.length?`<div class="nv">Notas anteriores de esta tarjeta (otro ejemplo):${viejas.map(([,v])=>`<div>· ${esc(v.x)}</div>`).join("")}</div>`:"";
+  t.value=n?n.x:"";t.placeholder="¿Qué no te cierra?";t.oninput=()=>{E.nota[k]={t:Date.now(),x:t.value,s:T.ins.semilla,id:T.p.id};guardar()};w.append(t);b.replaceWith(w);t.focus()}});

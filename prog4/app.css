@@ -71,3 +71,5 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .ctree .uc{display:inline-block}.ctree .cm{font:12.5px/1.4 var(--m);margin:2px 0 1px;overflow-wrap:anywhere}
 
 .av .mt{margin-top:4px;font-size:13px;opacity:.85}
+
+.nv{font-size:13px;opacity:.8;margin:6px 0}.nv div{margin-top:2px}

@@ -62,7 +62,7 @@ const ARBOL={
  ["¿Cambia según la subclase?",[
   ["Cada subclase lo resuelve distinto","un diagrama por subclase: el mensaje va a la abstracta","f5 p5 j5 p6 j6","com-subtipo"]]],
  ["¿Se crea o se borra algo?",[
-  ["Se crea y otros lo guardan","crear y vincular: create y un add por cada lado","*","com-lados"],
+  ["Se crea y otros lo guardan","crear y vincular: create y un add por cada lado","*","com-lados"],["El nuevo guarda el link a quien lo crea","el creador se pasa a sí mismo en create","p6 p5","not-yo"],
   ["Se borra","dar de baja: remove y al final destroy","j6","com-baja"],
   ["Se borra con lo que le cuelga","baja en cascada: cada uno se suelta del otro lado","j6","paq-cascada-sigue"]]],
  ["¿Qué número lleva?",[
@@ -122,7 +122,7 @@ const ARBOL={
 /* Nombre corto de cada tarjeta en el árbol de progreso (dos renglones de 13 letras como mucho; «/» corta el renglón) */
 const NOMBRE=Object.fromEntries(`com-clave:find/o next|com-dueño:pedir/al dueño|com-cual:preguntar/a cada uno|com-todos:uno, todos/o algunos|com-nivel:sumar por/niveles|com-subtipo:subtipo/o condición|com-id:pedir/el id|com-lados:vincular/dos lados|com-baja:dar/de baja|com-orden:qué va/primero
 not-hijo:hermano/o hijo|not-ast:el * del/recorrido|not-puntos:nombre:/Clase|not-colec:mensaje a/colección|not-var:guardar/el resultado|not-vis:estereotipo|not-par:parámetros|not-cond:[condición]
-msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
+msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|not-yo:create/¿me paso?|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
 dom-tipos:subclase o/enumerado|dom-dato:clase o/atributo|dom-par:dato/del par|dom-repite:par que/se repite|dom-orden:{ordered}|dom-roles:dos/motivos|dom-comp:compuesto|dom-restr:tipo de/restricción|dom-unic:unicidad|dom-abs:abstracta|dom-mult:multipli-/cidades|dom-clase:dibujar/la clase|dom-jer:dibujar/la jerarquía|dom-asoc:dibujar/asociación|def-1a:términos
 dss-msj:mensaje o/retorno|dss-frag:loop, alt/u opt|dss-dentro:dentro/del loop|dss-mem:qué/recuerda|dss-param:parámetros|dss-ret:qué/devuelve|dss-dther:DataType con/herencia|dss-linea:armar/el mensaje|dss-cierre:armar/el cierre|dss-dt:armar el/DataType|def-1b:términos
 dcd-flecha:qué/flecha|dcd-donde:dónde va la/operación|dcd-abs:operación/abstracta|dcd-asocclase:clase de/asociación|dcd-doble:flecha/doble|dcd-sing:«singleton»|dcd-dib:dibujar/la flecha|dcd-op:declarar la/operación|dcd-jer:dibujar/la jerarquía|def-2b:términos
