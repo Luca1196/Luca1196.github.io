@@ -11,12 +11,14 @@ const diaEstudio=()=>hoy(); /* hoy() ya cambia a las 4:00 (base.js) */
 function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0;if(ok)(E.metaCumplida=E.metaCumplida||{})[diaEstudio()]=1}catch(e){}}
 const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
-const LENTO={mo:25e3,fichas:9e4}; /* 25 s del skill para una MO; armar una línea lleva más */
+const LENTO={mo:25e3,dib:6e4,fichas:9e4}; /* 25 s del skill para una MO; leer un diagrama o un paquete, 60 s; armar una línea, 90 s */
 const est=p=>E.c[p.id],aprendida=p=>!!(est(p)&&est(p).ok),disponible=p=>p.usa.every(u=>PID[u]&&aprendida(PID[u])),nueva=p=>!est(p),toca=p=>!!est(p)&&est(p).d<=E.n;
 const delTema=p=>!E.tema||p.tema==E.tema;
 function responder(p,ins,bien,ms,elegida,nose,hu){const t=Date.now(),x=E.c[p.id]||(E.c[p.id]={b:-1,ok:0,no:0}),D=E.dia[hoy()]||(E.dia[hoy()]={ap:[],r:0,ok:0});
  const era=aprendida(p);metaHoy();E.n++;D.r++;D.ms=(D.ms||0)+Math.min(ms,18e4);x.t=t;E.log.push({t,id:p.id,s:ins.semilla,r:bien?1:nose?2:0,ms,l:ins.lado||""});E.log=E.log.slice(-3000);if(bien){D.ok++;x.ok++;if(ins.borde)x.bo=1;
-   const lento=ms>(ins.opciones?LENTO.mo:LENTO.fichas);if(!lento||x.b<0)x.b=x.b<0?2:Math.min(4,x.b+1);
+   const lento=ms>(ins.opciones?(ins.bloque?LENTO.dib:LENTO.mo):LENTO.fichas);
+   /* acierto lento: sale de la caja 0 pero no pasa de la 1 (20/12: quedaba en 0 para siempre y tapaba las nuevas) */
+   x.b=x.b<0?(lento?1:2):lento?Math.max(x.b,1):Math.min(4,x.b+1);
    if(x.b==4&&p.bordes&&!x.bo)x.b=3; /* sin haber acertado un caso borde no llega a la 4 */
    if(!era)D.ap.push(p.id)}
  else{x.no++;x.b=0;E.err.push({t,id:p.id,s:ins.semilla,lado:ins.lado,borde:ins.borde||"",ok:ins.correcta,el:elegida||"",nose:nose?1:0,ms,...(hu?{h:hu.nombre,hc:hu.t==null?"(vacío)":hu.t}:{})});E.err=E.err.slice(-3000)}
@@ -26,11 +28,12 @@ const hechasHoy=()=>((E.dia[hoy()]||{}).ap||[]).length;
 function metaHoy(){const h=hoy();if(!E.meta||E.meta.dia!=h||E.meta.tot!=PAT.length||E.meta.fin!=FIN_NUEVAS){const f=PAT.filter(p=>!aprendida(p)).length+hechasHoy(),d=dias(h,FIN_NUEVAS);E.meta={dia:h,tot:PAT.length,fin:FIN_NUEVAS,k:d>0?Math.min(20,Math.ceil(f/d)):0}}return E.meta.k}
 const faltaMeta=()=>hechasHoy()<metaHoy();
 function racha(){let k=0;const d=new Date();for(let i=0;i<400;i++){const x=E.dia[hoy(d)];if(x&&x.ap.length||x&&!PAT.some(nueva)&&x.r)k++;else if(i)break;d.setDate(d.getDate()-1)}return k}
-/* QUÉ SALE AHORA: falladas → con la meta sin cumplir, dos nuevas por repaso → repasos → nuevas → la de turno más bajo. Nunca queda vacía. */
+/* QUÉ SALE AHORA: con la meta sin cumplir, dos nuevas por cada repaso (las falladas son el primer repaso) → falladas → repasos
+   → nuevas → la de turno más bajo. Nunca queda vacía. 20/12: las falladas iban antes que todo y, con 5 en caja 0, no salía ninguna nueva. */
 let ULT=null;
 function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d-est(b).d||est(a).b-est(b).b;if(!L.length)return PAT.find(delTema)||null;
- const v=L.filter(toca).sort(ord),mal=v.find(p=>est(p).b==0);if(mal)return mal;
+ const v=L.filter(toca).sort(ord),mal=v.find(p=>est(p).b==0);
  const ult={};PAT.forEach(p=>{if(est(p))ult[p.tema]=Math.max(ult[p.tema]||0,est(p).t)});
  /* nuevas: se alternan los temas (el menos reciente) y dentro del tema va primero lo que aparece en más exámenes; a igualdad, el orden de la tabla */
  const nu=L.filter(p=>nueva(p)&&disponible(p)).sort((a,b)=>(ult[a.tema]||0)-(ult[b.tema]||0)||b.ex-a.ex)[0];
- if(nu&&faltaMeta()&&(!v.length||E.n%3))return nu;if(v.length)return v[0];if(nu)return nu;return L.filter(est).sort(ord)[0]||L[0]}
+ if(nu&&faltaMeta()&&(!v.length||E.n%3))return nu;if(mal)return mal;if(v.length)return v[0];if(nu)return nu;return L.filter(est).sort(ord)[0]||L[0]}
