@@ -73,3 +73,6 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .av .mt{margin-top:4px;font-size:13px;opacity:.85}
 
 .nv{font-size:13px;opacity:.8;margin:6px 0}.nv div{margin-top:2px}
+/* paquete = ordenar pasos: una fila por paso, el hueco ocupa el ancho */
+.ord{margin:4px 0;padding-left:22px;font:13px/1.35 var(--m)}.ord li{margin:3px 0}.ord li>*{max-width:100%}
+.hoja:has(.ord)+.banco button{font-size:12.5px;padding:5px 8px;min-height:32px}.ord li{margin:1px 0}

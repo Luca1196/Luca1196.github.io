@@ -154,16 +154,26 @@ const T_=l=>l.f?txt(l):l.x,M_=l=>l.f?MUT(l).concat(l.x2||[]):(l.m||[]),LAB=(l,i)
 let MAL="";
 const BLOQUE=(L,nota,ocultar,mal)=>L.map((m,i)=>{const n=m.f?"":`<b class="ln">${i+1}</b>`;return i===ocultar?`<div class="hueco-l">${n}${m.f?esc(m.n)+" ":""}…</div>`:`<div${i===mal?' data-mal':""}>${n}${esc(i===mal?MAL:T_(m))}</div>`}).join("")+(nota?`<div class="nt">nota: ${esc(nota)}</div>`:"");
 const CORTO={};
-function formas(k,q,tema,corto){const id=f=>`paq-${tema=="2a"?"":tema+"-"}${k}-${f}`,base={tema,tipo:"paquete",ex:q.ex,varia:"dominio, clases, variables y claves",bordes:false,sale:"Soluciones oficiales de las 7 pruebas",decide:"qué paso sigue en el paquete"};
- const ctx=g=>[g.op,g.desc],con=(i,g,o)=>Object.assign(i,{bloque:o,codigo:!!g.code}),pos=g=>g.L.map((l,i)=>i).filter(i=>M_(g.L[i]).length);
- patron(Object.assign({},base,{id:id("sigue"),rot:q.rot+" · ¿qué sigue?",usa:q.usa,trampas:"el paso con una cosa mal; saltearse un paso",resp:"El paso siguiente del paquete",gen:r=>{const g=q.gen(r),i=r.de(pos(g).filter(i=>i>0)),m=g.L[i],M=r.mez(M_(m)).slice(0,2),sig=g.L[i+1];
-  const ops=[[T_(m),""],...M];if(sig&&ops.length<4)ops.push([T_(sig),"Te salteaste un paso: antes va otro."]);if(ops.length<3&&i>0)ops.push([T_(g.L[i-1]),"Ese ya está: va el siguiente."]);
-  return con(Object.assign(mo(ctx(g),"¿Qué sigue?",T_(m),ops,{regla:`${may(q.rot)}: ${g.L.map(T_).join(" · ")}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),{fijo:false}),g,BLOQUE(g.L.slice(0,i),""))}}));
- patron(Object.assign({},base,{id:id("falta"),rot:q.rot+" · ¿qué falta?",usa:[id("sigue")],trampas:"el paso con una cosa mal",resp:"El paso que falta",gen:r=>{const g=q.gen(r),i=r.de(pos(g)),m=g.L[i],M=r.mez(M_(m)).slice(0,2);
-  const ops=[[T_(m),""],...M];g.L.forEach((l,j)=>{if(ops.length<3&&j!=i&&T_(l).length>2&&!ops.some(o=>o[0]==T_(l)))ops.push([T_(l),"Ese paso ya está: falta otro."])});return con(Object.assign(mo(ctx(g),"¿Qué falta?",T_(m),ops,{regla:`En ${q.rot}, el paso ${LAB(m,i)} es ${T_(m)}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),{fijo:false}),g,BLOQUE(g.L,g.nota,i))}}));
- patron(Object.assign({},base,{id:id("error"),rot:q.rot+" · ¿qué está mal?",usa:[id("falta")],trampas:"un paso con una cosa mal",resp:"El paso mal",gen:r=>{const g=q.gen(r),i=r.de(pos(g)),m=g.L[i],[malo,por]=r.de(M_(m));MAL=malo;
-  const b=BLOQUE(g.L,g.nota,-1,i);return con(mo(ctx(g),"¿Qué está mal?",LAB(m,i),g.L.map((x,j)=>[LAB(x,j),j==i?"":"Esa está bien."]),{cortas:true,regla:`${por} Va: ${T_(m)}`,dato:g.desc,lado:"paso "+LAB(m,i),fuente:"Paquete "+q.rot}),g,b)}}));
- ["sigue","falta","error"].forEach((f,j)=>NOMBRE[id(f)]=`${corto}/${["¿qué sigue?","¿qué falta?","¿qué mal?"][j]}`)}
+/* PAQUETE = ORDENAR PASOS (Luca, 21/12: «las de qué está mal apuntan a sintaxis cuando el objetivo era memorizar los pasos; el mejor formato
+   es el de fichas de mensajes para elegir cuáles pasos van, cuáles no, y en qué orden»). Una tarjeta por paquete, con el id «-sigue» de antes
+   (así no se rompen previas ni cadenas). Cada ficha es un paso entero, sin número ni estereotipo (eso es sintaxis: lo enseñan las msj-*).
+   Las fichas que no van son errores de ALGORITMO: las x2 del paquete y «el Controlador lo hace él mismo»; nunca mutaciones de sintaxis.
+   Para cambiar el formato de todos los paquetes se toca solo esta función: PASO (texto de una ficha), NOVA (pasos que no van) y formas. */
+const PASO=l=>l.f?`${l.f} → ${l.t}: ${[l.c,l.r,l.o+l.p].filter(Boolean).join(" ")}`:l.x;
+const LIMPIO=t=>t.replace(/^\S+:\s+/,"").replace(/\s*«\w+»/g,"").replace(/ : /," : ").replace(/\s+/g," ").trim().replace(/ : /,": ");
+const NOVA=(g,r)=>{const ok=new Set(g.L.map(PASO)),R=[];
+ g.L.forEach(l=>(l.x2||[]).forEach(([t,por])=>R.push([LIMPIO(t),por])));
+ g.L.forEach(l=>{if(l.f&&l.f!=":Controlador"&&!/^:Controlador/.test(l.t))R.push([`:Controlador → ${l.t}: ${[l.r,l.o+l.p].filter(Boolean).join(" ")}`,`El Controlador no ve a ${l.t}: se lo pide ${l.f}, que lo tiene.`])});
+ if(!g.L.some(l=>l.f))g.L.forEach(l=>(l.m||[]).forEach(x=>R.push(x)));
+ return r.mez(R.filter(([t])=>t&&!ok.has(t))).filter((x,k,A)=>A.findIndex(y=>y[0]==x[0])==k).slice(0,2)};
+function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
+ patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+" · ordenar los pasos",varia:"dominio, clases, variables y claves",bordes:false,
+  sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
+  gen:r=>{const g=q.gen(r),P=g.L.map(PASO),fijo=r.de(P.map((_,j)=>j)),H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,`Paso ${j+1} del paquete.`]).filter((_,j)=>j!=fijo);
+   /* un paso ya colocado, sorteado: punto de referencia, más versiones y menos alto. Con 5 pasos o más, una sola ficha que sobra (alto de pantalla) */
+   return fDib([g.op,g.desc],"Ordená los pasos (sobran algunos)",H,NOVA(g,r).slice(0,P.length>=5?1:2),v=>`<ol class="ord">${P.map((t,j)=>`<li>${j==fijo?esc(t):v("s"+j)}</li>`).join("")}</ol>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`,
+    {regla:`${may(q.rot)}: ${P.join(" · ")}`,dato:g.desc,lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
+ NOMBRE[id]=`${corto}/ordenar`}
 /* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */
 const SUB=[["Empleado","Oficinista","Repartidor","calcularSueldo","sueldo","Entrega","ep","getMonto"],["Oferta","Remunerada","NoRemunerada","calcularBeneficio","b","Capacitacion","c","getCreditos"],["Tarea","Bug","Historia","contarHoras","horas","Subtarea","st","getHoras"],["Importacion","Pequena","Contenedor","calcularTasa","tasa","Pequena","pq","getValor"],["Vehiculo","Auto","Camion","calcularPeaje","peaje","Eje","ej","getCosto"],["Socio","Comun","Premium","calcularCuota","cuota","Beneficio","bf","getDescuento"],["Envio","Simple","Express","calcularCosto","costo","Bulto","bu","getPeso"],["Curso","Presencial","Virtual","calcularHoras","horas","Modulo","mo","getDuracion"],["Mision","Fumigacion","Relevamiento","calcularLitros","litros","Parcela","pa","getHectareas"]];
 const C2A={subtipo:"subclases",encontrar:"encontrar",accion:"a cada uno",asociado:"asociado",mismo:"a sí mismo",armar:"armar Set",cascada:"cascada",existe:"¿existe?",sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
