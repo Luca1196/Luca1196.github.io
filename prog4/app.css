@@ -99,3 +99,5 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 #tarjeta:has(.paq .ctree) .banco button{padding:3px 8px;min-height:30px}#tarjeta:has(.paq .ctree) .banco{gap:5px}
 .modelo .mc small{font:10px var(--m);opacity:.8;text-align:center}
 #tarjeta:has(.paqd) .modelo{display:none}
+.modelo .mc small{line-height:1.1}
+.modelo .mc i{line-height:1.15}.modelo .mc b{line-height:1.2}.modelo{margin:0}
