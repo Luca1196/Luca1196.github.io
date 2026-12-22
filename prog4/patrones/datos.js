@@ -71,7 +71,11 @@ function malMsj(m){const g=[],t=m.t||"",n=m.n||"";
 /* mensaje con casilleros: m = {f,t,n,c,r,o,p,s}, por = razones, mal = candidatas a distractora en orden de importancia */
 /* Con o.antes (los mensajes anteriores que importan), el anterior se DIBUJA arriba y se saca la frase que lo contaba («Tengo: …»,
    «x ejecuta el 3…», «Antes: …»). La firma se conserva: son datos. El que se arma se ve como en la hoja del examen. */
-const sinRelleno=(C,antes)=>!antes||!antes.length?C:C.map(l=>/^Tengo:/.test(l)&&/Firma:/.test(l)?l.slice(l.indexOf("Firma:")):l).filter(l=>!/^Tengo:|^Antes[,:]| ejecuta el /.test(l)).map(l=>l.replace(/^▶ /,""));
+/* 22/12 (nota de Luca en msj-inst: «no tiene nada la letra que explique qué tiene que hacer el mensaje»): se saca la ORACIÓN que cuenta
+   el anterior, no la línea entera; «x ejecuta el 2.2: create(…). Necesita un número único.» deja «Necesita un número único.» */
+const RELLENO=/^Tengo:|^Antes[,:]| ejecuta el /;
+const sinRelleno=(C,antes)=>!antes||!antes.length?C:C.map(l=>/^Tengo:/.test(l)&&/Firma:/.test(l)?l.slice(l.indexOf("Firma:")):l)
+ .map(l=>RELLENO.test(l)?l.split(/(?<=[.:]) (?=[A-ZÁÉÍÓÚÑ¿])/).filter(o=>!RELLENO.test(o)).join(" "):l).filter(l=>l.trim()).map(l=>l.replace(/^▶ /,""));
 /* con origen y destino en piezas, una distractora que es un objeto entero no tiene sentido: van «:» y «*» de más */
 const esObj=t=>/^\w*:\w+( \*)?$|^\w+ \*$/.test(t)&&!/^\d/.test(t),PIEZA=[[":","Ese «:» sobra: un objeto que ya apareció va solo con su nombre; «:Clase» es para el anónimo o el que aparece por primera vez."],["*","Ese «*» sobra: va solo en la colección (find, next, add, remove)."]];
 const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por)),A=o.antes||[],C=sinRelleno(contexto,A),dato=C.some(l=>l.includes(o.dato))?o.dato:C[C.length-1];
