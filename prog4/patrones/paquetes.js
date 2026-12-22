@@ -74,7 +74,12 @@ const PQ={
   Object.assign(L("2.1",d.av,`:${d.B} *`,"exists",{r:"existe",p:`(${d.bk})`,s:"«association»"}),{x2:[[`2.1: ${d.av} → :${d.B} * : ${d.bv} := find(${d.bk}) «association»`,"Si no existe, find no tiene qué devolver: primero exists."]]}),
   L("2.2",d.av,`:${d.B} *`,"find",{c:"[existe]",r:d.bv,p:`(${d.bk})`,s:"«association»"}),
   L("2.3",d.av,`${d.bv}:${d.B}`,"procesar",{c:"[existe]"})],nota:""}}},
- singleton:{nom:"pedir al/singleton",ex:3,usa:["not-vis","com-id"],rot:"pedir al singleton",gen:r=>{const x=r.de(CX);return{op:`alta${x.X}(…)`,desc:`Al crearse, ${x.xv}:${x.X} necesita un número nuevo, y eso lo sabe solo el Controlador.`,L:[
+ singleton:{nom:"pedir al/singleton",ex:3,usa:["not-vis","com-id"],rot:"pedir al singleton",gen:r=>{const x=r.de(CX);
+  /* dos usos del singleton en las soluciones: un número único (Feb26 getIdUnico, Jul25 getIdInspeccion) o un objeto de sus colecciones (Feb25 getProducto, Jul25 getDespachante) */
+  if(r.si())return{op:`alta${x.X}(id${x.B}, …)`,desc:`Al crearse, ${x.xv}:${x.X} necesita ${x.ub}, pero solo tiene su id.`,L:[
+  L("3.1",x.av,`:${x.X}`,"create",{r:x.xv,p:`(id${x.B}, ${x.d})`}),L("3.1.1",x.xv,":Controlador","getInstance",{r:"cont",s:"«global»"}),
+  L("3.1.2",x.xv,"cont:Controlador",`get${x.B}`,{r:x.bv,p:`(id${x.B})`}),L("3.2",x.av,`:${x.X} *`,"add",{p:`(${x.xv})`,s:"«association»"})],nota:`${x.xv} no ve la colección de ${x.B}: convoca al Controlador (singleton) y se lo pide. Feb25 getProducto · Jul25 getDespachante`};
+  return{op:`alta${x.X}(…)`,desc:`Al crearse, ${x.xv}:${x.X} necesita un número nuevo, y eso lo sabe solo el Controlador.`,L:[
   L("3.1",x.av,`:${x.X}`,"create",{r:x.xv,p:`(${x.bv}, ${x.d})`}),L("3.1.1",x.xv,":Controlador","getInstance",{r:"cont",s:"«global»"}),
   L("3.1.2",x.xv,"cont:Controlador","nuevoNumero",{r:"num"}),L("3.2",x.av,`:${x.X} *`,"add",{p:`(${x.xv})`,s:"«association»"})],nota:"el Controlador es «singleton»"}}}};
 /* UNA cosa mal por trampa, con su porqué */

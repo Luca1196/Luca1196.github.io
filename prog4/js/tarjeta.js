@@ -14,7 +14,8 @@ function modelo(U,vc={}){const vv=c=>vc[c],V=new Set(),D=[],B=x=>[at(x.bk),...(x
  /* conexiones del Controlador (Luca, 22/12: «me faltaría ver las conexiones del controlador»): guarda las clases de entrada, las que no cuelgan
     de otra (en A 1—* B 1—* C, solo A; en A *—* B, las dos). Va al principio de la fila, con su línea a la clase que guarda; en *—*, la otra colección
     va adentro de su caja. Lo demás se alcanza desde ellas */
- const hijos=new Set(U.filter(x=>x.ak&&x.bk&&!x.X).map(x=>x.B)),ctl=(c,otras=[])=>hijos.has(c)?"":mc("Controlador",otras.map(o=>`:${o} *`))+ml("","*");
+ const hijos=new Set(U.filter(x=>x.ak&&x.bk&&!x.X).map(x=>x.B)),ctl=(c,otras=[])=>hijos.has(c)?"":`<span class="mc"><b><small>«singleton»</small> Controlador</b>${otras.map(o=>`<i>:${esc(o)} *</i>`).join("")}<i>+ getInstance()</i></span>`+ml("","*");
+ /* Luca 22/12: «necesito saber qué colecciones tiene y si es singleton y hay que convocarlo». El número único no va: lo dice la letra, como en el examen */
  U.forEach(x=>{const k=[x.A,x.B,x.X].join();if(V.has(k)||D.length>=2)return;V.add(k);
   if(x.X&&x.d)D.push(`<div class="mr">${ctl(x.A,[x.B])}${mc(x.A,[],vv(x.A))}${ml("*","*")}${mc(x.B,[],vv(x.B))}<span class="mx">┊ ${mc(x.X,[at(x.d)],vv(x.X))}</span></div>`);
   else if(x.A&&x.B&&x.ak&&x.bk){const bB=mc(x.B,B(x),vv(x.B)),k=D.findIndex(d=>d.endsWith(`<!--${x.A}--></div>`));
