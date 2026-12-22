@@ -8,14 +8,19 @@ const NO_VAR=new Set(["a","o","y","e","u","de","do","re","con","al","es","se","l
    que sorteó la tarjeta: DM = A 1—* B con sus atributos; CX = A *—* B con la clase de asociación X. Lo que antes decía la letra en palabras
    («f guarda sus entradas») se lee de acá, como en el examen. Solo en comunicación (2a). */
 const at=s=>"- "+s.charAt(0).toLowerCase()+s.slice(1);
-const mc=(n,A=[],v)=>`<span class="mc"><b>${esc(n)}${v?` <u>${esc(v)}</u>`:""}</b>${A.length?`<i>${A.map(esc).join("  ")}</i>`:""}</span>`,
+const mc=(n,A=[],v)=>`<span class="mc"><b>${esc(n)}${v?` <u>${esc(v)}</u>`:""}</b>${A.map(x=>`<i>${esc(x)}</i>`).join("")}</span>`,
  ml=(a,b)=>`<span class="ml"><em>${a}</em><span></span><em>${b}</em></span>`;
-function modelo(U,vc={}){const vv=c=>vc[c];const V=new Set(),D=[];U.forEach(x=>{const k=[x.A,x.B,x.X].join();if(V.has(k)||D.length>=2)return;V.add(k);
-  if(x.X&&x.d)D.push(`<div class="mr">${mc(x.A,[],vv(x.A))}${ml("*","*")}${mc(x.B,[],vv(x.B))}<span class="mx">┊ ${mc(x.X,[at(x.d)],vv(x.X))}</span></div>`);
-  else if(x.A&&x.B&&x.ak&&x.bk){const bB=mc(x.B,[at(x.bk),...(x.dat?[at(x.dat)]:[]),...(x.fl?[at(x.fl)]:[])],vv(x.B)),k=D.findIndex(d=>d.endsWith(`<!--${x.A}--></div>`));
+function modelo(U,vc={}){const vv=c=>vc[c],V=new Set(),D=[],B=x=>[at(x.bk),...(x.dat?[at(x.dat)]:[]),...(x.fl?[at(x.fl)]:[])];
+ /* conexiones del Controlador (Luca, 22/12: «me faltaría ver las conexiones del controlador»): guarda las clases de entrada, las que no cuelgan
+    de otra (en A 1—* B 1—* C, solo A; en A *—* B, las dos). Va al principio de la fila, con su línea a la clase que guarda; en *—*, la otra colección
+    va adentro de su caja. Lo demás se alcanza desde ellas */
+ const hijos=new Set(U.filter(x=>x.ak&&x.bk&&!x.X).map(x=>x.B)),ctl=(c,otras=[])=>hijos.has(c)?"":mc("Controlador",otras.map(o=>`:${o} *`))+ml("","*");
+ U.forEach(x=>{const k=[x.A,x.B,x.X].join();if(V.has(k)||D.length>=2)return;V.add(k);
+  if(x.X&&x.d)D.push(`<div class="mr">${ctl(x.A,[x.B])}${mc(x.A,[],vv(x.A))}${ml("*","*")}${mc(x.B,[],vv(x.B))}<span class="mx">┊ ${mc(x.X,[at(x.d)],vv(x.X))}</span></div>`);
+  else if(x.A&&x.B&&x.ak&&x.bk){const bB=mc(x.B,B(x),vv(x.B)),k=D.findIndex(d=>d.endsWith(`<!--${x.A}--></div>`));
    /* cadena A 1—* B 1—* C en una sola fila (sumar por niveles) */
-   if(k>=0)D[k]=D[k].replace(/<span class="mc">(?:(?!<span class="mc">).)*<!--[^>]*--><\/div>$/,"")+`${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`;
-   else D.push(`<div class="mr">${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`)}});
+   if(k>=0)D[k]=D[k].replace(/<!--[^>]*--><\/div>$/,"")+`${ml("1","*")}${bB}<!--${x.B}--></div>`;
+   else D.push(`<div class="mr">${ctl(x.A)}${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`)}});
  return D.length?`<div class="modelo">${D.join("")}</div>`:""}
 function presentar(i,U,p){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
  const bl=(i.bloque||"").replace(/<[^>]*>/g," "),vis=[...(i.contexto||[]),i.pregunta,bl].join(" \n "),txt=[vis,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
