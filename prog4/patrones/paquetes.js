@@ -53,11 +53,11 @@ const PQ={
   L("2.1*",x.av,`:${x.X} *`,"next",{c:"[foreach]",r:x.xv,s:"«association»"}),
   L("2.2*",x.av,`${x.xv}:${x.X}`,`getCodigo${x.B}`,{r:"cod"}),
   Object.assign(L("2.2.1*",x.xv,`:${x.B}`,"getCodigo",{r:"cod",s:"«association»"}),{x2:[[`2.2.1*: ${x.xv} → :${x.B} * : cod := getCodigo() «association»`,`Es uno solo (multiplicidad 1): sin «*».`],[`2.2.1*: ${x.xv} → :${x.B} : cod := find(cod) «association»`,"Es el único que tiene: no se busca, se le pide."]]})],nota:""}}},
- mismo:{nom:"mensaje a/sí mismo",ex:2,usa:["not-hijo","msj-create"],rot:"mensaje a sí mismo",gen:r=>{const d=r.de(DM);return{op:`agregar${d.B}(${d.ak}, datos)`,desc:`El código de ${d.ub} lo lleva ${d.la}: es su último código + 1.`,L:[
+ mismo:{nom:"mensaje a/sí mismo",ex:2,usa:["not-hijo","msj-create","com-id"],rot:"mensaje a sí mismo",gen:r=>{const d=r.de(DM);return{op:`agregar${d.B}(${d.ak}, datos)`,desc:`El código de ${d.ub} lo lleva ${d.la}: es su último código + 1.`,L:[
   L(2,":Controlador",`${d.av}:${d.A}`,`agregar${d.B}`,{p:"(datos)"}),
   Object.assign(L("2.1",d.av,`${d.av}:${d.A}`,"getCodigoIncr",{r:"cod"}),{x2:[[`2.1: ${d.av} → :Controlador : cod := getCodigoIncr() «local»`,`El último código lo guarda ${d.A}: se lo pide a sí mismo.`]]}),
   L("2.2",d.av,`:${d.B}`,"create",{r:d.bv,p:"(cod, datos)"}),
-  L("2.3",d.av,`:${d.B} *`,"add",{p:`(${d.bv})`,s:"«association»"})],nota:"ultCodigo + 1 y lo actualiza"}}},
+  L("2.3",d.av,`:${d.B} *`,"add",{p:`(${d.bv})`,s:"«association»"})],nota:`${d.av} se manda un mensaje a sí mismo (sale y vuelve a ${d.av}): ultCodigo + 1. create usa cod, así que va después`}}},
  armar:{nom:"armar el Set/que devuelve",ex:1,usa:["paq-sumar-sigue","dss-ret"],rot:"recorrer y armar lo que se devuelve",gen:r=>{const d=r.de(DM);return{op:`listar${d.B}s(${d.ak}): Set(DT${d.B})`,desc:`Devuelve los datos de todos los ${d.pb} ${d.da}.`,L:[
   L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),
   L(2,":Controlador",`${d.av}:${d.A}`,`listar${d.B}s`,{r:"res"}),
@@ -159,6 +159,11 @@ const CORTO={};
    (así no se rompen previas ni cadenas). Cada ficha es un paso entero, sin número ni estereotipo (eso es sintaxis: lo enseñan las msj-*).
    Las fichas que no van son errores de ALGORITMO: las x2 del paquete y «el Controlador lo hace él mismo»; nunca mutaciones de sintaxis.
    Para cambiar el formato de todos los paquetes se toca solo esta función: PASO (texto de una ficha), NOVA (pasos que no van) y formas. */
+/* por qué va en ese lugar: el paso usa una variable que sale de uno anterior, o la suya la usa uno posterior (nota de Luca 22/12: «¿está mal crear antes que el código?») */
+const SALE=l=>l.f&&l.r?l.r.replace(/\s*:=$/,""):"",USA=l=>l.f?`${l.t} ${l.p} ${l.c}`:l.x;
+const PORQUE=(L,j)=>{const v=L.slice(0,j).map((l,k)=>[k,SALE(l)]).filter(([,x])=>x&&new RegExp(`\\b${x}\\b`).test(USA(L[j]))).pop();
+ if(v)return`Va después del paso ${v[0]+1}: usa ${v[1]}, que sale de ahí.`;const w=SALE(L[j])&&L.findIndex((l,k)=>k>j&&new RegExp(`\\b${SALE(L[j])}\\b`).test(USA(l)));
+ return w>0?`Va antes del paso ${w+1}: ahí se usa ${SALE(L[j])}.`:`Paso ${j+1} del paquete.`};
 const PASO=l=>l.f?`${l.f} → ${l.t}: ${[l.c,l.r,l.o+l.p].filter(Boolean).join(" ")}`:l.x;
 const LIMPIO=t=>t.replace(/^\S+:\s+/,"").replace(/\s*«\w+»/g,"").replace(/ : /," : ").replace(/\s+/g," ").trim().replace(/ : /,": ");
 const NOVA=(g,r)=>{const ok=new Set(g.L.map(PASO)),R=[];
@@ -169,7 +174,7 @@ const NOVA=(g,r)=>{const ok=new Set(g.L.map(PASO)),R=[];
 function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
  patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+" · ordenar los pasos",varia:"dominio, clases, variables y claves",bordes:false,
   sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
-  gen:r=>{const g=q.gen(r),P=g.L.map(PASO),fijo=r.de(P.map((_,j)=>j)),H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,`Paso ${j+1} del paquete.`]).filter((_,j)=>j!=fijo);
+  gen:r=>{const g=q.gen(r),P=g.L.map(PASO),fijo=r.de(P.map((_,j)=>j)),H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,PORQUE(g.L,j)]).filter((_,j)=>j!=fijo);
    /* un paso ya colocado, sorteado: punto de referencia, más versiones y menos alto. Con 5 pasos o más, una sola ficha que sobra (alto de pantalla) */
    return fDib([g.op,g.desc],"Ordená los pasos (sobran algunos)",H,NOVA(g,r).slice(0,P.length>=5?1:2),v=>`<ol class="ord">${P.map((t,j)=>`<li>${j==fijo?esc(t):v("s"+j)}</li>`).join("")}</ol>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`,
     {regla:`${may(q.rot)}: ${P.join(" · ")}`,dato:g.desc,lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
