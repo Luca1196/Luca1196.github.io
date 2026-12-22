@@ -1,23 +1,38 @@
 /* TARJETA: dibuja una instancia y recibe la respuesta. Una pantalla, una pregunta. Nada se resuelve solo y nunca pasa sola: hay «Continuar». */
 let T=null; /* {p, ins, t0, puestas:{k:1}, usadas:[], sel, err, fin, aviso} */
-const instancia=(p,semilla)=>{const r=azar(semilla),usados=[],de=r.de;r.de=a=>{const x=de(a);if(x&&x.constructor===Object)usados.push(x);return x};const i=p.gen(r);r.de=de;i.semilla=semilla;i.lista=i.opciones?(i.fijo?i.opciones:r.mez(i.opciones)):r.mez(i.huecos.filter(h=>h.t!=null).flatMap(h=>(h.partes||[h.t]).map(t=>({t}))).concat(i.extra||[]));presentar(i,usados);return i};
+const instancia=(p,semilla)=>{const r=azar(semilla),usados=[],de=r.de;r.de=a=>{const x=de(a);if(x&&x.constructor===Object)usados.push(x);return x};const i=p.gen(r);r.de=de;i.semilla=semilla;i.lista=i.opciones?(i.fijo?i.opciones:r.mez(i.opciones)):r.mez(i.huecos.filter(h=>h.t!=null).flatMap(h=>(h.partes||[h.t]).map(t=>({t}))).concat(i.extra||[]));presentar(i,usados,p);return i};
 /* OBJETOS PRESENTADOS (nota de Luca, 19/12: «¿Qué es pry? Siento que las tarjetas no están funcionando sin contexto»).
    Todo nombre de objeto que aparece en la tarjeta (em, pry, as…) se presenta arriba como nombre:Clase, salvo que ya esté escrito así. */
 const NO_VAR=new Set(["a","o","y","e","u","de","do","re","con","al","es","se","la","el","en","un","si","no","le","lo"]);
-function presentar(i,U){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
+/* MODELO DE DOMINIO EN LA LETRA (Luca, 22/12: «no estoy practicando sacar información del diagrama»). Se arma solo, desde los dominios
+   que sorteó la tarjeta: DM = A 1—* B con sus atributos; CX = A *—* B con la clase de asociación X. Lo que antes decía la letra en palabras
+   («f guarda sus entradas») se lee de acá, como en el examen. Solo en comunicación (2a). */
+const at=s=>"- "+s.charAt(0).toLowerCase()+s.slice(1);
+const mc=(n,A=[],v)=>`<span class="mc"><b>${esc(n)}${v?` <u>${esc(v)}</u>`:""}</b>${A.length?`<i>${A.map(esc).join("  ")}</i>`:""}</span>`,
+ ml=(a,b)=>`<span class="ml"><em>${a}</em><span></span><em>${b}</em></span>`;
+function modelo(U,vc={}){const vv=c=>vc[c];const V=new Set(),D=[];U.forEach(x=>{const k=[x.A,x.B,x.X].join();if(V.has(k)||D.length>=2)return;V.add(k);
+  if(x.X&&x.d)D.push(`<div class="mr">${mc(x.A,[],vv(x.A))}${ml("*","*")}${mc(x.B,[],vv(x.B))}<span class="mx">┊ ${mc(x.X,[at(x.d)],vv(x.X))}</span></div>`);
+  else if(x.A&&x.B&&x.ak&&x.bk){const bB=mc(x.B,[at(x.bk),...(x.dat?[at(x.dat)]:[]),...(x.fl?[at(x.fl)]:[])],vv(x.B)),k=D.findIndex(d=>d.endsWith(`<!--${x.A}--></div>`));
+   /* cadena A 1—* B 1—* C en una sola fila (sumar por niveles) */
+   if(k>=0)D[k]=D[k].replace(/<span class="mc">(?:(?!<span class="mc">).)*<!--[^>]*--><\/div>$/,"")+`${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`;
+   else D.push(`<div class="mr">${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`)}});
+ return D.length?`<div class="modelo">${D.join("")}</div>`:""}
+function presentar(i,U,p){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
  const bl=(i.bloque||"").replace(/<[^>]*>/g," "),vis=[...(i.contexto||[]),i.pregunta,bl].join(" \n "),txt=[vis,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
  const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!vis.includes(v+":"+c));
- if(P.length)i.contexto=[`Objetos: ${P.map(([v,c])=>v+":"+c).join(" · ")}`,...(i.contexto||[])]}
+ let Q=P;if(p&&p.tema=="2a"){const vc={};P.forEach(([v,c])=>{if(!vc[c])vc[c]=v});const m=modelo(U,vc);if(m){i.modelo=m;Q=P.filter(([v,c])=>!m.includes(">"+c+" <u>"+v+"<"))}}
+ if(Q.length)i.contexto=[`Objetos: ${Q.map(([v,c])=>v+":"+c).join(" · ")}`,...(i.contexto||[])]}
 function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,fin:null,aviso:null};dibujar()}
 /* el dato se marca al responder. Si no está en la tarjeta, a la tarjeta le falta información: se avisa en consola y lo detecta el control. */
 const conDato=l=>{const d=T.ins.dato,h=esc(l);if(!T.fin||!d)return h;const e=esc(d);return h.includes(e)?h.replace(e,`<mark>${e}</mark>`):h};
 const nP=h=>h.partes?h.partes.length:1,faltan=()=>T.ins.huecos.filter(h=>h.t!=null&&(T.puestas[h.k]||0)<nP(h));
 const hueco=k=>{const h=T.ins.huecos.find(x=>x.k==k),n=T.puestas[k]||0;if(h.t!=null&&n>=nP(h))return`<span class="hu ya">${esc(h.t)}</span>`;if(T.fin)return"";const s=T.sel||faltan()[0].k,ya=h.partes&&n?`<span class="hu ya">${esc(unir(h.partes.slice(0,n)))}</span>`:"";return`${ya}<button class="hu${s==k?" sel":""}" data-h="${k}">${esc(n?"…":h.nombre)}</button>`};
 function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
+ const fil=E.tema?`<div class="filtro">Solo tema ${esc(E.tema)} <button data-a="todos">✕ ver todos</button></div>`:"";
  const av=T.aviso?`<div class="av ${T.aviso.c}" role="status">${T.aviso.h}</div>`:"";
  const cuerpo=i.opciones?`<div class="ops${i.cortas?" cortas":""}">${i.lista.map((o,j)=>`<button data-o="${j}"${F?" disabled":""} class="${F&&o.t==i.correcta?"bien":F&&F.el===o.t?"mal":""}"${F&&(o.t==i.correcta||F.el===o.t)?' style="opacity:1"':""}><span>${esc(o.t)}</span>${miniDib(o.t)}</button>`).join("")}</div>`
   :`<div class="hoja">${i.dibujar(hueco)}</div>${F?"":`<div class="banco">${i.lista.map((o,j)=>`<button data-f="${j}"${T.usadas.includes(j)?" disabled":""}>${esc(o.t)}</button>`).join("")}</div>`}`;
- $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div>${i.bloque?`<div class="paq${F&&T.p.id.endsWith("-error")?" fin":""}">${i.bloque}</div>`:""}<div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
+ $("#tarjeta").innerHTML=`${fil}<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · ${x?"📦 caja "+x.b:"🆕 nueva"}</div><div class="ctx">${i.contexto.map(l=>`<p>${conDato(l)}</p>`).join("")}</div>${i.modelo||""}${i.bloque?`<div class="paq${F&&T.p.id.endsWith("-error")?" fin":""}">${i.bloque}</div>`:""}<div class="preg">${conDato(i.pregunta)}</div>${F?cuerpo+av:av&&!i.opciones?cuerpo.replace('<div class="banco">',av+'<div class="banco">'):cuerpo}
  ${F?`<button class="pri" data-a="seguir">Continuar</button>`:""}<div class="pie">${F?`<button data-a="nota">✏️ Nota</button>`:`<button data-a="nose">No sé</button>`}<button data-a="marca">${m&&m.si?"★ Marcada":"☆ Marcar"}</button></div>`;
  conectar($("#tarjeta"));cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
@@ -36,7 +51,7 @@ function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML
 $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
  else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();
- else if(d.a=="marca"){const m=E.marca[T.p.id];E.marca[T.p.id]={t:Date.now(),si:m&&m.si?0:1};guardar();dibujar()}
+ else if(d.a=="todos"){E.tema="";guardar();siguiente()}else if(d.a=="marca"){const m=E.marca[T.p.id];E.marca[T.p.id]={t:Date.now(),si:m&&m.si?0:1};guardar();dibujar()}
  else if(d.a=="nota"){/* una nota por aparición (20/12): antes la nota era del patrón, se abría con la de otra instancia y la pisaba */
   const k=T.nk||(T.nk=T.p.id+"~"+Date.now()),n=E.nota[k],w=document.createElement("div"),t=document.createElement("textarea"),
    viejas=notasDe(T.p.id).filter(([kk])=>kk!=k);

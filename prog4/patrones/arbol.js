@@ -54,7 +54,7 @@ const ARBOL={
   ["Uno, y puede que no exista","¿existe? y después [existe] find","j5","paq-existe-sigue"],
   ["Todos","recorrer: [foreach] next y un mensaje a cada uno","f5 p5 j5 p6 j6","com-todos"]]],
  ["¿Qué hago con cada uno?",[
-  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],
+  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],["Recorro: ¿el trabajo va en el next?","next trae cada uno; el trabajo y la condición van en otro mensaje","*","not-next"],
   ["Solo con los que cumplen algo","recorrer y filtrar: pido el dato y pongo la [condición]","f5 j5 d5 f6 p6 j6","paq-filtrar-sigue"],
   ["Lo que sumo está un nivel más abajo","sumar por niveles","f5 j5 f6","com-nivel"],
   ["Les hago algo, sin devolver nada","hacer algo a cada uno","f5 j5 j6","paq-accion-sigue"],
@@ -121,7 +121,7 @@ const ARBOL={
   ["La base fija los pasos y las subclases los completan","Template Method","p5","pat-cual"]]]]};
 /* Nombre corto de cada tarjeta en el árbol de progreso (dos renglones de 13 letras como mucho; «/» corta el renglón) */
 const NOMBRE=Object.fromEntries(`com-clave:find/o next|com-dueño:pedir/al dueño|com-cual:preguntar/a cada uno|com-todos:uno, todos/o algunos|com-nivel:sumar por/niveles|com-subtipo:subtipo/o condición|com-id:pedir/el id|com-lados:vincular/dos lados|com-baja:dar/de baja|com-orden:qué va/primero
-not-hijo:hermano/o hijo|not-ast:el * del/recorrido|not-puntos:nombre:/Clase|not-colec:mensaje a/colección|not-var:guardar/el resultado|not-vis:estereotipo|not-par:parámetros|not-cond:[condición]
+not-hijo:hermano/o hijo|not-ast:el * del/recorrido|not-puntos:nombre:/Clase|not-colec:mensaje a/colección|not-var:guardar/el resultado|not-vis:estereotipo|not-par:parámetros|not-cond:[condición]|not-next:el next/aparte
 msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|not-yo:create/¿me paso?|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
 dom-tipos:subclase o/enumerado|dom-dato:clase o/atributo|dom-par:dato/del par|dom-repite:par que/se repite|dom-orden:{ordered}|dom-roles:dos/motivos|dom-comp:compuesto|dom-restr:tipo de/restricción|dom-unic:unicidad|dom-abs:abstracta|dom-mult:multipli-/cidades|dom-clase:dibujar/la clase|dom-jer:dibujar/la jerarquía|dom-asoc:dibujar/asociación|def-1a:términos
 dss-msj:mensaje o/retorno|dss-frag:loop, alt/u opt|dss-dentro:dentro/del loop|dss-mem:qué/recuerda|dss-param:parámetros|dss-ret:qué/devuelve|dss-dther:DataType con/herencia|dss-linea:armar/el mensaje|dss-cierre:armar/el cierre|dss-dt:armar el/DataType|def-1b:términos

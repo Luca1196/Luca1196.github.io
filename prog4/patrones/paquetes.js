@@ -11,7 +11,7 @@ const PQ={
  sumar:{nom:"recorrer/y sumar",ex:5,usa:["com-todos","not-ast","not-var"],rot:"recorrer y sumar",gen:r=>{const d=r.de(DM);return{op:`total${d.dat}(${d.ak})`,desc:`${d.la[0].toUpperCase()+d.la.slice(1)} devuelve la suma de ${d.ld} de sus ${d.pb}.`,L:[
   L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`total${d.dat}`,{r:"total"}),
   L("2.1*",d.av,`:${d.B} *`,"next",{c:"[foreach]",r:d.bv,s:"«association»"}),L("2.2*",d.av,`${d.bv}:${d.B}`,`get${d.dat}`,{r:d.dv})],nota:`total = suma de los ${d.dv}`}}},
- filtrar:{nom:"recorrer/y filtrar",ex:4,usa:["paq-sumar-sigue","com-subtipo"],rot:"recorrer y filtrar",gen:r=>{const d=r.de(DM.filter(x=>x.vt));return{op:`total${d.dat}${d.val[0].toUpperCase()+d.val.slice(1)}(${d.ak})`,desc:`${d.la[0].toUpperCase()+d.la.slice(1)} devuelve la suma de ${d.ld} de sus ${d.pb} ${d.vt}.`,L:[
+ filtrar:{nom:"recorrer/y filtrar",ex:4,usa:["paq-sumar-sigue","com-subtipo","not-next"],rot:"recorrer y filtrar",gen:r=>{const d=r.de(DM.filter(x=>x.vt));return{op:`total${d.dat}${d.val[0].toUpperCase()+d.val.slice(1)}(${d.ak})`,desc:`${d.la[0].toUpperCase()+d.la.slice(1)} devuelve la suma de ${d.ld} de sus ${d.pb} ${d.vt}.`,L:[
   L(1,":Controlador",`:${d.A} *`,"find",{r:d.av,p:`(${d.ak})`,s:"«association»"}),L(2,":Controlador",`${d.av}:${d.A}`,`total${d.dat}`,{r:"total"}),
   L("2.1*",d.av,`:${d.B} *`,"next",{c:"[foreach]",r:d.bv,s:"«association»"}),L("2.2*",d.av,`${d.bv}:${d.B}`,`get${d.fl}`,{r:d.fv}),
   L("2.3*",d.av,`${d.bv}:${d.B}`,`get${d.dat}`,{c:`[${d.fv} == ${d.val}]`,r:d.dv})],nota:`total = suma de los ${d.dv}`}}},
@@ -161,7 +161,9 @@ const CORTO={};
    Para cambiar el formato de todos los paquetes se toca solo esta función: PASO (texto de una ficha), NOVA (pasos que no van) y formas. */
 /* por qué va en ese lugar: el paso usa una variable que sale de uno anterior, o la suya la usa uno posterior (nota de Luca 22/12: «¿está mal crear antes que el código?») */
 const SALE=l=>l.f&&l.r?l.r.replace(/\s*:=$/,""):"",USA=l=>l.f?`${l.t} ${l.p} ${l.c}`:l.x;
-const PORQUE=(L,j)=>{const v=L.slice(0,j).map((l,k)=>[k,SALE(l)]).filter(([,x])=>x&&new RegExp(`\\b${x}\\b`).test(USA(L[j]))).pop();
+const PORQUE=(L,j)=>{/* el orden de la baja no pasa por variables (nota de Luca 22/12: «no recuerdo si va primero el destroy o el remove») */
+ if(L[j].o=="remove"&&L.some((l,k)=>k>j&&l.o=="destroy"))return"Primero se saca de la colección: si se destruye antes, la colección queda apuntando a algo que ya no existe.";
+ if(L[j].o=="destroy"&&L.some((l,k)=>k<j&&l.o=="remove"))return"destroy va al final, cuando ya nadie lo guarda.";const v=L.slice(0,j).map((l,k)=>[k,SALE(l)]).filter(([,x])=>x&&new RegExp(`\\b${x}\\b`).test(USA(L[j]))).pop();
  if(v)return`Va después del paso ${v[0]+1}: usa ${v[1]}, que sale de ahí.`;const w=SALE(L[j])&&L.findIndex((l,k)=>k>j&&new RegExp(`\\b${SALE(L[j])}\\b`).test(USA(l)));
  return w>0?`Va antes del paso ${w+1}: ahí se usa ${SALE(L[j])}.`:`Paso ${j+1} del paquete.`};
 const PASO=l=>l.f?`${l.f} → ${l.t}: ${[l.c,l.r,l.o+l.p].filter(Boolean).join(" ")}`:l.x;
@@ -174,12 +176,12 @@ const NOVA=(g,r)=>{const ok=new Set(g.L.map(PASO)),R=[];
 function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
  patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+" · ordenar los pasos",varia:"dominio, clases, variables y claves",bordes:false,
   sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
-  gen:r=>{const g=q.gen(r),P=g.L.map(PASO),fijo=r.de(P.map((_,j)=>j)),H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,PORQUE(g.L,j)]).filter((_,j)=>j!=fijo);
-   /* un paso ya colocado, sorteado: punto de referencia, más versiones y menos alto. Con 5 pasos o más, una sola ficha que sobra (alto de pantalla) */
+  gen:r=>{const g=q.gen(r),P=g.L.map(PASO),FJ=r.mez(P.map((_,j)=>j)).slice(0,P.length>=5?2:1),fijo=j=>FJ.includes(j),H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,PORQUE(g.L,j)]).filter((_,j)=>!fijo(j));
+   /* uno o dos pasos ya colocados (dos con 5 pasos o más, por el alto), sorteados: punto de referencia, más versiones y menos alto. Con 5 pasos o más, una sola ficha que sobra (alto de pantalla) */
    return fDib([g.op,g.desc],"Ordená los pasos (sobran algunos)",H,NOVA(g,r).slice(0,P.length>=5?1:2),v=>{/* Luca 22/12: «que los números se vayan poniendo y se vaya armando el diagrama». Cada paso colocado muestra su número; el diagrama
      aparece entero al terminar, en lugar de la lista: armándose abajo de la lista no entraba en 844 px (90 de 150 casos) */
-     const ya=j=>j==fijo||T.fin||(T.puestas||{})["s"+j]>=1,M=g.L.filter((l,j)=>l.f&&ya(j));
-     return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:`<ol class="ord">${P.map((t,j)=>`<li>${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${j==fijo?esc(t):v("s"+j)}</li>`).join("")}</ol>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`},
+     const ya=j=>fijo(j)||T.fin||(T.puestas||{})["s"+j]>=1,M=g.L.filter((l,j)=>l.f&&ya(j));
+     return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:`<ol class="ord">${P.map((t,j)=>`<li>${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${fijo(j)?esc(t):v("s"+j)}</li>`).join("")}</ol>`/* la nota del paquete dice la respuesta: va solo al terminar (22/12) */},
     {regla:may(q.rot)+(g.L.some(l=>l.f)?": el diagrama de arriba.":": "+P.join(" · ")),dato:g.desc,lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
  NOMBRE[id]=`${corto}/ordenar`}
 /* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */

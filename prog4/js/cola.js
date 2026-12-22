@@ -34,5 +34,10 @@ function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d
  const v=L.filter(toca).sort(ord),mal=v.find(p=>est(p).b==0);
  const ult={};PAT.forEach(p=>{if(est(p))ult[p.tema]=Math.max(ult[p.tema]||0,est(p).t)});
  /* nuevas: se alternan los temas (el menos reciente) y dentro del tema va primero lo que aparece en más exámenes; a igualdad, el orden de la tabla */
- const nu=L.filter(p=>nueva(p)&&disponible(p)).sort((a,b)=>(ult[a.tema]||0)-(ult[b.tema]||0)||b.ex-a.ex)[0];
+ const NU=L.filter(p=>nueva(p)&&disponible(p)).sort((a,b)=>(ult[a.tema]||0)-(ult[b.tema]||0)||b.ex-a.ex);
+ /* 22/12: los ejercicios de examen casi no salían (4 de 156 pasos). Si hay disponibles, 1 de cada 4 nuevas es un paso de examen o una cadena;
+    un ejercicio empezado sigue antes que uno nuevo */
+ const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio").length,NE=NU.filter(p=>p.tipo=="ejercicio"),
+  emp=NE.find(p=>{const b=p.id.replace(/-(t\d+-\d+|\d+)$/,"");return PAT.some(q=>q!==p&&est(q)&&q.id.startsWith(b))}),
+  nu=NE.length&&exH*4<apH.length+1?(emp||NE[0]):NU.find(p=>p.tipo!="ejercicio")||NU[0];
  if(nu&&faltaMeta()&&(!v.length||E.n%3))return nu;if(mal)return mal;if(v.length)return v[0];if(nu)return nu;return L.filter(est).sort(ord)[0]||L[0]}
