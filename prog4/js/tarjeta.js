@@ -28,7 +28,7 @@ function presentar(i,U,p){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],
  const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!vis.includes(v+":"+c));
  let Q=P;if(p&&p.tema=="2a"){const vc={};P.forEach(([v,c])=>{if(!vc[c])vc[c]=v});const m=modelo(U,vc);if(m){i.modelo=m;Q=P.filter(([v,c])=>!m.includes(">"+c+" <u>"+v+"<"))}}
  if(Q.length)i.contexto=[`Objetos: ${Q.map(([v,c])=>v+":"+c).join(" · ")}`,...(i.contexto||[])]}
-function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,fin:null,aviso:null};dibujar()}
+function abrir(p,semilla){ULT=p;T={p,ins:instancia(p,semilla==null?Math.floor(Math.random()*2**31):semilla),t0:Date.now(),puestas:{},usadas:[],err:0,cc:{},fin:null,aviso:null};dibujar()}
 /* el dato se marca al responder. Si no está en la tarjeta, a la tarjeta le falta información: se avisa en consola y lo detecta el control. */
 const conDato=l=>{const d=T.ins.dato,h=esc(l);if(!T.fin||!d)return h;const e=esc(d);return h.includes(e)?h.replace(e,`<mark>${e}</mark>`):h};
 const nP=h=>h.partes?h.partes.length:1,faltan=()=>T.ins.huecos.filter(h=>h.t!=null&&(T.puestas[h.k]||0)<nP(h));
@@ -43,16 +43,20 @@ function dibujar(){const{p,ins:i}=T,x=est(p),F=T.fin,m=E.marca[p.id];
  conectar($("#tarjeta"));cabecera()}
 const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(T.ins.fuente)}</p>`:""}`;
 /* Al acertar se dice si sumó a la meta (primera vez que la acertás) o si fue un repaso, que no suma (Luca, 20/12: «tengo acertadas que no suben el contador»). */
-function terminar(bien,el,nose,h){const era=aprendida(T.p);T.fin={bien,el};responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph);
+/* concepto de un casillero: el que declara el hueco (con) o su nombre sin número; una MO, lo que decide el patrón */
+const CON=h=>h.con||String(h.nombre||h.k).replace(/\s*\d+$/,""),cuenta=(k,ok)=>{const v=T.cc[k]||(T.cc[k]=[0,0]);v[ok?0:1]++};
+function terminar(bien,el,nose,h){const era=aprendida(T.p);T.fin={bien,el};if(!Object.keys(T.cc).length)cuenta(T.p.rot||T.p.id,bien);
+ responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph,T.cc);
  if(bien)h+=`<div class="mt">${era?"Repaso: ya la habías aprendido, no suma a la meta.":`＋1 a la meta (${hechasHoy()}/${metaHoy()}).`}</div>`;T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
 function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k),falta=x=>x.partes?x.partes[T.puestas[x.k]||0]:x.t;
- if(h.t!=null&&falta(h)===o.t){T.puestas[k]=(T.puestas[k]||0)+1;T.usadas.push(j);if((T.puestas[k]||0)>=nP(h))T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}
- /* ficha correcta de otro casillero: no es error (en el examen el orden da igual), salvo que el casillero elegido vaya vacío */
- else if(h.t!=null&&H.some(x=>falta(x)===o.t))T.aviso={c:"ne",h:`Esa va en otro casillero. Ahora: <b>${esc(h.nombre)}</b>.`};
- else{T.err++;if(!T.pe){T.pe=o.t;T.ph=h}T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va:</b> ${esc(o.por)}${h.por?" "+esc(h.por):""}`}}
+ if(h.t!=null&&falta(h)===o.t){cuenta(CON(h),1);T.puestas[k]=(T.puestas[k]||0)+1;T.usadas.push(j);if((T.puestas[k]||0)>=nP(h))T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}
+ /* en las de ordenar pasos (i.orden) el lugar ES lo que se practica: un paso en otro lugar es error de orden (23/12).
+    ficha correcta de otro casillero: no es error (en el examen el orden da igual), salvo que el casillero elegido vaya vacío */
+ else if(!i.orden&&h.t!=null&&H.some(x=>falta(x)===o.t))T.aviso={c:"ne",h:`Esa va en otro casillero. Ahora: <b>${esc(h.nombre)}</b>.`};
+ else{T.err++;cuenta(CON(h),0);if(!T.pe){T.pe=o.t;T.ph=h}T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va${i.orden&&!o.por?" en este lugar":""}:</b> ${esc(o.por||"")}${h.por?" "+esc(h.por):""}`}}
  dibujar()}
-function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null)T.puestas[h.k]=nP(h)});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
+function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null){for(let q=T.puestas[h.k]||0;q<nP(h);q++)cuenta(CON(h),0);T.puestas[h.k]=nP(h)}});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
 function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
 $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}

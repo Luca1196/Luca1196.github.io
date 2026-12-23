@@ -15,12 +15,18 @@ const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E)
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
 const est=p=>E.c[p.id],aprendida=p=>!!(est(p)&&est(p).ok),disponible=p=>p.usa.every(u=>PID[u]&&aprendida(PID[u])),nueva=p=>!est(p),toca=p=>!!est(p)&&est(p).d<=E.n;
 const delTema=p=>!E.tema||p.tema==E.tema;
-function responder(p,ins,bien,ms,elegida,nose,hu){const t=Date.now(),x=E.c[p.id]||(E.c[p.id]={b:-1,ok:0,no:0}),D=E.dia[hoy()]||(E.dia[hoy()]={ap:[],r:0,ok:0});
- const era=aprendida(p);metaHoy();E.n++;D.r++;D.ms=(D.ms||0)+Math.min(ms,18e4);x.t=t;E.log.push({t,id:p.id,s:ins.semilla,r:bien?1:nose?2:0,ms,l:ins.lado||""});E.log=E.log.slice(-3000);if(bien){D.ok++;x.ok++;if(ins.borde)x.bo=1;
+/* PROGRESO POR FICHA Y POR CONCEPTO (Luca, 23/12: «no es lo mismo errar una ficha que dos o tres; importa el porcentaje de acierto y qué
+   concepto puntual está fallando»). cc = {concepto: [bien, mal]} de esta respuesta: cada ficha suma a su casillero (origen, operación,
+   «estereotipo», el paso del paquete…), una MO suma a lo que decide. a = acierto de la tarjeta (fichas bien ÷ intentos).
+   Caja: sin errores sube; con a ≥ 75 % (un desliz) baja una; con menos, a la 0. Aprendida sigue siendo sin errores. */
+const PARCIAL=.75;
+const acierto=cc=>{const v=Object.values(cc||{}),b=v.reduce((s,x)=>s+x[0],0),m=v.reduce((s,x)=>s+x[1],0);return b+m?b/(b+m):null};
+function responder(p,ins,bien,ms,elegida,nose,hu,cc){const t=Date.now(),a=acierto(cc),x=E.c[p.id]||(E.c[p.id]={b:-1,ok:0,no:0}),D=E.dia[hoy()]||(E.dia[hoy()]={ap:[],r:0,ok:0});
+ const era=aprendida(p);metaHoy();E.n++;D.r++;D.ms=(D.ms||0)+Math.min(ms,18e4);x.t=t;E.log.push({t,id:p.id,s:ins.semilla,r:bien?1:nose?2:0,ms,l:ins.lado||"",...(a!=null?{a:Math.round(a*100)/100}:{}),...(cc&&Object.keys(cc).length?{k:cc}:{})});E.log=E.log.slice(-3000);if(bien){D.ok++;x.ok++;if(ins.borde)x.bo=1;
    x.b=x.b<0?2:Math.min(4,x.b+1); /* el tiempo no cuenta (Luca, 20/12): un acierto sube de caja aunque haya tardado */
    if(x.b==4&&p.bordes&&!x.bo)x.b=3; /* sin haber acertado un caso borde no llega a la 4 */
    if(!era)D.ap.push(p.id)}
- else{x.no++;x.b=0;E.err.push({t,id:p.id,s:ins.semilla,lado:ins.lado,borde:ins.borde||"",ok:ins.correcta,el:elegida||"",nose:nose?1:0,ms,...(hu?{h:hu.nombre,hc:hu.t==null?"(vacío)":hu.t}:{})});E.err=E.err.slice(-3000)}
+ else{x.no++;x.b=!nose&&a!=null&&a>=PARCIAL&&x.b>0?x.b-1:0;E.err.push({t,id:p.id,s:ins.semilla,lado:ins.lado,borde:ins.borde||"",ok:ins.correcta,el:elegida||"",nose:nose?1:0,ms,...(hu?{h:hu.nombre,hc:hu.t==null?"(vacío)":hu.t}:{})});E.err=E.err.slice(-3000)}
  x.d=E.n+VUELVE[x.b];guardar()}
 /* META: aprendidas nuevas. Se calcula una vez por día; tope 20 (límite diario de conceptos nuevos). */
 const hechasHoy=()=>((E.dia[hoy()]||{}).ap||[]).length;
