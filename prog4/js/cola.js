@@ -46,4 +46,7 @@ function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d
  const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio").length,NE=NU.filter(p=>p.tipo=="ejercicio"),
   emp=NE.find(p=>{const b=p.id.replace(/-(t\d+-\d+|\d+)$/,"");return PAT.some(q=>q!==p&&est(q)&&q.id.startsWith(b))}),
   nu=NE.length&&exH*4<apH.length+1?(emp||NE[0]):NU.find(p=>p.tipo!="ejercicio")||NU[0];
+ /* INSISTIR EN LO FLOJO (23-24/12): cada 5 respuestas sale una tarjeta ya vista que practica uno de los 3 conceptos más flojos
+    (casillero o paso que falla en varias tarjetas, ver errores.js). Gana la de turno más cercano: así se refuerza el concepto, no la tarjeta */
+ if(E.n%5==4&&typeof conceptos=="function"){const C=conceptos().slice(0,3),ids=new Set(C.flatMap(z=>[...z.ids])),f=L.filter(p=>ids.has(p.id)&&est(p)&&!nueva(p)).sort(ord)[0];if(f)return f}
  if(nu&&faltaMeta()&&(!v.length||E.n%3))return nu;if(mal)return mal;if(v.length)return v[0];if(nu)return nu;return L.filter(est).sort(ord)[0]||L[0]}

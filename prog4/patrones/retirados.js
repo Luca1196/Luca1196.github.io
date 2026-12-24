@@ -1,4 +1,5 @@
-/* Tarjetas retiradas (19/12): duplicados exactos, líneas de examen que repiten una forma ya practicada en su operación
+/* 24/12: vuelven p26-1a-1, p26-1a-4, jul26-1a-4 y feb26-1a-4: tenían la misma RESPUESTA que otra, pero otra letra (no eran duplicadas).
+   Tarjetas retiradas (19/12): duplicados exactos, líneas de examen que repiten una forma ya practicada en su operación
    y caminos que ahora practican los paquetes. Se sacan después de registrar todo: quien las tenía como previa pasa a
    colgar de las previas de ellas, y el árbol de decisiones apunta al paquete que las reemplaza. El progreso guardado
    de estas tarjetas queda en los datos, solo deja de salir. */
@@ -9,10 +10,6 @@ const RETIRADAS={
 "jul25-2a-planificarinspeccion-t1-1": "igual a jul25-2a-calcimpoaduana-t1-1",
 "jul25-2a-planificarinspeccion-t1-3": "igual a jul25-2a-calcimpoaduana-t1-3",
 "dic25-2a-altarevista-t1-1": "igual a dic25-2a-calcularcostototalmultaslector-t1-1",
-"p26-1a-4": "igual a p25-1a-5",
-"jul26-1a-4": "igual a p25-1a-5",
-"p26-1a-1": "igual a feb25-1a-3",
-"feb26-1a-4": "igual a jul25-1a-4",
 "feb25-1bf-2": "igual a p25-1bf-1",
 "jul25-1bf-1": "igual a p25-1bf-1",
 "feb26-1bf-1": "igual a p25-1bf-1",

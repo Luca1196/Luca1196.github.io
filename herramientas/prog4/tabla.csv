@@ -161,11 +161,15 @@ dic25-1a-4,1a,ejercicio,¿Qué va del lado de Evaluacion?,,,,0..1,1; *,Dic25 · 
 feb26-1a-1,1a,ejercicio,¿Qué se agrega?,,,,{ordered} en el extremo Paso,Un atributo orden en Proceso; Nada: ya está el 1..*,Feb26 · 1a,dom-orden,1
 feb26-1a-2,1a,ejercicio,¿Cómo se modela?,,,,Un enumerado TipoAccion,Tres subclases de TareaManual; Una clase Accion,Feb26 · 1a,dom-tipos,1
 feb26-1a-3,1a,ejercicio,¿Qué es la asignación?,,,,"De asociación, con Paso",Un atributo de Paso; Un atributo de Usuario,Feb26 · 1a,dom-par,1
+feb26-1a-4,1a,ejercicio,¿Se escribe como restricción?,,,,Sí: el dibujo no lo dice,No: ya está el atributo rol; No: ya está la asociación,Feb26 · 1a,dom-restr,1
+p26-1a-1,1a,ejercicio,¿Dónde van esos datos?,,,,En una de asociación,En la clase Estacion; En la clase Ruta,P26 · 1a,dom-par,1
 p26-1a-2,1a,ejercicio,¿Qué se agrega?,,,,{ordered} en ese extremo,Un atributo en Estacion; Nada: alcanza con el *,P26 · 1a,dom-orden,1
 p26-1a-3,1a,ejercicio,¿Dónde va la fecha de la revisión?,,,,"En otra clase, Revision",En la clase de asociación; En la clase Tren,P26 · 1a,dom-repite,1
+p26-1a-4,1a,ejercicio,¿Qué restricción es?,,,,Integridad circular,Unicidad de atributos; Ninguna: está dibujada,P26 · 1a,dom-restr,1
 jul26-1a-1,1a,ejercicio,¿Dónde va la cantidad máxima?,,,,En una clase de asociación,En la clase Equipamento; En la clase Espacio,Jul26 · 1a,dom-par,1
 jul26-1a-2,1a,ejercicio,¿Qué es Reserva?,,,,Una clase común y corriente,Una clase de asociación; Un atributo de Cliente,Jul26 · 1a,dom-repite,1
 jul26-1a-3,1a,ejercicio,¿Qué restricción se escribe?,,,,Único en su centro,Único en el sistema; Ninguna: está dibujado,Jul26 · 1a,dom-unic,1
+jul26-1a-4,1a,ejercicio,¿Qué restricción es?,,,,Integridad circular,Unicidad de atributos; Regla de negocio,Jul26 · 1a,dom-restr,1
 jul26-1a-5,1a,ejercicio,¿Qué se hace con el precio total?,,,,Atributo y regla,Solo el atributo; Nada: se calcula,Jul26 · 1a,dom-restr,1
 dss-msj,1b,camino,¿Qué es en el DSS?,lo hace el actor o el Sistema,"el caso de uso, el actor y los datos",sí,Lo que da o pide el actor es mensaje. Lo que muestra el Sistema es retorno,hacer un mensaje de lo que el Sistema muestra,Las 7 soluciones de 1b,,7
 dss-frag,1b,camino,¿Qué fragmento va?,"se repite, son caminos distintos, o puede no pasar","el caso de uso, el actor y los datos",sí,"Se repite, loop. Dos caminos, alt. Puede no pasar, opt",alt en algo que se repite (error de Luca); opt en algo que puede repetirse,Las 7 soluciones de 1b,dss-msj,7
