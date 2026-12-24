@@ -10,8 +10,11 @@ let E=VACIO();try{E=Object.assign(VACIO(),JSON.parse(localStorage.getItem(CLAVE)
    (fecha de ahora − 4 h). Se marca al cumplir la meta y nunca se borra; la fusión une las claves. Sin nuevas por aprender (meta 0,
    repaso final), cuenta como cumplida con haber respondido algo ese día. */
 const diaEstudio=()=>hoy(); /* hoy() ya cambia a las 4:00 (base.js) */
-function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0;if(ok)(E.metaCumplida=E.metaCumplida||{})[diaEstudio()]=1}catch(e){}}
-const guardar=()=>{marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC)SYNC.cambio()};
+/* Devuelve true solo la vez que se marca el día. Luca, 24/12: cumplió la meta, pasó a TikTok y la app igual lo sacó, porque el
+   celular congela la pestaña antes de que termine la subida (30 s o al salir). Por eso la marca nueva se sube EN EL ACTO. */
+function marcarMeta(){try{const k=metaHoy(),ok=k>0?hechasHoy()>=k:((E.dia[hoy()]||{}).r||0)>0,d=diaEstudio();
+ if(ok&&!(E.metaCumplida||{})[d]){(E.metaCumplida=E.metaCumplida||{})[d]=1;return true}}catch(e){}return false}
+const guardar=()=>{const nueva=marcarMeta();try{localStorage.setItem(CLAVE,JSON.stringify(E))}catch(e){}if(window.SYNC){SYNC.cambio();if(nueva)SYNC.ir()}};
 const VUELVE=[3,6,15,35,1e6]; /* skill: caja 0 → 3 respuestas después … caja 4 → al final */
 const est=p=>E.c[p.id],aprendida=p=>!!(est(p)&&est(p).ok),disponible=p=>p.usa.every(u=>PID[u]&&aprendida(PID[u])),nueva=p=>!est(p),toca=p=>!!est(p)&&est(p).d<=E.n;
 const delTema=p=>!E.tema||p.tema==E.tema;
