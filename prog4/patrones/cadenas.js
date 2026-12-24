@@ -37,4 +37,10 @@ CAD.forEach(([g,meta,E])=>{const[ex,op]=g.split(" · "),base=(ex+"-2a-"+op).toLo
     {regla:`${resp} → ${PK[pk][0]}. Cadena: ${E.map(x=>PK[x[0]][0]).join(" → ")}.`,dato:q,lado:pk,fuente:g}),{fijo:false})}}));
  /* el primer mensaje del ejercicio sale después de la cadena entera */
  const p1=PID[`${base}-t1-1`];if(p1&&!p1.usa.includes(id(E.length-1)))p1.usa.push(id(E.length-1))});
+/* DIBUJITO DE CADA PAQUETE en las opciones de «¿qué paquete sigue?» (nota de Luca, 23/12: «esos dibujos en las opciones los quiero para
+   elegir el patrón en comunicación», como los de las tarjetas del DCD). Se arma una vez, con un dominio fijo y las clases cambiadas por
+   letras (A, B…): una cajita por mensaje, con a quién va y qué le pide. Lo muestra miniDib cuando la opción es el nombre de un paquete. */
+window.PICTO=(()=>{const P={};Object.entries(PK).forEach(([k,[nom]])=>{if(!PQ[k]||P[nom])return;let g;try{g=PQ[k].gen(azar(7))}catch(e){return}
+ const L={},le=c=>c=="Controlador"?"Ctrl":L[c]||(L[c]="ABCDEFG"[Object.keys(L).length]),dst=t=>{const m=t.match(/:(\w+)( \*)?/);return!m?t:m[2]?`:${le(m[1])} *`:m[1]=="Controlador"?":Ctrl":le(m[1]).toLowerCase()};
+ const M=g.L.filter(l=>l.f).slice(0,5);if(M.length)P[nom]=`<span class="pgs">${M.map(l=>`<span class="pg">${esc(dst(l.t))}<i>${esc(l.o)}</i></span>`).join("<b>›</b>")}</span>`});return P})();
 })();

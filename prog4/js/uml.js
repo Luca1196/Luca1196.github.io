@@ -17,7 +17,7 @@ const dAsocClase=(A,ma,mb,B,X,ext)=>uDiag([[["a",caja(A)],["b",caja(B)]],[["x",c
 const tipoDe=h=>/⇢/.test(h)&&/hu ya/.test(h)?"dep":/⟶/.test(h)&&/hu ya/.test(h)?"nav":"q";
 const dFlecha=(a,vt,vm,vb)=>uDiag([[["a",caja(a)],["b",caja(vb)]]],[{a:"a",b:"b",t:tipoDe(vt),mb:vm,m:vt}]);
 /* opciones de MO que nombran una notación: se dibujan al lado del texto */
-function miniDib(t){const m=(a,b,l)=>uDiag([[["a",dClase(a)],["b",dClase(b)]]],[l],"mini"),A="A",B="B",x=String(t);let s;
+function miniDib(t){if(typeof PICTO!="undefined"&&PICTO[t])return PICTO[t];const m=(a,b,l)=>uDiag([[["a",dClase(a)],["b",dClase(b)]]],[l],"mini"),A="A",B="B",x=String(t);let s;
  if(/^Flecha llena, con (\S+)/.test(x))return m(A,B,{a:"a",b:"b",t:"nav",mb:x.match(/con (\S+)/)[1]});
  if(/^Flecha punteada|^⇢$/.test(x))return m(A,B,{a:"a",b:"b",t:"dep"});if(/^⟶$/.test(x))return m(A,B,{a:"a",b:"b",t:"nav"});
  if(/^Para los dos lados/.test(x))return m(A,B,{a:"a",b:"b",t:"doble"});if(s=x.match(/^Solo de (\S+) a (\S+)/))return m(s[1],s[2],{a:"a",b:"b",t:"nav"});

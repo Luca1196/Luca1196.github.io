@@ -23,7 +23,8 @@ function modelo(U,vc={}){const vv=c=>vc[c],V=new Set(),D=[],B=x=>[at(x.bk),...(x
    if(k>=0)D[k]=D[k].replace(/<!--[^>]*--><\/div>$/,"")+`${ml("1","*")}${bB}<!--${x.B}--></div>`;
    else D.push(`<div class="mr">${ctl(x.A)}${mc(x.A,[at(x.ak)],vv(x.A))}${ml("1","*")}${bB}<!--${x.B}--></div>`)}});
  return D.length?`<div class="modelo">${D.join("")}</div>`:""}
-function presentar(i,U,p){const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
+function presentar(i,U,p){if(p&&p.tema=="2a"&&p.tipo=="ejercicio"){const m=modeloEx(p.id);if(m)i.modelo=m}/* pasos de examen y cadenas: el modelo del enunciado (modelos.js) */
+ const M=new Map();U.forEach(x=>[["av","A"],["bv","B"],["xv","X"]].forEach(([v,c])=>{if(x[v]&&x[c]&&!NO_VAR.has(x[v]))M.set(x[v],x[c])}));if(!M.size)return;
  const bl=(i.bloque||"").replace(/<[^>]*>/g," "),vis=[...(i.contexto||[]),i.pregunta,bl].join(" \n "),txt=[vis,...(i.lista||[]).map(o=>o.t),...(i.huecos||[]).map(h=>h.t||""),i.correcta||""].join(" \n "),lim=v=>`(^|[^\\wáéíóúñ:.])${v}(?![\\wáéíóúñ])`;
  const P=[...M].filter(([v,c])=>new RegExp(lim(v)).test(txt)&&!vis.includes(v+":"+c));
  let Q=P;if(p&&p.tema=="2a"){const vc={};P.forEach(([v,c])=>{if(!vc[c])vc[c]=v});const m=modelo(U,vc);if(m){i.modelo=m;Q=P.filter(([v,c])=>!m.includes(">"+c+" <u>"+v+"<"))}}

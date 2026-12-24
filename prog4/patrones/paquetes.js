@@ -69,7 +69,7 @@ const PQ={
   Object.assign(L("2.2.1*",x.xv,`:${x.B}`,`quitar${x.X}`,{p:`(${x.xv})`,s:"«association»"}),{x2:[[`2.2.1*: ${x.av} → :${x.X} * : remove(${x.xv}) «association»`,`Primero ${x.B}, el otro lado, lo suelta.`]]}),
   L("2.2.1.1*",`:${x.B}`,`:${x.X} *`,"remove",{p:`(${x.xv})`,s:"«association»"}),
   L("2.3*",x.av,`${x.xv}:${x.X}`,"destroy")],nota:"cada uno se suelta de los dos lados y después se destruye"}}},
- existe:{nom:"¿existe?/y buscar",ex:1,usa:["com-dueño","not-cond"],rot:"ver si existe antes de buscar",gen:r=>{const d=r.de(DM);return{op:`procesar(${d.ak}, ${d.bk})`,desc:`Puede que ${d.la} no tenga ${d.ub} con ese ${d.bk}: si no está, no se hace nada.`,L:[
+ existe:{nom:"¿existe?/y buscar",ex:1,usa:["com-dueño","not-cond","not-col"],rot:"ver si existe antes de buscar",gen:r=>{const d=r.de(DM);return{op:`procesar(${d.ak}, ${d.bk})`,desc:`Puede que ${d.la} no tenga ${d.ub} con ese ${d.bk}: si no está, no se hace nada.`,L:[
   L(2,":Controlador",`${d.av}:${d.A}`,"procesar",{p:`(${d.bk})`}),
   Object.assign(L("2.1",d.av,`:${d.B} *`,"exists",{r:"existe",p:`(${d.bk})`,s:"«association»"}),{x2:[[`2.1: ${d.av} → :${d.B} * : ${d.bv} := find(${d.bk}) «association»`,"Si no existe, find no tiene qué devolver: primero exists."]]}),
   L("2.2",d.av,`:${d.B} *`,"find",{c:"[existe]",r:d.bv,p:`(${d.bk})`,s:"«association»"}),
@@ -193,6 +193,7 @@ function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigu
 /* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */
 const SUB=[["Empleado","Oficinista","Repartidor","calcularSueldo","sueldo","Entrega","ep","getMonto"],["Oferta","Remunerada","NoRemunerada","calcularBeneficio","b","Capacitacion","c","getCreditos"],["Tarea","Bug","Historia","contarHoras","horas","Subtarea","st","getHoras"],["Importacion","Pequena","Contenedor","calcularTasa","tasa","Pequena","pq","getValor"],["Vehiculo","Auto","Camion","calcularPeaje","peaje","Eje","ej","getCosto"],["Socio","Comun","Premium","calcularCuota","cuota","Beneficio","bf","getDescuento"],["Envio","Simple","Express","calcularCosto","costo","Bulto","bu","getPeso"],["Curso","Presencial","Virtual","calcularHoras","horas","Modulo","mo","getDuracion"],["Mision","Fumigacion","Relevamiento","calcularLitros","litros","Parcela","pa","getHectareas"]];
 const C2A={subtipo:"subclases",encontrar:"encontrar",accion:"a cada uno",asociado:"asociado",mismo:"a sí mismo",armar:"armar Set",cascada:"cascada",existe:"¿existe?",sumar:"sumar",filtrar:"filtrar",niveles:"por niveles",delegar:"delegar",crear:"vincular",baja:"dar de baja",singleton:"singleton"};
+window.PQ=PQ; /* lo usa cadenas.js para el dibujito de cada paquete */
 Object.entries(PQ).forEach(([k,q])=>formas(k,q,"2a",C2A[k]));
 [[DSS,{listar:"listar",ingresar:"loop",confirmar:"confirmar"}],[DCD,{flechas:"del mensaje",crear:"vincular",singleton:"singleton"}],[CPP,{sumar:"sumar",alta:"alta",baja:"baja",singleton:"Singleton"}]].forEach(([G,c])=>Object.entries(G).forEach(([k,q])=>{if(k!="tema")formas(k,q,G.tema,c[k])}));
 /* PASOS DE EXAMEN DESPUÉS DE SUS PAQUETES: se mira qué hace cada paso y se le suma de previa el «¿qué sigue?» del paquete. */
