@@ -54,7 +54,7 @@ const ARBOL={
   ["Uno, y puede que no exista","¿existe? y después [existe] find","j5","paq-existe-sigue"],
   ["Todos","recorrer: [foreach] next y un mensaje a cada uno","f5 p5 j5 p6 j6","com-todos"]]],
  ["¿Qué hago con cada uno?",[
-  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],["Recorro: ¿el trabajo va en el next?","next trae cada uno; el trabajo y la condición van en otro mensaje","*","not-next"],
+  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],["Recorro: ¿el trabajo va en el next?","next trae cada uno; el trabajo y la condición van en otro mensaje","*","not-next"],["Le pido algo a la colección","find trae, exists dice si está, next recorre, add y remove","*","not-col"],
   ["Solo con los que cumplen algo","recorrer y filtrar: pido el dato y pongo la [condición]","f5 j5 d5 f6 p6 j6","paq-filtrar-sigue"],
   ["Lo que sumo está un nivel más abajo","sumar por niveles","f5 j5 f6","com-nivel"],
   ["Les hago algo, sin devolver nada","hacer algo a cada uno","f5 j5 j6","paq-accion-sigue"],
