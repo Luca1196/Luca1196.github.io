@@ -20,6 +20,7 @@ const ARBOL={
   ["Algo lo identifica","Unicidad","*","dom-unic"],
   ["Identifica solo dentro de otro","Unicidad relativa a ese otro","f5 j6","dom-unic"],
   ["Se llega a lo mismo por dos caminos","Integridad circular","f5 p5 f6 p6 j6","dom-restr"],
+  ["¿Cuáles son los dos caminos?","El directo y el que pasa por la otra clase","f5 p5 f6 p6 j6","dom-ciclo"],
   ["Una regla limita y el dibujo no la muestra","Restricción en lenguaje natural","f5 j5 d5 f6 j6","dom-restr"]]]],
 "1b":[
  ["¿Qué paquete es?",[
@@ -52,9 +53,11 @@ const ARBOL={
  ["¿Uno o todos?",[
   ["Uno, pero no lo guarda por ese dato","encontrar sin clave: recorro y comparo","j5 f6 p6","com-cual"],
   ["Uno, y puede que no exista","¿existe? y después [existe] find","j5","paq-existe-sigue"],
+  ["Tengo que conseguir un objeto: ¿qué algoritmo?","la necesidad y quién lo guarda eligen el paquete","*","alg-buscar"],
+  ["Tengo que crear o borrar: ¿qué algoritmo?","crear y vincular, dar de baja o en cascada","*","alg-cambiar"],
   ["Todos","recorrer: [foreach] next y un mensaje a cada uno","f5 p5 j5 p6 j6","com-todos"]]],
  ["¿Qué hago con cada uno?",[
-  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],["Recorro: ¿el trabajo va en el next?","next trae cada uno; el trabajo y la condición van en otro mensaje","*","not-next"],["Le pido algo a la colección","find trae, exists dice si está, next recorre, add y remove","*","not-col"],
+  ["Sumo algo de todos","recorrer y sumar","f5 p5 j5 p6 j6","paq-sumar-sigue"],["Tengo que calcular o revisar sobre varios: ¿qué algoritmo?","sumar, filtrar, por niveles, a cada uno, armar el Set o por subclase","*","alg-recorrer"],["Recorro: ¿el trabajo va en el next?","next trae cada uno; el trabajo y la condición van en otro mensaje","*","not-next"],["Le pido algo a la colección","find trae, exists dice si está, next recorre, add y remove","*","not-col"],
   ["Solo con los que cumplen algo","recorrer y filtrar: pido el dato y pongo la [condición]","f5 j5 d5 f6 p6 j6","paq-filtrar-sigue"],
   ["Lo que sumo está un nivel más abajo","sumar por niveles","f5 j5 f6","com-nivel"],
   ["Les hago algo, sin devolver nada","hacer algo a cada uno","f5 j5 j6","paq-accion-sigue"],
@@ -88,9 +91,11 @@ const ARBOL={
   ["Los dos lados guardan la referencia","Flecha para los dos lados","j5 p6 j6","dcd-doble"]]],
  ["¿Dónde va la operación?",[
   ["Recibe un mensaje propio","En la clase que lo recibe","*","dcd-donde"],
+  ["¿Qué tipo devuelve?","El de la variable del :=; sin variable, void","*","dcd-tipo"],
   ["Los subtipos resuelven distinto","Abstracta arriba y redefinida abajo","f5 p5 j5 p6 j6","dcd-abs"]]],
  ["¿Qué cambia respecto del dominio?",[
   ["Era clase de asociación","Clase común con una flecha a cada lado que se use","*","dcd-asocclase"],
+  ["Está en el dominio pero ningún mensaje le llega","No se dibuja","*","dcd-solo"],
   ["Alguien usa getInstance()","«singleton»","f5 f6","dcd-sing"]]]],
 "3":[
  ["¿Qué paquete es?",[
@@ -125,6 +130,6 @@ not-hijo:hermano/o hijo|not-ast:el * del/recorrido|not-puntos:nombre:/Clase|not-
 msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|not-yo:create/¿me paso?|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
 dom-tipos:subclase o/enumerado|dom-dato:clase o/atributo|dom-par:dato/del par|dom-repite:par que/se repite|dom-orden:{ordered}|dom-roles:dos/motivos|dom-comp:compuesto|dom-restr:tipo de/restricción|dom-unic:unicidad|dom-abs:abstracta|dom-mult:multipli-/cidades|dom-clase:dibujar/la clase|dom-jer:dibujar/la jerarquía|dom-asoc:dibujar/asociación|def-1a:términos
 dss-msj:mensaje o/retorno|dss-frag:loop, alt/u opt|dss-dentro:dentro/del loop|dss-mem:qué/recuerda|dss-param:parámetros|dss-ret:qué/devuelve|dss-dther:DataType con/herencia|dss-linea:armar/el mensaje|dss-cierre:armar/el cierre|dss-dt:armar el/DataType|def-1b:términos
-dcd-flecha:qué/flecha|dcd-donde:dónde va la/operación|dcd-abs:operación/abstracta|dcd-asocclase:clase de/asociación|dcd-doble:flecha/doble|dcd-sing:«singleton»|dcd-dib:dibujar/la flecha|dcd-op:declarar la/operación|dcd-jer:dibujar/la jerarquía|def-2b:términos
+dcd-flecha:qué/flecha|dcd-solo:¿va al/DCD?|dcd-tipo:qué/devuelve|dom-ciclo:los dos/caminos|alg-buscar:algoritmo/conseguir|alg-recorrer:algoritmo/sobre varios|alg-cambiar:algoritmo/crear, borrar|dcd-donde:dónde va la/operación|dcd-abs:operación/abstracta|dcd-asocclase:clase de/asociación|dcd-doble:flecha/doble|dcd-sing:«singleton»|dcd-dib:dibujar/la flecha|dcd-op:declarar la/operación|dcd-jer:dibujar/la jerarquía|def-2b:términos
 cpp-col:map o/vector|cpp-punto:punto,/flecha o ::|cpp-virtual:virtual/y = 0|cpp-sacar:erase/y delete|cpp-base:usar/la base|cpp-static:static|cod-decl:declarar/colección|cod-h:.h de/la hija|cod-inic:constructor|cod-for:recorrer|cod-sing:código/Singleton|cod-alta:dar de/alta|cod-pedir:pedirle/a uno|cod-tipo:crear según/el tipo|cod-del:destructor|pat-cual:qué/patrón|pat-sing:¿Singleton?|def-3:términos`
 .split(/[|\n]/).map(x=>{const i=x.indexOf(":");return[x.slice(0,i),x.slice(i+1)]}));

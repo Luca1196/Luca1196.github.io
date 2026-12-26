@@ -62,6 +62,9 @@ const RETIRADAS={
 "com-baja": "lo practica paq-baja-sigue",
 "ver-error": "lo practica la forma ¿qué está mal? de cada paquete"
 };
+/* 26/12: las cadenas por ejercicio (cad-…) salen. Nota de Luca, 24/12: «no es a esto a lo que me refería: yo quería tarjetas que dijeran
+   tengo que buscar tal cosa, y ahí elijo el algoritmo». Las reemplazan alg-buscar, alg-recorrer y alg-cambiar (cadenas.js). */
+PAT.filter(p=>p.id.startsWith("cad-")).forEach(p=>RETIRADAS[p.id]="la reemplazan las tarjetas alg-");
 const REEMPLAZO={"com-orden":"paq-delegar-sigue","com-nivel":"paq-niveles-sigue","com-baja":"paq-baja-sigue"};
 (()=>{const fuera=new Set(Object.keys(RETIRADAS).filter(id=>PID[id]));
  const previas=id=>fuera.has(id)?PID[id].usa.flatMap(previas):[id];

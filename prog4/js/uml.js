@@ -21,7 +21,7 @@ function miniDib(t){if(typeof PICTO!="undefined"&&PICTO[t])return PICTO[t];const
  if(/^Flecha llena, con (\S+)/.test(x))return m(A,B,{a:"a",b:"b",t:"nav",mb:x.match(/con (\S+)/)[1]});
  if(/^Flecha punteada|^⇢$/.test(x))return m(A,B,{a:"a",b:"b",t:"dep"});if(/^⟶$/.test(x))return m(A,B,{a:"a",b:"b",t:"nav"});
  if(/^Para los dos lados/.test(x))return m(A,B,{a:"a",b:"b",t:"doble"});if(s=x.match(/^Solo de (\S+) a (\S+)/))return m(s[1],s[2],{a:"a",b:"b",t:"nav"});
- if(/^Clase de asociación/.test(x))return uDiag([[["a",dClase(A)],["b",dClase(B)]],[["x",dClase("X")]]],[{a:"a",b:"b",t:"aso"},{a:"x",b:0,t:"ac"}],"mini");
+ if(/^(Clase de asociación|Como en el dominio)/.test(x))return uDiag([[["a",dClase(A)],["b",dClase(B)]],[["x",dClase("X")]]],[{a:"a",b:"b",t:"aso"},{a:"x",b:0,t:"ac"}],"mini");
  if(/^Clase común/.test(x))return uDiag([[["a",dClase(A)],["x",dClase("X")],["b",dClase(B)]]],[{a:"a",b:"x",t:"nav"},{a:"x",b:"b",t:"nav"}],"mini");
  return""}
 /* COMUNICACIÓN COMO EN EL EXAMEN (nota de Luca, 19/12: «ver el mensaje anterior renderizado, como en un examen, sin relleno»).
