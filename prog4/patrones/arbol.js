@@ -106,6 +106,7 @@ const ARBOL={
  ["¿Cómo lo declaro?",[
   ["Flecha con *","Colección STL de punteros (map si se busca por clave)","*","cpp-col"],
   ["Operación abstracta","virtual … = 0 y se redefine en cada subclase","f5 p5 f6 p6 j6","cpp-virtual"],
+  ["El atributo es abstracta u otro objeto","puntero; un dato propio, por valor","f5 p6 j6","cpp-ptr"],
   ["Es de la clase, no de cada objeto","static","","cpp-static"]]],
  ["¿Cómo lo llamo?",[
   ["Es un objeto, un puntero o una clase","Punto, flecha o ::","","cpp-punto"],
@@ -131,5 +132,5 @@ msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar
 dom-tipos:subclase o/enumerado|dom-dato:clase o/atributo|dom-par:dato/del par|dom-repite:par que/se repite|dom-orden:{ordered}|dom-roles:dos/motivos|dom-comp:compuesto|dom-restr:tipo de/restricción|dom-unic:unicidad|dom-abs:abstracta|dom-mult:multipli-/cidades|dom-clase:dibujar/la clase|dom-jer:dibujar/la jerarquía|dom-asoc:dibujar/asociación|def-1a:términos
 dss-msj:mensaje o/retorno|dss-frag:loop, alt/u opt|dss-dentro:dentro/del loop|dss-mem:qué/recuerda|dss-param:parámetros|dss-ret:qué/devuelve|dss-dther:DataType con/herencia|dss-linea:armar/el mensaje|dss-cierre:armar/el cierre|dss-dt:armar el/DataType|def-1b:términos
 dcd-flecha:qué/flecha|dcd-solo:¿va al/DCD?|dcd-tipo:qué/devuelve|dom-ciclo:los dos/caminos|alg-buscar:algoritmo/conseguir|alg-recorrer:algoritmo/sobre varios|alg-cambiar:algoritmo/crear, borrar|dcd-donde:dónde va la/operación|dcd-abs:operación/abstracta|dcd-asocclase:clase de/asociación|dcd-doble:flecha/doble|dcd-sing:«singleton»|dcd-dib:dibujar/la flecha|dcd-op:declarar la/operación|dcd-jer:dibujar/la jerarquía|def-2b:términos
-cpp-col:map o/vector|cpp-punto:punto,/flecha o ::|cpp-virtual:virtual/y = 0|cpp-sacar:erase/y delete|cpp-base:usar/la base|cpp-static:static|cod-decl:declarar/colección|cod-h:.h de/la hija|cod-inic:constructor|cod-for:recorrer|cod-sing:código/Singleton|cod-alta:dar de/alta|cod-pedir:pedirle/a uno|cod-tipo:crear según/el tipo|cod-del:destructor|pat-cual:qué/patrón|pat-sing:¿Singleton?|def-3:términos`
+cpp-col:map o/vector|cpp-punto:punto,/flecha o ::|cpp-virtual:virtual/y = 0|cpp-ptr:¿puntero o/valor?|cpp-sacar:erase/y delete|cpp-base:usar/la base|cpp-static:static|cod-decl:declarar/colección|cod-h:.h de/la hija|cod-inic:constructor|cod-for:recorrer|cod-sing:código/Singleton|cod-alta:dar de/alta|cod-pedir:pedirle/a uno|cod-tipo:crear según/el tipo|cod-del:destructor|pat-cual:qué/patrón|pat-sing:¿Singleton?|def-3:términos`
 .split(/[|\n]/).map(x=>{const i=x.indexOf(":");return[x.slice(0,i),x.slice(i+1)]}));

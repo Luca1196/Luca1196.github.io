@@ -78,7 +78,12 @@ const sinRelleno=(C,antes)=>!antes||!antes.length?C:C.map(l=>/^Tengo:/.test(l)&&
  .map(l=>RELLENO.test(l)?l.split(/(?<=[.:]) (?=[A-ZÁÉÍÓÚÑ¿])/).filter(o=>!RELLENO.test(o)).join(" "):l).filter(l=>l.trim()).map(l=>l.replace(/^▶ /,""));
 /* con origen y destino en piezas, una distractora que es un objeto entero no tiene sentido: van «:» y «*» de más */
 const esObj=t=>/^\w*:\w+( \*)?$|^\w+ \*$/.test(t)&&!/^\d/.test(t),PIEZA=[[":","Ese «:» sobra: un objeto que ya apareció va solo con su nombre; «:Clase» es para el anónimo o el que aparece por primera vez."],["*","Ese «*» sobra: va solo en la colección (find, next, add, remove)."]];
-const fMsj=(contexto,m,mal,o)=>{const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por)),A=o.antes||[],C=sinRelleno(contexto,A),dato=C.some(l=>l.includes(o.dato))?o.dato:C[C.length-1];
+/* Quién le manda a quién, en palabras (27/12, notas de Luca en msj-inst y P26 postularse: «armo los mensajes en base a las fichas sin saber
+   en qué paso vamos»; «no veo por qué es el estudiante el que genera la postulación»). Las fichas enseñan sintaxis: la decisión de quién
+   manda y quién recibe se practica en las MO de paquetes y algoritmos, y acá se da. Lo que queda es escribirlo: «est» o «est:Estudiante»
+   o «:Estudiante *». */
+const QUIEN=x=>{x=x.trim();let m;if(x==":Controlador")return"el Controlador";if(m=x.match(/^:(\w+) \*$/))return`la colección de ${m[1]}`;if(m=x.match(/^(\w+):(\w+)$/))return`${m[1]} (${m[2]})`;if(m=x.match(/^:(\w+)$/))return`un ${m[1]}`;return x};
+const fMsj=(contexto,m,mal,o)=>{if(o.quien!==false)contexto=contexto.concat([`Lo manda ${QUIEN(m.f)} a ${QUIEN(m.t)}.`]);const H=huecosMsj(m,Object.assign({c:"No depende de nada.",r:"El resultado no se usa después."},o.por)),A=o.antes||[],C=sinRelleno(contexto,A),dato=C.some(l=>l.includes(o.dato))?o.dato:C[C.length-1];
  return Object.assign({contexto:C,pregunta:"Armá el mensaje",huecos:H,extra:dos(H,PIEZA.concat((mal||[]).concat(malMsj(m)).filter(x=>x&&!esObj(x[0])))),dibujar:A.length?dNuevo:dMensaje,correcta:lineaMsj(m)},o,{dato,bloque:A.length?dCom(A):"",antes:undefined})};
 /* dibujo o código con huecos: H = [[k, nombre, texto, por qué]] */
 const fDib=(contexto,pregunta,H,mal,dibujar,o)=>{const h=H.map(([k,nombre,t,por,con])=>({k,nombre,t,por,...(con?{con}:{})}));return Object.assign({contexto,pregunta,huecos:h,extra:dos(h,mal),dibujar,correcta:h.map(x=>x.t||"—").join(" | ")},o)};

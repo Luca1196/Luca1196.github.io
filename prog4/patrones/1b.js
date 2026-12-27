@@ -27,7 +27,7 @@ glosario("def-1b","1b","definiciones",[["loop","se repite mientras valga la guar
 [["P25",[
 ["Ingresa la cédula. El sistema muestra las mascotas de ese dueño.","muestra las mascotas","DatosDueño","cedula: String","Set(DTMascota)","",["DTMascota","Son varias."],["chip: Int","Eso lo elige después."]],
 ["Selecciona un turno de la lista e ingresa un motivo. El sistema muestra un resumen.","muestra un resumen","SeleccionarTurno","turno: DTTurno, motivo: String","DTConsulta","lo recuerda",["Set(DTConsulta)","Es un solo resumen."],["libera la memoria","Todavía falta confirmar."]]],
-[["El sistema permite agendar otra consulta o finalizar.","agendar otra consulta","loop",["opt","Puede agendar muchas."],["alt","No son dos mensajes: se vuelve a empezar."],"Se vuelve a hacer todo: loop."]]],
+[["Es lo último del caso de uso, después de confirmar la consulta: «El sistema permite entonces agendar otra consulta o finalizar el caso de uso».","agendar otra consulta","loop",["opt","Puede agendar muchas."],["alt","No son dos mensajes: se vuelve a empezar."],"Al final se puede volver a empezar todo: un loop que envuelve el caso de uso entero."]]],
 ["Feb25",[
 ["Con el email del usuario, el sistema lista sus proyectos.","lista sus proyectos","listarProyectosUsuario","email: String","Set(String)","recuerda el usuario",["Set(Proyecto)","Salen datos, no objetos."],["libera la memoria","Recién empieza."]],
 ["Indica la descripción y el estimado de horas de la historia.","la descripción y el estimado","crearHistoria","descripcion: String, estimado: Int","","",["idProy: String","Ya lo recuerda."],["h: Historia","El actor manda datos."]]],
