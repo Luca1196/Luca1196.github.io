@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sistema Solar a Escala — Montevideo</title>
+<meta name="description" content="Mapa interactivo del sistema solar a escala sobre Montevideo. Se arrastra el Sol a cualquier punto de la ciudad, se elige su diámetro y se ven las órbitas de los planetas como bandas entre perihelio y afelio, sobre las calles, los barrios y la costa reales. Tiene una tabla de tamaños y, al acercarse, liceos, colegios, facultades y el planetario. Modelo a escala, caminata planetaria, solar system scale model map.">
+<style>
+:root{--bg:#0b1020;--panel:#131a2ee6;--text:#e8ecf5;--muted:#a3aecd;--accent:#ffd166;--grid:rgba(255,255,255,.22);--sea:#0c1c33;--land:#1f2942;--st:#36425f;--st2:#5d6b8f;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef1f8;--panel:#ffffffee;--text:#1b2333;--muted:#4c5776;--grid:rgba(0,0,0,.22);--sea:#b3d3e6;--land:#f3f1ea;--st:#d5d1c5;--st2:#b5ad99;}}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+#app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
+canvas:active{cursor:grabbing;}
+.panel{position:absolute;background:var(--panel);backdrop-filter:blur(6px);border-radius:12px;padding:10px 12px;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+#controls{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:250px;max-width:calc(100vw - 20px);}
+.volver{display:inline-block;margin-bottom:6px;font-size:12px;color:var(--muted);text-decoration:none;}
+#controls h1{font-size:13px;margin:0 0 8px;color:var(--accent);font-weight:700;}
+.row{margin-bottom:8px;}
+label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
+input[type=range]{width:100%;accent-color:var(--accent);}
+button{background:var(--accent);border:none;color:#1b2333;font-weight:700;padding:6px 9px;border-radius:8px;font-size:11px;cursor:pointer;margin-right:5px;margin-top:2px;}
+button.secondary{background:transparent;border:1px solid var(--muted);color:var(--text);}
+#tooltip{position:absolute;pointer-events:none;background:var(--panel);padding:6px 9px;border-radius:8px;font-size:11px;display:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:5;}
+#legend{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+#hint{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-size:10px;color:var(--muted);max-width:150px;text-align:right;}
+#controls{max-height:calc(100dvh - 80px);overflow-y:auto;}
+#controls:has(details[open]){width:330px;}
+summary{cursor:pointer;font-size:12px;font-weight:700;padding:6px 0;}
+table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;}
+th{color:var(--muted);font-weight:600;}
+th,td{padding:4px 2px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);}
+th:first-child,td:first-child{text-align:left;}
+td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+.nota{font-size:10px;color:var(--muted);margin:6px 0;}
+#clave{font-size:10px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 10px;}
+@media (max-width:640px){#hint{display:none;}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<div class="panel" id="controls">
+<a href="../" class="volver">← Juegos</a>
+<h1>☀️ Sistema Solar a Escala</h1>
+<div class="row"><label for="sunDia"><span>Diámetro del Sol</span><span id="sunDiaLabel"></span></label>
+<input type="range" id="sunDia" min="0" max="100" step="0.1"></div>
+<div class="row"><label for="zoom"><span>Zoom</span><span id="zoomLabel"></span></label>
+<input type="range" id="zoom" min="0" max="100" step="0.1"></div>
+<div class="row">
+<button id="fitBtn">Ajustar a Neptuno</button>
+<button id="traerBtn">Traer el Sol acá</button>
+<button id="irBtn" class="secondary">Ir al Sol</button>
+<button id="resetBtn" class="secondary">Reset Montevideo</button>
+</div>
+<div class="row" style="font-size:10px;color:var(--muted)">Lat/Lon del Sol: <span id="latlon"></span></div>
+<details id="tablaBox"><summary>Tabla de tamaños a esta escala</summary>
+<table><thead><tr><th>Objeto</th><th>Diámetro</th><th>Perihelio</th><th>Afelio</th></tr></thead><tbody id="tabla"></tbody></table>
+<p class="nota">Distancias al Sol. Las de la Luna son a la Tierra (perigeo y apogeo). Los anillos llegan hasta el borde del anillo A.</p>
+</details>
+<div id="clave"></div>
+</div>
+<div class="panel" id="hint">Arrastrá el Sol para ubicarlo donde quieras; arrastrá el mapa para recorrerlo. Cada banda va del perihelio al afelio del planeta. Tocá una banda o un punto para ver datos.</div>
+<div id="tooltip"></div>
+<div class="panel" id="legend">
+<span id="scaleInfo"></span>
+<span id="mapInfo">Cargando mapa…</span>
+</div>
+</div>
+<script>
+const SUN_D_KM=1392700;
+const PLANETS=[
+{name:'Mercurio',color:'#b1b1b1',d:4879,peri:46000000,afe:69818000},
+{name:'Venus',color:'#e8c07d',d:12104,peri:107480000,afe:108941000},
+{name:'Tierra',color:'#4d8fdc',d:12756,peri:147095000,afe:152100000},
+{name:'Marte',color:'#c1542c',d:6792,peri:206650000,afe:249261000},
+{name:'Júpiter',color:'#d9a066',d:142984,peri:740595000,afe:816363000},
+{name:'Saturno',color:'#e3c88a',d:120536,peri:1357554000,afe:1506527000},
+{name:'Urano',color:'#9fe3e3',d:51118,peri:2732696000,afe:3001390000},
+{name:'Neptuno',color:'#5470d6',d:49528,peri:4471050000,afe:4558857000},
+];
+const EXTRAS={
+Tierra:{name:'Luna',color:'#c9c9c9',d:3475,peri:363300,afe:405500},
+Saturno:{name:'Anillos de Saturno',color:'#cdb47c',d:273600},
+};
+const TIPOS={
+liceo:{color:'#2f8fe0',nombre:'Liceo público'},
+privado:{color:'#a56bf0',nombre:'Colegio privado con secundaria'},
+facultad:{color:'#22a06b',nombre:'Facultad (Udelar)'},
+fing:{color:'#e8543f',nombre:'Facultad de Ingeniería'},
+planetario:{color:'#f2a900',nombre:'Planetario'},
+};
+const LUGARES_DESDE=15,NOMBRES_DESDE=5; // metros por píxel a partir de los que aparecen puntos y nombres
+const LANDMARKS=[
+{name:'Pl. Independencia',lat:-34.9065,lon:-56.1996},
+{name:'Est. Centenario',lat:-34.8945,lon:-56.1528},
+{name:'Aeropuerto Carrasco',lat:-34.8384,lon:-56.0308},
+];
+// lat/lon: posición del Sol. vlat/vlon: centro de la vista.
+const DEFAULT={lat:-34.9065,lon:-56.1996,vlat:-34.9065,vlon:-56.1996,sunDiaM:20,mpp:3};
+let state={...DEFAULT};
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const sunDiaEl=document.getElementById('sunDia'),zoomEl=document.getElementById('zoom');
+const sunDiaLabel=document.getElementById('sunDiaLabel'),zoomLabel=document.getElementById('zoomLabel');
+const latlonEl=document.getElementById('latlon'),scaleInfoEl=document.getElementById('scaleInfo');
+const tooltip=document.getElementById('tooltip'),mapInfo=document.getElementById('mapInfo');
+let dpr=Math.max(1,window.devicePixelRatio||1);
+let hitList=[];
+
+const SD_MIN=1,SD_MAX=2000,SD_MINE=Math.log10(SD_MIN),SD_MAXE=Math.log10(SD_MAX);
+const MPP_MIN=0.3,MPP_MAX=6000,MPP_MINE=Math.log10(MPP_MIN),MPP_MAXE=Math.log10(MPP_MAX);
+function sliderToVal(s,mine,maxe){return Math.pow(10,mine+(s/100)*(maxe-mine));}
+function valToSlider(v,mine,maxe){return 100*(Math.log10(v)-mine)/(maxe-mine);}
+
+function num(x,dec){return x.toLocaleString('es-UY',{maximumFractionDigits:dec});}
+function fmtLen(m){
+if(m<0.01)return num(m*1000,2)+' mm';
+if(m<1)return num(m*100,1)+' cm';
+if(m<1000)return num(m,m<10?2:1)+' m';
+return num(m/1000,m<1e4?2:m<1e6?1:0)+' km';
+}
+function fmtKm(km){
+if(km<1000)return num(km,0)+' km';
+if(km<1e6)return num(km/1000,1)+' mil km';
+return num(km/1e6,2)+' millones km';
+}
+function niceNum(x){
+const e=Math.floor(Math.log10(x)),b=x/Math.pow(10,e);
+const n=b<1.5?1:b<3?2:b<7?5:10;
+return n*Math.pow(10,e);
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function resize(){
+const r=canvas.getBoundingClientRect();
+canvas.width=r.width*dpr;canvas.height=r.height*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0);
+render();
+}
+
+// ---------- Mapa ----------
+// mapa.json: [tipo, coordenadas] de tierra firme y [ 'barrio', punto, nombre ].
+// calles.json: [clase, nombre, coordenadas]. Clases: 0 rambla/bulevar/ruta, 1 avenida, 2 camino, 3 calle, 4 peatonal.
+// Coordenadas en 1e-5 grados desde ORIGEN: el primer punto es absoluto y los demás son diferencias.
+const ORIGEN={lat:-34.9,lon:-56.17},CELDA=2000;
+const CLASES=[{m:16,min:1.3,hasta:250},{m:14,min:1,hasta:150},{m:9,min:.8,hasta:70},{m:8,min:.5,hasta:22},{m:3,min:.5,hasta:4}];
+let lugares=[],tierra=null,barrios=[],calles=[],celdas=new Map();
+function puntos(f){
+const p=[[f[0],f[1]]];
+for(let i=2;i<f.length;i+=2)p.push([p[p.length-1][0]+f[i],p[p.length-1][1]+f[i+1]]);
+return p;
+}
+function armarTierra(datos){
+const t={};
+for(const [tipo,f,nombre] of datos){
+if(tipo==='barrio'){barrios.push({x:f[0],y:f[1],nombre:titulo(nombre)});continue;}
+const path=t[tipo]||(t[tipo]=new Path2D());
+puntos(f).forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));
+path.closePath();
+}
+tierra=Object.values(t);
+}
+function titulo(s){
+return s.replace('PBLO','PUEBLO').replace('PQUE','PARQUE').replace('PENAROL','PEÑAROL').replace('ESPANOLA','ESPAÑOLA').replace('MARONAS','MAROÑAS')
+.replace('LARRANAGA','LARRAÑAGA').replace('MALVIN','MALVÍN').replace('COLON','COLÓN').replace('CORDON','CORDÓN').replace('UNION','UNIÓN').replace('RODO','RODÓ').replace('ITUZAINGO','ITUZAINGÓ').replace('CONCILIACION','CONCILIACIÓN').replace('OMBUES','OMBÚES').replace('PARIS','PARÍS').replace('HIPODROMO','HIPÓDROMO').replace('BOLIVAR','BOLÍVAR').replace('GUARANI','GUARANÍ').replace('GARCIA','GARCÍA').replace('CASABO','CASABÓ')
+.toLowerCase().replace(/(^|\s)(?!(de|del|las|los|la|y)\s)(\S)/g,(a,b,c,d)=>b+d.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+}
+function armarCalles(datos){
+for(const [clase,nombre,f] of datos){
+const ps=puntos(f);
+let previa=null;
+for(let i=1;i<ps.length;i++){
+const a=ps[i-1],b=ps[i],k=Math.floor((a[0]+b[0])/2/CELDA)+','+Math.floor((a[1]+b[1])/2/CELDA);
+let c=celdas.get(k);
+if(!c)celdas.set(k,c={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,paths:CLASES.map(()=>null)});
+const path=c.paths[clase]||(c.paths[clase]=new Path2D());
+if(k!==previa)path.moveTo(a[0],a[1]);
+path.lineTo(b[0],b[1]);previa=k;
+for(const p of [a,b]){c.x0=Math.min(c.x0,p[0]);c.x1=Math.max(c.x1,p[0]);c.y0=Math.min(c.y0,p[1]);c.y1=Math.max(c.y1,p[1]);}
+}
+if(/^(Vehicular|Paralela|Sbre|Sendero|Continuaci|Pasaje Peatonal)/i.test(nombre))continue;
+const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+calles.push({ps,clase,nombre:nombre.replace('Avenida','Av.').replace('Bulevar','Bv.').replace('Doctor ','Dr. ').replace('General ','Gral. ').replace('Ingeniero ','Ing. ').replace('Camino ','Cno. '),
+x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)});
+}
+calles.sort((a,b)=>a.clase-b.clase);
+}
+function escribir(t,x,y,color){
+ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=css('--land');ctx.strokeText(t,x,y);
+ctx.fillStyle=color;ctx.fillText(t,x,y);
+}
+function dibujarMapa(w,h,cx,cy){
+ctx.fillStyle=css('--sea');ctx.fillRect(0,0,w,h);
+if(!tierra)return;
+const sy=1.1132/state.mpp,sx=sy*Math.cos(state.vlat*Math.PI/180);
+const ex=cx+(ORIGEN.lon-state.vlon)*1e5*sx,ey=cy-(ORIGEN.lat-state.vlat)*1e5*sy;
+const M=new DOMMatrix([sx,0,0,-sy,ex,ey]);
+const pasar=p=>{const q=new Path2D();q.addPath(p,M);return q;};
+ctx.fillStyle=ctx.strokeStyle=css('--land');ctx.lineWidth=1;
+for(const p of tierra){const q=pasar(p);ctx.fill(q,'evenodd');ctx.stroke(q);}
+// Ventana visible, en coordenadas del mapa
+const vx0=-ex/sx,vx1=(w-ex)/sx,vy0=(ey-h)/sy,vy1=ey/sy;
+const visible=o=>o.x1>=vx0&&o.x0<=vx1&&o.y1>=vy0&&o.y0<=vy1;
+const cs=[...celdas.values()].filter(visible);
+ctx.lineCap=ctx.lineJoin='round';
+for(let k=CLASES.length-1;k>=0;k--){
+const cl=CLASES[k];
+if(state.mpp>cl.hasta)continue;
+ctx.strokeStyle=css(k<2?'--st2':'--st');
+ctx.lineWidth=Math.max(state.mpp>40?cl.min*.6:cl.min,cl.m/state.mpp);
+for(const c of cs)if(c.paths[k])ctx.stroke(pasar(c.paths[k]));
+}
+ctx.lineCap='butt';
+const puestos=ubicarLugares(w,h,ex,ey,sx,sy);
+if(state.mpp<=3.2){
+ctx.font='10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+const color=css('--muted'),usados=new Set();
+for(const c of calles){
+if(!visible(c)||c.clase===4||usados.has(c.nombre))continue;
+const tw=ctx.measureText(c.nombre).width;
+let mejor=null;
+for(let i=1;i<c.ps.length;i++){
+const r=recortar(ex+c.ps[i-1][0]*sx,ey-c.ps[i-1][1]*sy,ex+c.ps[i][0]*sx,ey-c.ps[i][1]*sy,w,h);
+if(r&&r.l>tw+16&&(!mejor||r.l>mejor.l))mejor=r;
+}
+if(!mejor)continue;
+const mx=(mejor.x0+mejor.x1)/2,my=(mejor.y0+mejor.y1)/2;
+let an=Math.atan2(mejor.y1-mejor.y0,mejor.x1-mejor.x0);
+if(an>Math.PI/2)an-=Math.PI;else if(an<=-Math.PI/2)an+=Math.PI;
+const mu=[];
+for(let d=-tw/2;d<=tw/2;d+=10)mu.push([mx+d*Math.cos(an),my+d*Math.sin(an)]);
+if(mu.some(a=>puestos.some(b=>Math.abs(a[0]-b[0])<14&&Math.abs(a[1]-b[1])<14)))continue;
+puestos.push(...mu);usados.add(c.nombre);
+ctx.save();ctx.translate(mx,my);ctx.rotate(an);escribir(c.nombre,0,0,color);ctx.restore();
+}
+}else if(state.mpp<=30&&state.mpp>NOMBRES_DESDE){
+ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+const color=css('--muted');
+for(const b of barrios){
+const x=ex+b.x*sx,y=ey-b.y*sy,tw=ctx.measureText(b.nombre).width/2+5;
+if(x<-tw||x>w+tw||y<0||y>h||puestos.some(p=>Math.abs(p[0]-x)<p[2]+tw&&Math.abs(p[1]-y)<15))continue;
+puestos.push([x,y,tw]);escribir(b.nombre,x,y,color);
+}
+}
+ctx.textAlign='start';ctx.textBaseline='alphabetic';
+}
+// Decide qué lugares se ven y cuáles llevan nombre sin encimarse. Devuelve los puntos ocupados.
+let aDibujar=[];
+function ubicarLugares(w,h,ex,ey,sx,sy){
+aDibujar=[];const ocupados=[];
+if(state.mpp>LUGARES_DESDE)return ocupados;
+const cajas=[];
+for(const l of lugares){
+const x=ex+l.x*sx,y=ey-l.y*sy;
+if(x<-10||x>w+10||y<-10||y>h+10)continue;
+aDibujar.push({l,x,y});cajas.push([x-6,y-6,x+6,y+6]);
+if(state.mpp<=NOMBRES_DESDE)ocupados.push([x,y]);
+}
+if(state.mpp>NOMBRES_DESDE)return ocupados;
+ctx.font='600 11px system-ui';
+for(const d of aDibujar){
+const tw=ctx.measureText(d.l.nombre).width;
+for(const [bx,by] of [[d.x+9,d.y-7],[d.x-9-tw,d.y-7],[d.x-tw/2,d.y+8],[d.x-tw/2,d.y-22]]){
+const c=[bx,by,bx+tw,by+14];
+if(cajas.some(k=>c[0]<k[2]&&c[2]>k[0]&&c[1]<k[3]&&c[3]>k[1]))continue;
+cajas.push(c);d.tx=bx;d.ty=by+11;
+for(let q=bx;q<=bx+tw;q+=10)ocupados.push([q,by+7]);
+break;
+}
+}
+return ocupados;
+}
+function dibujarLugares(){
+ctx.font='600 11px system-ui';
+const text=css('--text'),borde=css('--land');
+for(const {l,x,y,tx,ty} of aDibujar){
+const grande=l.tipo==='fing'||l.tipo==='planetario',r=(state.mpp>8?3:4.5)+(grande?1.5:0);
+ctx.fillStyle=TIPOS[l.tipo].color;ctx.strokeStyle=borde;ctx.lineWidth=1.5;
+ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+if(tx!==undefined)escribir(l.nombre,tx,ty,text);
+hitList.push({x,y,r:r+2,lugar:l});
+}
+}
+// Parte de un segmento que queda dentro de la pantalla
+function recortar(x0,y0,x1,y1,w,h){
+let a=0,b=1;const dx=x1-x0,dy=y1-y0;
+for(const [p,q] of [[-dx,x0],[dx,w-x0],[-dy,y0],[dy,h-y0]]){
+if(p===0){if(q<0)return null;continue;}
+const t=q/p;
+if(p<0)a=Math.max(a,t);else b=Math.min(b,t);
+if(a>=b)return null;
+}
+return {x0:x0+a*dx,y0:y0+a*dy,x1:x0+b*dx,y1:y0+b*dy,l:(b-a)*Math.hypot(dx,dy)};
+}
+
+function metersOffset(dLat,dLon,refLat){
+const mLat=111320,mLon=111320*Math.cos(refLat*Math.PI/180);
+return {x:(dLon*mLon)/state.mpp,y:-(dLat*mLat)/state.mpp};
+}
+function render(){
+const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,mx=w/2,my=h/2;
+const so=metersOffset(state.lat-state.vlat,state.lon-state.vlon,state.vlat),cx=mx+so.x,cy=my+so.y; // Sol en pantalla
+ctx.clearRect(0,0,w,h);
+hitList=[];
+dibujarMapa(w,h,mx,my);
+const text=css('--text'),muted=css('--muted'),accent=css('--accent');
+const half=Math.hypot(w,h)/2;
+let ring=niceNum(half*state.mpp/4);
+ctx.font='10px system-ui';
+for(let i=1;i<=5;i++){
+const rad=(ring*i)/state.mpp;
+if(rad>half*1.3)break;
+ctx.strokeStyle=css('--grid');ctx.lineWidth=1;
+ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(cx,cy,rad,0,7);ctx.stroke();ctx.setLineDash([]);
+escribir(fmtLen(ring*i),cx+4,cy-rad+11,muted);
+}
+if(state.mpp<60)LANDMARKS.forEach(lm=>{
+const o=metersOffset(lm.lat-state.vlat,lm.lon-state.vlon,state.vlat);
+const x=mx+o.x,y=my+o.y;
+if(x<-30||x>w+30||y<-30||y>h+30)return;
+ctx.fillStyle='#3d9be0';
+ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();
+if(Math.hypot(x-cx,y-cy)>12){ctx.font='600 10px system-ui';escribir(lm.name,x+6,y+3,text);}
+});
+const sunDM=SUN_D_KM*1000,scale=state.sunDiaM/sunDM;
+const bandas=PLANETS.map((p,i)=>{
+const a=p.peri*1000*scale/state.mpp,b=p.afe*1000*scale/state.mpp;
+ctx.beginPath();ctx.arc(cx,cy,b,0,2*Math.PI);ctx.closePath();ctx.moveTo(cx+a,cy);ctx.arc(cx,cy,a,0,2*Math.PI);ctx.closePath();
+ctx.fillStyle=p.color+'66';ctx.fill('evenodd');
+ctx.strokeStyle=p.color;ctx.lineWidth=1;
+ctx.beginPath();ctx.arc(cx,cy,b,0,7);ctx.stroke();
+ctx.beginPath();ctx.arc(cx,cy,a,0,7);ctx.stroke();
+return {p,a,b,i};
+});
+dibujarLugares();
+ctx.font='700 12px system-ui';ctx.textAlign='center';
+for(const {p,a,b,i} of bandas){
+const m=(a+b)/2,ang=-Math.PI/2+i*Math.PI/4;
+if(m>22)escribir(p.name,cx+m*Math.cos(ang),cy+m*Math.sin(ang)+4,text);
+}
+ctx.textAlign='start';
+const sunPx=Math.max(4,Math.min(60,(state.sunDiaM/state.mpp)/2));
+const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,sunPx*1.6);
+grad.addColorStop(0,'#fff6c8');grad.addColorStop(.5,accent);grad.addColorStop(1,'transparent');
+ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,sunPx*1.6,0,7);ctx.fill();
+ctx.fillStyle=accent;
+ctx.beginPath();ctx.arc(cx,cy,sunPx,0,7);ctx.fill();
+ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+ctx.beginPath();ctx.arc(cx,cy,Math.max(sunPx*1.6,14)+2,0,7);ctx.stroke();ctx.setLineDash([]);
+hitList.unshift({x:cx,y:cy,r:Math.max(sunPx*1.6,14),sun:true});
+hitList.push(...bandas.map(v=>({cx,cy,a:v.a,b:v.b,planet:v.p,scale})));
+latlonEl.textContent=state.lat.toFixed(5)+', '+state.lon.toFixed(5);
+scaleInfoEl.textContent='Escala 1 : '+Math.round(sunDM/state.sunDiaM).toLocaleString('es-UY');
+}
+
+function setSunDia(m){state.sunDiaM=Math.max(SD_MIN,Math.min(SD_MAX,m));sunDiaEl.value=valToSlider(state.sunDiaM,SD_MINE,SD_MAXE);sunDiaLabel.textContent=fmtLen(state.sunDiaM);armarTabla();render();}
+function armarTabla(){
+const k=state.sunDiaM/SUN_D_KM; // metros a escala por km real
+const fila=o=>`<tr><td><i style="background:${o.color}"></i>${o.name}</td><td>${fmtLen(o.d*k)}</td><td>${o.peri?fmtLen(o.peri*k):'–'}</td><td>${o.afe?fmtLen(o.afe*k):'–'}</td></tr>`;
+document.getElementById('tabla').innerHTML=fila({name:'Sol',color:'#ffd166',d:SUN_D_KM})+PLANETS.map(p=>fila(p)+(EXTRAS[p.name]?fila(EXTRAS[p.name]):'')).join('');
+}
+document.getElementById('clave').innerHTML=Object.values(TIPOS).map(t=>`<span><i style="background:${t.color}"></i>${t.nombre}</span>`).join('');
+function setMpp(v){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';render();}
+sunDiaEl.addEventListener('input',e=>setSunDia(sliderToVal(+e.target.value,SD_MINE,SD_MAXE)));
+zoomEl.addEventListener('input',e=>setMpp(sliderToVal(+e.target.value,MPP_MINE,MPP_MAXE)));
+
+document.getElementById('resetBtn').onclick=()=>{state={...DEFAULT};setSunDia(state.sunDiaM);setMpp(state.mpp);};
+document.getElementById('traerBtn').onclick=()=>{state.lat=state.vlat;state.lon=state.vlon;render();};
+document.getElementById('irBtn').onclick=()=>{centrarEnSol();render();};
+function centrarEnSol(){state.vlat=state.lat;state.vlon=state.lon;}
+document.getElementById('fitBtn').onclick=()=>{
+const r=canvas.getBoundingClientRect(),half=Math.min(r.width,r.height)/2*0.85;
+const scale=state.sunDiaM/(SUN_D_KM*1000);
+const neptM=PLANETS[7].afe*1000*scale;
+centrarEnSol();
+setMpp(neptM/half);
+};
+
+let dragging=null,lastX=0,lastY=0,pendiente=false;
+function renderPronto(){if(!pendiente){pendiente=true;requestAnimationFrame(()=>{pendiente=false;render();});}}
+canvas.addEventListener('pointerdown',e=>{
+const sol=hitList.find(h=>h.sun),b=canvas.getBoundingClientRect();
+const margen=e.pointerType==='touch'?12:4;
+dragging=sol&&Math.hypot(sol.x-(e.clientX-b.left),sol.y-(e.clientY-b.top))<sol.r+margen?'sol':'mapa';
+lastX=e.clientX;lastY=e.clientY;
+canvas.setPointerCapture(e.pointerId);
+mostrarDatos(e);
+});
+function mostrarDatos(e){
+const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+const hit=hitList.find(h=>{
+if(!h.planet)return Math.hypot(h.x-mx,h.y-my)<h.r+3;
+const d=Math.hypot(h.cx-mx,h.cy-my);return d>h.a-4&&d<h.b+4;
+});
+if(hit){
+canvas.style.cursor=hit.sun?'move':'pointer';
+if(hit.lugar)tooltip.innerHTML=`<b>${hit.lugar.nombre}</b><br>${TIPOS[hit.lugar.tipo].nombre}`;
+else if(hit.sun)tooltip.innerHTML=`<b>Sol</b> (arrastralo para moverlo)<br>Diámetro real: ${num(SUN_D_KM,0)} km<br>Diámetro a escala: ${fmtLen(state.sunDiaM)}`;
+else{const p=hit.planet,e=hit.scale*1000;tooltip.innerHTML=`<b>${p.name}</b><br>Diámetro: ${num(p.d,0)} km → ${fmtLen(p.d*e)}<br>Perihelio: ${fmtKm(p.peri)} → ${fmtLen(p.peri*e)}<br>Afelio: ${fmtKm(p.afe)} → ${fmtLen(p.afe*e)}`;}
+tooltip.style.display='block';
+tooltip.style.left=Math.max(4,Math.min(mx+14,r.width-tooltip.offsetWidth-4))+'px';
+tooltip.style.top=Math.max(4,Math.min(my+14,r.height-tooltip.offsetHeight-4))+'px';
+}else{canvas.style.cursor='grab';tooltip.style.display='none';}
+}
+canvas.addEventListener('pointermove',e=>{
+if(!dragging){mostrarDatos(e);return;}
+const dx=e.clientX-lastX,dy=e.clientY-lastY;
+if(!dx&&!dy)return;
+const dLon=dx*state.mpp/(111320*Math.cos(state.vlat*Math.PI/180)),dLat=dy*state.mpp/111320,lim=v=>Math.max(-80,Math.min(80,v));
+if(dragging==='sol'){state.lon+=dLon;state.lat=lim(state.lat-dLat);}
+else{state.vlon-=dLon;state.vlat=lim(state.vlat+dLat);}
+lastX=e.clientX;lastY=e.clientY;
+renderPronto();tooltip.style.display='none';
+});
+canvas.addEventListener('pointerup',()=>{dragging=null;});
+canvas.addEventListener('pointercancel',()=>{dragging=null;});
+canvas.addEventListener('pointerleave',()=>{tooltip.style.display='none';});
+canvas.addEventListener('wheel',e=>{e.preventDefault();
+// El punto bajo el cursor queda quieto al hacer zoom
+const b=canvas.getBoundingClientRect(),px=e.clientX-b.left-b.width/2,py=e.clientY-b.top-b.height/2;
+const antes=state.mpp,nuevo=Math.max(MPP_MIN,Math.min(MPP_MAX,antes*(e.deltaY>0?1.15:1/1.15)));
+state.vlon+=px*(antes-nuevo)/(111320*Math.cos(state.vlat*Math.PI/180));
+state.vlat=Math.max(-80,Math.min(80,state.vlat-py*(antes-nuevo)/111320));
+setMpp(nuevo);
+},{passive:false});
+window.addEventListener('resize',resize);
+matchMedia('(prefers-color-scheme: light)').addEventListener('change',render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+async function traer(archivo){const r=await fetch(archivo);if(!r.ok)throw new Error(archivo+' '+r.status);return r.json();}
+function iniciar(guardado){
+if(guardado&&guardado.mpp)state={...DEFAULT,vlat:guardado.lat,vlon:guardado.lon,...guardado};
+setSunDia(state.sunDiaM);setMpp(state.mpp);
+resize();
+Promise.all([traer('mapa.json').then(d=>{armarTierra(d);render();}),traer('calles.json').then(d=>{armarCalles(d);render();}),
+traer('lugares.json').then(d=>{
+const orden=['planetario','fing','facultad','liceo','privado'];
+lugares=d.map(([tipo,nombre,x,y])=>({tipo,nombre,x,y})).sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo));render();
+})])
+.then(()=>{mapInfo.innerHTML='Mapa: Intendencia de Montevideo, INE, Natural Earth. Lugares: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">colaboradores de OpenStreetMap</a>, DGES';})
+.catch(e=>{console.error(e);mapInfo.textContent='No se pudo cargar el mapa. Recargá la página.';});
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>state);
+if(hot&&hot.ready)hot.ready(iniciar);else iniciar(hot&&hot.data);
+</script>
+</body>
+</html>

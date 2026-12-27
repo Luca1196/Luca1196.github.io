@@ -19,5 +19,12 @@
     "descripcion": "Gira la ruleta y responde preguntas de la 1ª etapa de la Olimpíada Uruguaya de Astronomía. Solo hasta fallar o desafío VS con código.",
     "tipo": "Preguntas",
     "icono": "🎡"
+  },
+  {
+    "carpeta": "sistema-solar",
+    "titulo": "Sistema Solar a escala",
+    "descripcion": "Ubica el Sol en cualquier punto de Montevideo y mira por dónde pasarían las órbitas de los planetas a la misma escala.",
+    "tipo": "Mapa interactivo",
+    "icono": "☀️"
   }
 ]

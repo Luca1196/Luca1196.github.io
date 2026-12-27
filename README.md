@@ -12,6 +12,9 @@ Sitio: https://luca1196.github.io
     `js/progreso.js`: modo Aprendizaje (en la interfaz; antes «Progreso»), árbol tipo Duolingo (concepto por sección del teórico → repaso del tema → prueba estilo OUA → simulacro), con el mismo banco. Toda sección nueva del teórico va en `ORDEN_TEORIA`. Dentro de los bloques de concepto se intercala una pregunta vieja «🔁 Para repasar» cada (meta diaria − 1) preguntas, elegida por repetición espaciada (intervalos 0/1/3/7/16/35 días según aciertos seguidos). Desde el 16/12/2026 (DESDE_REGLAS_ESTRICTAS) un bloque se aprueba solo con el 100 % al primer intento, la fallada no vuelve en el mismo bloque y el resumen es una pista cerrada que, si se abre, anula ese acierto; el primero va tras n−1 preguntas, así con meta 1 se hace 1 repaso + 1 nueva. Botón «Repaso del día» con las vencidas; si ya no queda nada por aprender, 1 repaso alcanza para la meta.
     `teorico/`: el teórico en su propia página (/preguntados/teorico), con enlace por sección (#tema-seccion); usa los mismos datos que el juego.
     Para sumar preguntas: agregarlas **al final** de su tema en `preguntas.js` (la primera opción es la correcta). Cambiar el banco cambia lo que genera un código VS: si se reordena o se borra algo, subir `VERSION_BANCO`.
+  - `sistema-solar/`: Sistema Solar a escala sobre el mapa de Montevideo, con las órbitas como bandas de perihelio a afelio.
+    `mapa.json` (costa y barrios), `calles.json` (calles) y `lugares.json` (`[tipo, nombre, x, y]`: liceos, colegios, facultades, FING y planetario). Coordenadas en 1e-5 grados desde lat -34.9, lon -56.17.
+    Datos: Intendencia de Montevideo, INE, Natural Earth, DGES y © colaboradores de OpenStreetMap (ODbL).
   - `estudiar/`: herramienta de estudio personal (Prog4 y Lógica). No está en `juegos.json`, por eso no aparece en el menú; se entra con `/estudiar`. Lleva `noindex`.
 
 ## Agregar un juego
