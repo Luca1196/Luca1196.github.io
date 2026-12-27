@@ -114,8 +114,9 @@ const LANDMARKS=[
 {name:'Est. Centenario',lat:-34.8945,lon:-56.1528},
 {name:'Aeropuerto Carrasco',lat:-34.8384,lon:-56.0308},
 ];
+// El Sol arranca en el Planetario con el diámetro de su cúpula (18,3 m).
 // lat/lon: posición del Sol. vlat/vlon: centro de la vista.
-const DEFAULT={lat:-34.90188,lon:-56.14453,vlat:-34.90188,vlon:-56.14453,sunDiaM:20,mpp:3};
+const DEFAULT={lat:-34.90188,lon:-56.14453,vlat:-34.90188,vlon:-56.14453,sunDiaM:18.3,mpp:3};
 let state={...DEFAULT};
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 const sunDiaEl=document.getElementById('sunDia'),zoomEl=document.getElementById('zoom');
