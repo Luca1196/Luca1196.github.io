@@ -6,80 +6,111 @@
 <title>Sistema Solar a Escala — Montevideo</title>
 <meta name="description" content="Mapa interactivo del sistema solar a escala sobre Montevideo. Se arrastra el Sol a cualquier punto de la ciudad, se elige su diámetro y se ven las órbitas de los planetas como bandas entre perihelio y afelio, sobre las calles, los barrios y la costa reales. Tiene una tabla de tamaños y, al acercarse, liceos, colegios, facultades y el planetario. Incluye las ciudades y rutas de alrededor y, al alejarse, la Tierra desde el espacio con la nube de Oort y Próxima Centauri. Modelo a escala, caminata planetaria, solar system scale model map.">
 <style>
-:root{--bg:#0b1020;--panel:#131a2ee6;--text:#e8ecf5;--muted:#a3aecd;--accent:#ffd166;--grid:rgba(255,255,255,.22);--sea:#0c1c33;--land:#1f2942;--st:#36425f;--st2:#5d6b8f;--urb:#2c3857;}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef1f8;--panel:#ffffffee;--text:#1b2333;--muted:#4c5776;--grid:rgba(0,0,0,.22);--sea:#b3d3e6;--land:#f3f1ea;--st:#d5d1c5;--st2:#b5ad99;--urb:#e6dfce;}}
+:root{--bg:#0b1020;--panel:#131a2ee6;--text:#e8ecf5;--muted:#a3aecd;--accent:#ffd166;--grid:rgba(255,255,255,.22);--sea:#0c1c33;--land:#1f2942;--st:#36425f;--st2:#5d6b8f;--urb:#2c3857;--linea:rgba(255,255,255,.12);--hueco:rgba(255,255,255,.07);}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef1f8;--panel:#ffffffee;--text:#1b2333;--muted:#4c5776;--grid:rgba(0,0,0,.22);--sea:#b3d3e6;--land:#f3f1ea;--st:#d5d1c5;--st2:#b5ad99;--urb:#e6dfce;--linea:rgba(20,30,60,.13);--hueco:rgba(20,30,60,.07);}}
 *{box-sizing:border-box;}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
 #app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;}
 canvas:active{cursor:grabbing;}
-.panel{position:absolute;background:var(--panel);backdrop-filter:blur(6px);border-radius:12px;padding:10px 12px;box-shadow:0 4px 20px rgba(0,0,0,.3);}
-#controls{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:250px;max-width:calc(100vw - 20px);}
-.volver{display:inline-block;margin-bottom:6px;font-size:12px;color:var(--muted);text-decoration:none;}
-#controls h1{font-size:13px;margin:0 0 8px;color:var(--accent);font-weight:700;}
-.row{margin-bottom:8px;}
-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
-#lunaFila[hidden]{display:none;}
-#lunaFila{cursor:pointer;margin-bottom:8px;}
-#lunaFila input{accent-color:var(--accent);vertical-align:middle;margin:0 4px 0 0;}
-#presets span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;}
-#presets button{background:transparent;border:1px solid var(--muted);color:var(--text);}
-#presets button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#1b2333;}
-.conNumero{align-items:center;}
-#sunDiaNum{width:84px;font:600 16px system-ui,sans-serif;color:var(--text);background:transparent;border:1px solid var(--muted);border-radius:6px;padding:3px 6px;text-align:right;}
-#sunDiaNum:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.panel{position:absolute;background:var(--panel);backdrop-filter:blur(8px);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.25);}
+#controls{top:calc(10px + env(safe-area-inset-top,0px));left:10px;width:288px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 84px);overflow-y:auto;font-size:13px;}
+#controls:has(#tablaBox[open]){width:340px;}
+/* Encabezado */
+#cabeza{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;}
+.volver{display:block;margin-bottom:3px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;}
+#cabeza h1{flex:1;font-size:15px;line-height:1.2;margin:0;font-weight:700;}
+#plegar{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--muted);}
+#plegar svg{display:block;margin:auto;transition:transform .15s;}
+#plegar[aria-expanded=false] svg{transform:rotate(180deg);}
+#cuerpo[hidden]{display:none;}
+/* Secciones */
+section,#controls details{padding:12px 14px;border-top:1px solid var(--linea);}
+section h2{font-size:13px;margin:0 0 8px;font-weight:700;}
+section>*+*{margin-top:10px;}
+section>h2+*{margin-top:0;}
+.campo{display:flex;justify-content:space-between;align-items:center;color:var(--muted);}
+.campo b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;}
+.campo+input[type=range]{margin-top:4px;}
+input[type=range]{display:block;width:100%;margin:0;accent-color:var(--accent);}
+button{font:600 13px/1.2 system-ui,sans-serif;color:var(--text);border-radius:8px;cursor:pointer;min-height:34px;}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+/* Opciones: una sola activa a la vez */
+.opciones{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:2px;border-radius:10px;background:var(--hueco);}
+.opciones button{border:0;background:transparent;padding:6px 2px;}
+.opciones button small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:1px;}
+.opciones button:hover{background:var(--linea);}
+.opciones button[aria-pressed=true]{background:var(--accent);color:#1b2333;}
+.opciones button[aria-pressed=true] small{color:#1b2333;}
+/* Acciones secundarias */
+.acciones{display:flex;gap:8px;}
+.acciones button{flex:1;background:transparent;border:1px solid var(--linea);padding:6px;}
+.acciones button:hover{border-color:var(--muted);}
+#sunDiaNum{width:80px;font:600 16px system-ui,sans-serif;color:var(--text);background:var(--hueco);border:1px solid transparent;border-radius:8px;padding:4px 8px;text-align:right;}
 #sunDiaNum.mal{border-color:#e8543f;}
-input[type=range]{width:100%;accent-color:var(--accent);}
-button{background:var(--accent);border:none;color:#1b2333;font-weight:700;padding:6px 9px;border-radius:8px;font-size:11px;cursor:pointer;margin-right:5px;margin-top:2px;}
-button.secondary{background:transparent;border:1px solid var(--muted);color:var(--text);}
-#tooltip{position:absolute;pointer-events:none;background:var(--panel);padding:6px 9px;border-radius:8px;font-size:11px;display:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:5;}
-#legend{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-#hint{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-size:10px;color:var(--muted);max-width:150px;text-align:right;}
-#controls{max-height:calc(100dvh - 80px);overflow-y:auto;}
-#controls:has(details[open]){width:330px;}
-summary{cursor:pointer;font-size:12px;font-weight:700;padding:6px 0;}
-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;}
+#lunaFila{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);}
+#lunaFila[hidden]{display:none;}
+#lunaFila input{accent-color:var(--accent);margin:0;width:16px;height:16px;}
+/* Consulta */
+summary{cursor:pointer;font-weight:700;}
+details[open] summary{margin-bottom:8px;}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}
 th{color:var(--muted);font-weight:600;}
-th,td{padding:4px 2px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--grid);}
+th,td{padding:4px 2px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--linea);}
 th:first-child,td:first-child{text-align:left;}
-td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
-.nota{font-size:10px;color:var(--muted);margin:6px 0;}
-#clave{font-size:10px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 10px;}
-@media (max-width:640px){#hint{display:none;}}
+td i,#clave i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;}
+.nota{font-size:11px;line-height:1.4;color:var(--muted);margin:8px 0 0;}
+#clave{display:grid;gap:5px;color:var(--muted);}
+#tooltip{position:absolute;pointer-events:none;background:var(--panel);padding:7px 10px;border-radius:8px;font-size:12px;line-height:1.4;display:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:5;}
+#legend{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;padding:8px 14px;font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:2px 14px;flex-wrap:wrap;}
+#hint{top:calc(10px + env(safe-area-inset-top,0px));right:10px;padding:8px 12px;font-size:12px;color:var(--muted);transition:opacity .3s;}
+#hint.visto{opacity:0;pointer-events:none;}
+@media (max-width:640px){#hint{display:none;}#tooltip{white-space:normal;max-width:240px;}}
+@media (pointer:coarse){button{min-height:42px;}#plegar{width:42px;}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 </head>
 <body>
 <div id="app">
 <canvas id="c"></canvas>
 <div class="panel" id="controls">
-<a href="../" class="volver">← Juegos</a>
-<h1>☀️ Sistema Solar a Escala</h1>
-<div class="row"><label for="sunDiaNum" class="conNumero"><span>Diámetro del Sol</span><span><input type="text" inputmode="decimal" id="sunDiaNum" autocomplete="off"> m</span></label>
-<input type="range" id="sunDia" aria-label="Diámetro del Sol" min="0" max="100" step="0.1"></div>
-<div class="row"><label for="zoom"><span>Zoom</span><span id="zoomLabel"></span></label>
-<input type="range" id="zoom" min="0" max="100" step="0.1"></div>
-<div class="row" id="presets"><span>El Sol es la cúpula del:</span></div>
-<div class="row">
-<button id="fitBtn">Ajustar a Neptuno</button>
-<button id="oortBtn">Nube de Oort</button>
-<button id="proxBtn">Próxima Centauri</button>
-<button id="traerBtn">Traer el Sol acá</button>
-<button id="irBtn" class="secondary">Ir al Sol</button>
-<button id="resetBtn" class="secondary">Reset Montevideo</button>
+<div id="cabeza">
+<h1><a href="../" class="volver">← Juegos</a>Sistema Solar a escala</h1>
+<button id="plegar" aria-expanded="true" aria-controls="cuerpo" aria-label="Mostrar u ocultar el panel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 8 5.5l5 5"/></svg></button>
 </div>
-<label id="lunaFila" hidden><span><input type="checkbox" id="lunaReal"> Comparar con la Luna real (sin escalar)</span></label>
-<div class="row" style="font-size:10px;color:var(--muted)">Lat/Lon del Sol: <span id="latlon"></span></div>
-<details id="tablaBox"><summary>Tabla de tamaños a esta escala</summary>
+<div id="cuerpo">
+<section>
+<h2>El Sol</h2>
+<div class="opciones" id="presets" role="group" aria-label="Cúpula que hace de Sol"></div>
+<div>
+<label class="campo" for="sunDiaNum"><span>Diámetro</span><span><input type="text" inputmode="decimal" id="sunDiaNum" autocomplete="off"> m</span></label>
+<input type="range" id="sunDia" aria-label="Diámetro del Sol" min="0" max="100" step="0.1" style="margin-top:6px">
+</div>
+<div class="acciones"><button id="irBtn">Ir al Sol</button><button id="traerBtn">Traerlo acá</button></div>
+</section>
+<section>
+<h2>Ver hasta</h2>
+<div class="opciones" id="vistas" role="group" aria-label="Hasta dónde mostrar"></div>
+<div>
+<label class="campo" for="zoom"><span>Zoom</span><b id="zoomLabel"></b></label>
+<input type="range" id="zoom" min="0" max="100" step="0.1" style="margin-top:6px">
+</div>
+<label id="lunaFila" hidden><input type="checkbox" id="lunaReal"> Comparar con la Luna real (sin escalar)</label>
+</section>
+<details id="tablaBox"><summary>Tabla de tamaños</summary>
 <table><thead><tr><th>Objeto</th><th>Diámetro</th><th>Perihelio</th><th>Afelio</th></tr></thead><tbody id="tabla"></tbody></table>
 <p class="nota">Distancias al Sol. Las de la Luna son a la Tierra (perigeo y apogeo). Los anillos llegan hasta el borde del anillo A. En la nube de Oort son sus bordes interno y externo estimados (2.000 y 100.000 UA). Próxima está a 4,25 años luz.</p>
 </details>
+<details><summary>Puntos del mapa</summary>
 <div id="clave"></div>
+</details>
 </div>
-<div class="panel" id="hint">Arrastrá el Sol para ubicarlo donde quieras; arrastrá el mapa para recorrerlo. Cada banda va del perihelio al afelio del planeta. Tocá una banda o un punto para ver datos.</div>
+</div>
+<div class="panel" id="hint">Arrastrá el Sol o el mapa. Tocá una banda o un punto para ver datos.</div>
 <div id="tooltip"></div>
 <div class="panel" id="legend">
-<span id="scaleInfo"></span>
+<span><span id="scaleInfo"></span> · Sol en <span id="latlon"></span></span>
 <span id="mapInfo">Cargando mapa…</span>
 </div>
 </div>
@@ -532,10 +563,9 @@ sunDiaNum.addEventListener('change',()=>{const v=leerNumero(sunDiaNum.value);set
 sunDiaNum.addEventListener('keydown',e=>{if(e.key==='Enter')sunDiaNum.blur();});
 zoomEl.addEventListener('input',e=>setMpp(sliderToVal(+e.target.value,MPP_MINE,MPP_MAXE)));
 
-document.getElementById('resetBtn').onclick=()=>{state={...DEFAULT};setSunDia(state.sunDiaM);setMpp(state.mpp);};
 const presetBtns=PRESETS.map(p=>{
 const b=document.createElement('button');
-b.textContent=`${p.nombre} (${num(p.d,1)} m)`;
+b.innerHTML=`${p.nombre}<small>cúpula de ${num(p.d,1)} m</small>`;
 b.onclick=()=>{ // mantiene el encuadre: lo que se veía a la escala anterior se ve igual a la nueva
 const zoom=state.mpp*p.d/state.sunDiaM;
 state.lat=p.lat;state.lon=p.lon;centrarEnSol();setSunDia(p.d);setMpp(zoom);
@@ -545,23 +575,33 @@ return b;
 });
 function marcarPreset(){
 PRESETS.forEach((p,i)=>presetBtns[i].setAttribute('aria-pressed',Math.abs(p.lat-state.lat)<1e-6&&Math.abs(p.lon-state.lon)<1e-6&&p.d===state.sunDiaM));
+VISTAS.forEach((v,i)=>vistaBtns[i].setAttribute('aria-pressed',Math.abs(state.vlat-state.lat)<1e-6&&Math.abs(state.vlon-state.lon)<1e-6&&Math.abs(state.mpp/encuadre(v.km)-1)<.002));
 }
 document.getElementById('traerBtn').onclick=()=>{state.lat=state.vlat;state.lon=state.vlon;render();};
 document.getElementById('irBtn').onclick=()=>{centrarEnSol();render();};
 function centrarEnSol(){state.vlat=state.lat;state.vlon=state.lon;}
-function ajustar(km){ // hace entrar en pantalla un radio de km reales, a la escala actual
-const r=canvas.getBoundingClientRect(),half=Math.min(r.width,r.height)/2*0.85;
-centrarEnSol();
-setMpp(km*1000*state.sunDiaM/(SUN_D_KM*1000)/half);
+function encuadre(km){ // metros por píxel para que entre un radio de km reales, a la escala actual
+const r=canvas.getBoundingClientRect();
+return km*1000*state.sunDiaM/(SUN_D_KM*1000)/(Math.min(r.width,r.height)/2*0.85);
 }
-document.getElementById('lunaReal').onchange=()=>render();
-document.getElementById('fitBtn').onclick=()=>ajustar(PLANETS[7].afe);
-document.getElementById('oortBtn').onclick=()=>ajustar(OORT.afe);
-document.getElementById('proxBtn').onclick=()=>ajustar(PROXIMA.dist);
+const VISTAS=[{nombre:'Marte',km:PLANETS[3].afe},{nombre:'Neptuno',km:PLANETS[7].afe},{nombre:'Oort',km:OORT.afe},{nombre:'Próxima',km:PROXIMA.dist}];
+const vistaBtns=VISTAS.map(v=>{
+const b=document.createElement('button');
+b.textContent=v.nombre;
+b.onclick=()=>{centrarEnSol();setMpp(encuadre(v.km));};
+document.getElementById('vistas').append(b);
+return b;
+});
+const plegar=document.getElementById('plegar');
+function mostrarPanel(v){plegar.setAttribute('aria-expanded',v);document.getElementById('cuerpo').hidden=!v;}
+plegar.onclick=()=>mostrarPanel(plegar.getAttribute('aria-expanded')!=='true');
+if(innerWidth<=640)mostrarPanel(false);
 
+document.getElementById('lunaReal').onchange=()=>render();
 let dragging=null,lastX=0,lastY=0,pendiente=false;
 function renderPronto(){if(!pendiente){pendiente=true;requestAnimationFrame(()=>{pendiente=false;render();});}}
 canvas.addEventListener('pointerdown',e=>{
+document.getElementById('hint').classList.add('visto');
 const sol=hitList.find(h=>h.sun),b=canvas.getBoundingClientRect();
 const margen=e.pointerType==='touch'?12:4;
 dragging=sol&&Math.hypot(sol.x-(e.clientX-b.left),sol.y-(e.clientY-b.top))<sol.r+margen?'sol':'mapa';
