@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sistema Solar a Escala — Montevideo</title>
-<meta name="description" content="Mapa interactivo del sistema solar a escala sobre Montevideo. Se arrastra el Sol a cualquier punto de la ciudad, se elige su diámetro y se ven las órbitas de los planetas como bandas entre perihelio y afelio, sobre las calles, los barrios y la costa reales. Tiene una tabla de tamaños y, al acercarse, liceos, colegios, facultades y el planetario. Modelo a escala, caminata planetaria, solar system scale model map.">
+<meta name="description" content="Mapa interactivo del sistema solar a escala sobre Montevideo. Se arrastra el Sol a cualquier punto de la ciudad, se elige su diámetro y se ven las órbitas de los planetas como bandas entre perihelio y afelio, sobre las calles, los barrios y la costa reales. Tiene una tabla de tamaños y, al acercarse, liceos, colegios, facultades y el planetario. Incluye las ciudades y rutas de alrededor y, al alejarse, la Tierra desde el espacio con la nube de Oort y Próxima Centauri. Modelo a escala, caminata planetaria, solar system scale model map.">
 <style>
-:root{--bg:#0b1020;--panel:#131a2ee6;--text:#e8ecf5;--muted:#a3aecd;--accent:#ffd166;--grid:rgba(255,255,255,.22);--sea:#0c1c33;--land:#1f2942;--st:#36425f;--st2:#5d6b8f;}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef1f8;--panel:#ffffffee;--text:#1b2333;--muted:#4c5776;--grid:rgba(0,0,0,.22);--sea:#b3d3e6;--land:#f3f1ea;--st:#d5d1c5;--st2:#b5ad99;}}
+:root{--bg:#0b1020;--panel:#131a2ee6;--text:#e8ecf5;--muted:#a3aecd;--accent:#ffd166;--grid:rgba(255,255,255,.22);--sea:#0c1c33;--land:#1f2942;--st:#36425f;--st2:#5d6b8f;--urb:#2c3857;}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#eef1f8;--panel:#ffffffee;--text:#1b2333;--muted:#4c5776;--grid:rgba(0,0,0,.22);--sea:#b3d3e6;--land:#f3f1ea;--st:#d5d1c5;--st2:#b5ad99;--urb:#e6dfce;}}
 *{box-sizing:border-box;}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
@@ -51,6 +51,8 @@ td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin
 <input type="range" id="zoom" min="0" max="100" step="0.1"></div>
 <div class="row">
 <button id="fitBtn">Ajustar a Neptuno</button>
+<button id="oortBtn">Nube de Oort</button>
+<button id="proxBtn">Próxima Centauri</button>
 <button id="traerBtn">Traer el Sol acá</button>
 <button id="irBtn" class="secondary">Ir al Sol</button>
 <button id="resetBtn" class="secondary">Reset Montevideo</button>
@@ -58,7 +60,7 @@ td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin
 <div class="row" style="font-size:10px;color:var(--muted)">Lat/Lon del Sol: <span id="latlon"></span></div>
 <details id="tablaBox"><summary>Tabla de tamaños a esta escala</summary>
 <table><thead><tr><th>Objeto</th><th>Diámetro</th><th>Perihelio</th><th>Afelio</th></tr></thead><tbody id="tabla"></tbody></table>
-<p class="nota">Distancias al Sol. Las de la Luna son a la Tierra (perigeo y apogeo). Los anillos llegan hasta el borde del anillo A.</p>
+<p class="nota">Distancias al Sol. Las de la Luna son a la Tierra (perigeo y apogeo). Los anillos llegan hasta el borde del anillo A. En la nube de Oort son sus bordes interno y externo estimados (2.000 y 100.000 UA). Próxima está a 4,25 años luz.</p>
 </details>
 <div id="clave"></div>
 </div>
@@ -85,6 +87,11 @@ const EXTRAS={
 Tierra:{name:'Luna',color:'#c9c9c9',d:3475,peri:363300,afe:405500},
 Saturno:{name:'Anillos de Saturno',color:'#cdb47c',d:273600},
 };
+const UA=149597870.7,ANIO_LUZ=9.4607e12; // km
+const OORT={name:'Nube de Oort',color:'#8fb7ff',peri:2000*UA,afe:100000*UA};
+const PROXIMA={name:'Próxima Centauri',color:'#ff6b57',d:222800,dist:4.2465*ANIO_LUZ};
+const TIERRA_R=6371000,LUNA_DIST=384400000,LUNA_R=1737400; // metros reales
+const ESPACIO=6000; // metros por píxel desde los que se ve la Tierra desde el espacio
 const TIPOS={
 liceo:{color:'#2f8fe0',nombre:'Liceo público'},
 privado:{color:'#a56bf0',nombre:'Colegio privado con secundaria'},
@@ -110,7 +117,7 @@ let dpr=Math.max(1,window.devicePixelRatio||1);
 let hitList=[];
 
 const SD_MIN=1,SD_MAX=2000,SD_MINE=Math.log10(SD_MIN),SD_MAXE=Math.log10(SD_MAX);
-const MPP_MIN=0.3,MPP_MAX=6000,MPP_MINE=Math.log10(MPP_MIN),MPP_MAXE=Math.log10(MPP_MAX);
+const MPP_MIN=0.3,MPP_MAX=5e8,MPP_MINE=Math.log10(MPP_MIN),MPP_MAXE=Math.log10(MPP_MAX);
 function sliderToVal(s,mine,maxe){return Math.pow(10,mine+(s/100)*(maxe-mine));}
 function valToSlider(v,mine,maxe){return 100*(Math.log10(v)-mine)/(maxe-mine);}
 
@@ -145,6 +152,7 @@ render();
 // Coordenadas en 1e-5 grados desde ORIGEN: el primer punto es absoluto y los demás son diferencias.
 const ORIGEN={lat:-34.9,lon:-56.17},CELDA=2000;
 const CLASES=[{m:16,min:1.3,hasta:250},{m:14,min:1,hasta:150},{m:9,min:.8,hasta:70},{m:8,min:.5,hasta:22},{m:3,min:.5,hasta:4}];
+let mundo=[],ciudades=[],rutas=new Map(),urbano=null,montevideo=null,halo='#000';
 let lugares=[],tierra=null,barrios=[],calles=[],celdas=new Map();
 function puntos(f){
 const p=[[f[0],f[1]]];
@@ -160,6 +168,31 @@ puntos(f).forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));
 path.closePath();
 }
 tierra=Object.values(t);
+}
+// zonas.json: ['urbano'|'montevideo', coordenadas] y ['ciudad', rango, x, y, nombre] (rango 0 ciudad, 1 pueblo, 2 villa)
+function armarZonas(datos){
+urbano=new Path2D();montevideo=new Path2D();
+for(const d of datos){
+if(d[0]==='ciudad'){ciudades.push({rango:d[1],x:d[2],y:d[3],nombre:d[4]});continue;}
+const path=d[0]==='urbano'?urbano:montevideo;
+puntos(d[1]).forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));path.closePath();
+}
+}
+// rutas.json: [tipo, coordenadas] fuera de Montevideo (tipo 0 ruta, 1 calle)
+const CELDA_RUTAS=10000;
+function armarRutas(datos){
+for(const [tipo,f] of datos){
+const ps=puntos(f);let previa=null;
+for(let i=1;i<ps.length;i++){
+const a=ps[i-1],b=ps[i],k=Math.floor((a[0]+b[0])/2/CELDA_RUTAS)+','+Math.floor((a[1]+b[1])/2/CELDA_RUTAS);
+let c=rutas.get(k);
+if(!c)rutas.set(k,c={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9,paths:[null,null]});
+const path=c.paths[tipo]||(c.paths[tipo]=new Path2D());
+if(k!==previa)path.moveTo(a[0],a[1]);
+path.lineTo(b[0],b[1]);previa=k;
+for(const p of [a,b]){c.x0=Math.min(c.x0,p[0]);c.x1=Math.max(c.x1,p[0]);c.y0=Math.min(c.y0,p[1]);c.y1=Math.max(c.y1,p[1]);}
+}
+}
 }
 function titulo(s){
 return s.replace('PBLO','PUEBLO').replace('PQUE','PARQUE').replace('PENAROL','PEÑAROL').replace('ESPANOLA','ESPAÑOLA').replace('MARONAS','MAROÑAS')
@@ -187,7 +220,7 @@ x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)});
 calles.sort((a,b)=>a.clase-b.clase);
 }
 function escribir(t,x,y,color){
-ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=css('--land');ctx.strokeText(t,x,y);
+ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.strokeText(t,x,y);
 ctx.fillStyle=color;ctx.fillText(t,x,y);
 }
 function dibujarMapa(w,h,cx,cy){
@@ -199,11 +232,24 @@ const M=new DOMMatrix([sx,0,0,-sy,ex,ey]);
 const pasar=p=>{const q=new Path2D();q.addPath(p,M);return q;};
 ctx.fillStyle=ctx.strokeStyle=css('--land');ctx.lineWidth=1;
 for(const p of tierra){const q=pasar(p);ctx.fill(q,'evenodd');ctx.stroke(q);}
+if(urbano){
+ctx.fillStyle=css('--urb');ctx.fill(pasar(urbano));
+if(state.mpp>25)ctx.fill(pasar(montevideo));
+}
 // Ventana visible, en coordenadas del mapa
 const vx0=-ex/sx,vx1=(w-ex)/sx,vy0=(ey-h)/sy,vy1=ey/sy;
 const visible=o=>o.x1>=vx0&&o.x0<=vx1&&o.y1>=vy0&&o.y0<=vy1;
 const cs=[...celdas.values()].filter(visible);
 ctx.lineCap=ctx.lineJoin='round';
+const rs=[...rutas.values()].filter(visible);
+if(state.mpp<=25){
+ctx.strokeStyle=css('--st');ctx.lineWidth=Math.max(.5,8/state.mpp);
+for(const c of rs)if(c.paths[1])ctx.stroke(pasar(c.paths[1]));
+}
+if(state.mpp<=1500){
+ctx.strokeStyle=css('--st2');ctx.lineWidth=Math.max(state.mpp>400?.6:1.1,12/state.mpp);
+for(const c of rs)if(c.paths[0])ctx.stroke(pasar(c.paths[0]));
+}
 for(let k=CLASES.length-1;k>=0;k--){
 const cl=CLASES[k];
 if(state.mpp>cl.hasta)continue;
@@ -243,7 +289,94 @@ if(x<-tw||x>w+tw||y<0||y>h||puestos.some(p=>Math.abs(p[0]-x)<p[2]+tw&&Math.abs(p
 puestos.push([x,y,tw]);escribir(b.nombre,x,y,color);
 }
 }
+nombrarCiudades(w,h,ex,ey,sx,sy,puestos);
 ctx.textAlign='start';ctx.textBaseline='alphabetic';
+}
+function nombrarCiudades(w,h,ex,ey,sx,sy,puestos){
+const cajas=puestos.map(p=>[p[0]-(p[2]||6),p[1]-8,p[0]+(p[2]||6),p[1]+8]);
+const hasta=[2500,320,90],text=css('--text'),muted=css('--muted'),punto=css('--st2');
+ctx.textAlign='center';ctx.textBaseline='middle';
+for(const c of ciudades){
+if(state.mpp>hasta[c.rango]||(c.nombre==='Montevideo'&&state.mpp<60))continue;
+const x=ex+c.x*sx,y=ey-c.y*sy;
+if(x<-60||x>w+60||y<-10||y>h+10)continue;
+ctx.font=(c.rango===0?'700 12px':c.rango===1?'600 11px':'10px')+' system-ui';
+const tw=ctx.measureText(c.nombre).width/2+4,k=[x-tw,y-15,x+tw,y+3];
+if(cajas.some(q=>k[0]<q[2]&&k[2]>q[0]&&k[1]<q[3]&&k[3]>q[1]))continue;
+cajas.push(k);
+ctx.fillStyle=punto;ctx.beginPath();ctx.arc(x,y,2,0,7);ctx.fill();
+escribir(c.nombre,x,y-8,c.rango===2?muted:text);
+}
+}
+// ---------- Vista desde el espacio ----------
+// Mira la Tierra desde arriba del Sol: el Sol queda en el centro del disco, a tamaño y distancias reales.
+const azar=(n=>()=>(n=(n*16807)%2147483647)/2147483647)(7);
+const MOTAS=Array.from({length:1600},()=>[azar(),azar()*2*Math.PI,.25+azar()*.6]);
+const ESTRELLAS=Array.from({length:140},()=>[azar(),azar(),.2+azar()*.5]);
+function dibujarEspacio(w,h,cx,cy){
+aDibujar=[];
+ctx.fillStyle='#05070f';ctx.fillRect(0,0,w,h);
+for(const [x,y,a] of ESTRELLAS){ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(x*w,y*h,1,1);}
+const R=TIERRA_R/state.mpp,L=LUNA_DIST/state.mpp;
+ctx.fillStyle='#17456e';ctx.beginPath();ctx.arc(cx,cy,Math.max(R,1.5),0,7);ctx.fill();
+if(R>3){
+const g=Math.PI/180,sf=Math.sin(state.lat*g),cf=Math.cos(state.lat*g);
+ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+ctx.fillStyle='#4d7a55';
+for(const f of mundo){
+let alguno=false;ctx.beginPath();
+for(let i=0;i<f.length;i+=2){
+const dl=(f[i]-state.lon)*g,la=f[i+1]*g;
+let x=Math.cos(la)*Math.sin(dl),y=cf*Math.sin(la)-sf*Math.cos(la)*Math.cos(dl);
+if(sf*Math.sin(la)+cf*Math.cos(la)*Math.cos(dl)<0){const n=Math.hypot(x,y)||1;x/=n;y/=n;}else alguno=true;
+if(i)ctx.lineTo(cx+x*R,cy-y*R);else ctx.moveTo(cx+x*R,cy-y*R);
+}
+if(alguno)ctx.fill();
+}
+ctx.restore();
+}
+ctx.font='600 11px system-ui';ctx.textAlign='center';
+if(R>12&&R<h*.42)escribir('La Tierra (tamaño real)',cx,cy+R+16,'#cfe0ff');
+if(L>30&&L<Math.hypot(w,h)){
+ctx.strokeStyle='rgba(220,220,220,.6)';ctx.lineWidth=1;ctx.setLineDash([2,5]);
+ctx.beginPath();ctx.arc(cx,cy,L,0,7);ctx.stroke();ctx.setLineDash([]);
+const x=cx+L*Math.cos(2.2),y=cy+L*Math.sin(2.2);
+ctx.fillStyle='#d9d9d9';ctx.beginPath();ctx.arc(x,y,Math.max(2.5,LUNA_R/state.mpp),0,7);ctx.fill();
+escribir('La Luna (distancia real)',x,y+16,'#d9d9d9');
+}
+ctx.textAlign='start';
+}
+function dibujarLejanos(w,h,cx,cy,k){
+const lejos=Math.hypot(Math.max(cx,w-cx),Math.max(cy,h-cy));
+const a=OORT.peri*k/state.mpp,b=OORT.afe*k/state.mpp,q=PROXIMA.dist*k/state.mpp;
+if(a<lejos&&b>12){
+ctx.beginPath();ctx.arc(cx,cy,b,0,2*Math.PI);ctx.closePath();ctx.moveTo(cx+a,cy);ctx.arc(cx,cy,a,0,2*Math.PI);ctx.closePath();
+ctx.fillStyle='rgba(143,183,255,.13)';ctx.fill('evenodd');
+ctx.fillStyle=OORT.color;
+for(const [u,t,al] of MOTAS){
+const m=Math.min(b,lejos),d=a+(m-a)*Math.sqrt(u),x=cx+d*Math.cos(t),y=cy+d*Math.sin(t);
+if(x<0||y<0||x>w||y>h)continue;
+ctx.globalAlpha=al;ctx.fillRect(x,y,1.5,1.5);
+}
+ctx.globalAlpha=1;ctx.strokeStyle=OORT.color;ctx.lineWidth=1;ctx.setLineDash([6,5]);
+for(const v of [a,b])if(v>6&&v<lejos){ctx.beginPath();ctx.arc(cx,cy,v,0,7);ctx.stroke();}
+ctx.setLineDash([]);ctx.font='700 12px system-ui';ctx.textAlign='center';
+if(b<lejos&&b>60)escribir('Nube de Oort',cx,cy-b*.8,'#cfe0ff');
+else if(b>=lejos&&a>20)escribir('Nube de Oort (borde interno)',cx,cy-a-8,'#cfe0ff');
+ctx.textAlign='start';
+hitList.push({cx,cy,a,b,planet:OORT,k});
+}
+if(q<lejos*1.05&&q>20){
+ctx.strokeStyle=PROXIMA.color+'99';ctx.lineWidth=1;ctx.setLineDash([2,6]);
+ctx.beginPath();ctx.arc(cx,cy,q,0,7);ctx.stroke();ctx.setLineDash([]);
+const x=cx+q*Math.cos(-.5),y=cy+q*Math.sin(-.5);
+const g=ctx.createRadialGradient(x,y,0,x,y,12);g.addColorStop(0,'#ffd9d0');g.addColorStop(.35,PROXIMA.color);g.addColorStop(1,'transparent');
+ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
+ctx.font='700 12px system-ui';ctx.textAlign='center';
+escribir('Próxima Centauri',x,y-28,'#ffd0c7');ctx.font='600 11px system-ui';escribir('a '+fmtLen(PROXIMA.dist*k),x,y-14,'#ffd0c7');
+ctx.textAlign='start';
+hitList.unshift({x,y,r:12,proxima:true,k});
+}
 }
 // Decide qué lugares se ven y cuáles llevan nombre sin encimarse. Devuelve los puntos ocupados.
 let aDibujar=[];
@@ -303,12 +436,14 @@ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height,mx=w/2,my=h/2;
 const so=metersOffset(state.lat-state.vlat,state.lon-state.vlon,state.vlat),cx=mx+so.x,cy=my+so.y; // Sol en pantalla
 ctx.clearRect(0,0,w,h);
 hitList=[];
-dibujarMapa(w,h,mx,my);
-const text=css('--text'),muted=css('--muted'),accent=css('--accent');
+const espacio=state.mpp>ESPACIO;
+halo=espacio?'#05070f':css('--land');
+if(espacio)dibujarEspacio(w,h,cx,cy);else dibujarMapa(w,h,mx,my);
+const text=espacio?'#e8ecf5':css('--text'),muted=css('--muted'),accent=espacio?'#ffd166':css('--accent');
 const half=Math.hypot(w,h)/2;
 let ring=niceNum(half*state.mpp/4);
 ctx.font='10px system-ui';
-for(let i=1;i<=5;i++){
+for(let i=1;i<=5&&!espacio;i++){
 const rad=(ring*i)/state.mpp;
 if(rad>half*1.3)break;
 ctx.strokeStyle=css('--grid');ctx.lineWidth=1;
@@ -324,6 +459,7 @@ ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();
 if(Math.hypot(x-cx,y-cy)>12){ctx.font='600 10px system-ui';escribir(lm.name,x+6,y+3,text);}
 });
 const sunDM=SUN_D_KM*1000,scale=state.sunDiaM/sunDM;
+dibujarLejanos(w,h,cx,cy,1000*scale);
 const bandas=PLANETS.map((p,i)=>{
 const a=p.peri*1000*scale/state.mpp,b=p.afe*1000*scale/state.mpp;
 ctx.beginPath();ctx.arc(cx,cy,b,0,2*Math.PI);ctx.closePath();ctx.moveTo(cx+a,cy);ctx.arc(cx,cy,a,0,2*Math.PI);ctx.closePath();
@@ -347,9 +483,9 @@ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,sunPx*1.6,0,7);ctx.fill();
 ctx.fillStyle=accent;
 ctx.beginPath();ctx.arc(cx,cy,sunPx,0,7);ctx.fill();
 ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
-ctx.beginPath();ctx.arc(cx,cy,Math.max(sunPx*1.6,14)+2,0,7);ctx.stroke();ctx.setLineDash([]);
+if(!espacio){ctx.beginPath();ctx.arc(cx,cy,Math.max(sunPx*1.6,14)+2,0,7);ctx.stroke();}ctx.setLineDash([]);
 hitList.unshift({x:cx,y:cy,r:Math.max(sunPx*1.6,14),sun:true});
-hitList.push(...bandas.map(v=>({cx,cy,a:v.a,b:v.b,planet:v.p,scale})));
+hitList.push(...bandas.filter(v=>v.b>8).map(v=>({cx,cy,a:v.a,b:v.b,planet:v.p,scale})));
 latlonEl.textContent=state.lat.toFixed(5)+', '+state.lon.toFixed(5);
 scaleInfoEl.textContent='Escala 1 : '+Math.round(sunDM/state.sunDiaM).toLocaleString('es-UY');
 }
@@ -357,11 +493,12 @@ scaleInfoEl.textContent='Escala 1 : '+Math.round(sunDM/state.sunDiaM).toLocaleSt
 function setSunDia(m){state.sunDiaM=Math.max(SD_MIN,Math.min(SD_MAX,m));sunDiaEl.value=valToSlider(state.sunDiaM,SD_MINE,SD_MAXE);sunDiaLabel.textContent=fmtLen(state.sunDiaM);armarTabla();render();}
 function armarTabla(){
 const k=state.sunDiaM/SUN_D_KM; // metros a escala por km real
-const fila=o=>`<tr><td><i style="background:${o.color}"></i>${o.name}</td><td>${fmtLen(o.d*k)}</td><td>${o.peri?fmtLen(o.peri*k):'–'}</td><td>${o.afe?fmtLen(o.afe*k):'–'}</td></tr>`;
-document.getElementById('tabla').innerHTML=fila({name:'Sol',color:'#ffd166',d:SUN_D_KM})+PLANETS.map(p=>fila(p)+(EXTRAS[p.name]?fila(EXTRAS[p.name]):'')).join('');
+const fila=o=>`<tr><td><i style="background:${o.color}"></i>${o.name}</td><td>${o.d?fmtLen(o.d*k):'–'}</td><td>${o.peri?fmtLen(o.peri*k):'–'}</td><td>${o.afe?fmtLen(o.afe*k):'–'}</td></tr>`;
+document.getElementById('tabla').innerHTML=fila({name:'Sol',color:'#ffd166',d:SUN_D_KM})+PLANETS.map(p=>fila(p)+(EXTRAS[p.name]?fila(EXTRAS[p.name]):'')).join('')+fila(OORT)
++`<tr><td><i style="background:${PROXIMA.color}"></i>${PROXIMA.name}</td><td>${fmtLen(PROXIMA.d*k)}</td><td colspan="2">${fmtLen(PROXIMA.dist*k)}</td></tr>`;
 }
 document.getElementById('clave').innerHTML=Object.values(TIPOS).map(t=>`<span><i style="background:${t.color}"></i>${t.nombre}</span>`).join('');
-function setMpp(v){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';render();}
+function setMpp(v){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));if(state.mpp>ESPACIO)centrarEnSol();zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';render();}
 sunDiaEl.addEventListener('input',e=>setSunDia(sliderToVal(+e.target.value,SD_MINE,SD_MAXE)));
 zoomEl.addEventListener('input',e=>setMpp(sliderToVal(+e.target.value,MPP_MINE,MPP_MAXE)));
 
@@ -369,13 +506,14 @@ document.getElementById('resetBtn').onclick=()=>{state={...DEFAULT};setSunDia(st
 document.getElementById('traerBtn').onclick=()=>{state.lat=state.vlat;state.lon=state.vlon;render();};
 document.getElementById('irBtn').onclick=()=>{centrarEnSol();render();};
 function centrarEnSol(){state.vlat=state.lat;state.vlon=state.lon;}
-document.getElementById('fitBtn').onclick=()=>{
+function ajustar(km){ // hace entrar en pantalla un radio de km reales, a la escala actual
 const r=canvas.getBoundingClientRect(),half=Math.min(r.width,r.height)/2*0.85;
-const scale=state.sunDiaM/(SUN_D_KM*1000);
-const neptM=PLANETS[7].afe*1000*scale;
 centrarEnSol();
-setMpp(neptM/half);
-};
+setMpp(km*1000*state.sunDiaM/(SUN_D_KM*1000)/half);
+}
+document.getElementById('fitBtn').onclick=()=>ajustar(PLANETS[7].afe);
+document.getElementById('oortBtn').onclick=()=>ajustar(OORT.afe);
+document.getElementById('proxBtn').onclick=()=>ajustar(PROXIMA.dist);
 
 let dragging=null,lastX=0,lastY=0,pendiente=false;
 function renderPronto(){if(!pendiente){pendiente=true;requestAnimationFrame(()=>{pendiente=false;render();});}}
@@ -384,6 +522,7 @@ const sol=hitList.find(h=>h.sun),b=canvas.getBoundingClientRect();
 const margen=e.pointerType==='touch'?12:4;
 dragging=sol&&Math.hypot(sol.x-(e.clientX-b.left),sol.y-(e.clientY-b.top))<sol.r+margen?'sol':'mapa';
 lastX=e.clientX;lastY=e.clientY;
+if(state.mpp>ESPACIO)dragging=null; // en el espacio la vista queda fija en el Sol
 canvas.setPointerCapture(e.pointerId);
 mostrarDatos(e);
 });
@@ -396,7 +535,9 @@ const d=Math.hypot(h.cx-mx,h.cy-my);return d>h.a-4&&d<h.b+4;
 if(hit){
 canvas.style.cursor=hit.sun?'move':'pointer';
 if(hit.lugar)tooltip.innerHTML=`<b>${hit.lugar.nombre}</b><br>${TIPOS[hit.lugar.tipo].nombre}`;
-else if(hit.sun)tooltip.innerHTML=`<b>Sol</b> (arrastralo para moverlo)<br>Diámetro real: ${num(SUN_D_KM,0)} km<br>Diámetro a escala: ${fmtLen(state.sunDiaM)}`;
+else if(hit.proxima)tooltip.innerHTML=`<b>Próxima Centauri</b><br>Diámetro: ${num(PROXIMA.d,0)} km → ${fmtLen(PROXIMA.d*hit.k)}<br>Distancia: 4,25 años luz → ${fmtLen(PROXIMA.dist*hit.k)}<br>La dirección en el dibujo es ilustrativa`;
+else if(hit.planet===OORT)tooltip.innerHTML=`<b>Nube de Oort</b> (bordes estimados)<br>Interno: 2.000 UA → ${fmtLen(OORT.peri*hit.k)}<br>Externo: 100.000 UA → ${fmtLen(OORT.afe*hit.k)}`;
+else if(hit.sun)tooltip.innerHTML=`<b>Sol</b>${state.mpp>ESPACIO?'':' (arrastralo para moverlo)'}<br>Diámetro real: ${num(SUN_D_KM,0)} km<br>Diámetro a escala: ${fmtLen(state.sunDiaM)}`;
 else{const p=hit.planet,e=hit.scale*1000;tooltip.innerHTML=`<b>${p.name}</b><br>Diámetro: ${num(p.d,0)} km → ${fmtLen(p.d*e)}<br>Perihelio: ${fmtKm(p.peri)} → ${fmtLen(p.peri*e)}<br>Afelio: ${fmtKm(p.afe)} → ${fmtLen(p.afe*e)}`;}
 tooltip.style.display='block';
 tooltip.style.left=Math.max(4,Math.min(mx+14,r.width-tooltip.offsetWidth-4))+'px';
@@ -419,6 +560,7 @@ canvas.addEventListener('pointerleave',()=>{tooltip.style.display='none';});
 canvas.addEventListener('wheel',e=>{e.preventDefault();
 // El punto bajo el cursor queda quieto al hacer zoom
 const b=canvas.getBoundingClientRect(),px=e.clientX-b.left-b.width/2,py=e.clientY-b.top-b.height/2;
+if(state.mpp>ESPACIO){setMpp(state.mpp*(e.deltaY>0?1.15:1/1.15));return;}
 const antes=state.mpp,nuevo=Math.max(MPP_MIN,Math.min(MPP_MAX,antes*(e.deltaY>0?1.15:1/1.15)));
 state.vlon+=px*(antes-nuevo)/(111320*Math.cos(state.vlat*Math.PI/180));
 state.vlat=Math.max(-80,Math.min(80,state.vlat-py*(antes-nuevo)/111320));
@@ -433,12 +575,15 @@ function iniciar(guardado){
 if(guardado&&guardado.mpp)state={...DEFAULT,vlat:guardado.lat,vlon:guardado.lon,...guardado};
 setSunDia(state.sunDiaM);setMpp(state.mpp);
 resize();
-Promise.all([traer('mapa.json').then(d=>{armarTierra(d);render();}),traer('calles.json').then(d=>{armarCalles(d);render();}),
+Promise.all([traer('zonas.json').then(d=>{armarZonas(d);render();}),
+traer('rutas.json').then(d=>{armarRutas(d);render();}),
+traer('mundo.json').then(d=>{mundo=d;render();}),
+traer('mapa.json').then(d=>{armarTierra(d);render();}),traer('calles.json').then(d=>{armarCalles(d);render();}),
 traer('lugares.json').then(d=>{
 const orden=['planetario','fing','facultad','liceo','privado'];
 lugares=d.map(([tipo,nombre,x,y])=>({tipo,nombre,x,y})).sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo));render();
 })])
-.then(()=>{mapInfo.innerHTML='Mapa: Intendencia de Montevideo, INE, Natural Earth. Lugares: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">colaboradores de OpenStreetMap</a>, DGES';})
+.then(()=>{mapInfo.innerHTML='Mapa: Intendencia de Montevideo, INE, AGESIC, Natural Earth. Ciudades y lugares: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">colaboradores de OpenStreetMap</a>, DGES';})
 .catch(e=>{console.error(e);mapInfo.textContent='No se pudo cargar el mapa. Recargá la página.';});
 }
 const hot=window.claude&&window.claude.hot;

@@ -13,8 +13,8 @@ Sitio: https://luca1196.github.io
     `teorico/`: el teórico en su propia página (/preguntados/teorico), con enlace por sección (#tema-seccion); usa los mismos datos que el juego.
     Para sumar preguntas: agregarlas **al final** de su tema en `preguntas.js` (la primera opción es la correcta). Cambiar el banco cambia lo que genera un código VS: si se reordena o se borra algo, subir `VERSION_BANCO`.
   - `sistema-solar/`: Sistema Solar a escala sobre el mapa de Montevideo, con las órbitas como bandas de perihelio a afelio.
-    `mapa.json` (costa y barrios), `calles.json` (calles) y `lugares.json` (`[tipo, nombre, x, y]`: liceos, colegios, facultades, FING y planetario). Coordenadas en 1e-5 grados desde lat -34.9, lon -56.17.
-    Datos: Intendencia de Montevideo, INE, Natural Earth, DGES y © colaboradores de OpenStreetMap (ODbL).
+    `mapa.json` (costa y barrios), `calles.json` (calles) y `lugares.json` (`[tipo, nombre, x, y]`: liceos, colegios, facultades, FING y planetario), `zonas.json` (manchas urbanas y ciudades de Uruguay), `rutas.json` (rutas del país y calles fuera de Montevideo) y `mundo.json` (contorno para la vista desde el espacio, con la nube de Oort y Próxima Centauri). Coordenadas en 1e-5 grados desde lat -34.9, lon -56.17.
+    Datos: Intendencia de Montevideo, INE, AGESIC, Natural Earth, DGES y © colaboradores de OpenStreetMap (ODbL).
   - `estudiar/`: herramienta de estudio personal (Prog4 y Lógica). No está en `juegos.json`, por eso no aparece en el menú; se entra con `/estudiar`. Lleva `noindex`.
 
 ## Agregar un juego
