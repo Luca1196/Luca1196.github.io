@@ -20,6 +20,9 @@ canvas:active{cursor:grabbing;}
 #controls h1{font-size:13px;margin:0 0 8px;color:var(--accent);font-weight:700;}
 .row{margin-bottom:8px;}
 label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
+#lunaFila[hidden]{display:none;}
+#lunaFila{cursor:pointer;margin-bottom:8px;}
+#lunaFila input{accent-color:var(--accent);vertical-align:middle;margin:0 4px 0 0;}
 .conNumero{align-items:center;}
 #sunDiaNum{width:84px;font:600 16px system-ui,sans-serif;color:var(--text);background:transparent;border:1px solid var(--muted);border-radius:6px;padding:3px 6px;text-align:right;}
 #sunDiaNum:focus{outline:2px solid var(--accent);outline-offset:1px;}
@@ -61,6 +64,7 @@ td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin
 <button id="irBtn" class="secondary">Ir al Sol</button>
 <button id="resetBtn" class="secondary">Reset Montevideo</button>
 </div>
+<label id="lunaFila" hidden><span><input type="checkbox" id="lunaReal"> Comparar con la Luna real (sin escalar)</span></label>
 <div class="row" style="font-size:10px;color:var(--muted)">Lat/Lon del Sol: <span id="latlon"></span></div>
 <details id="tablaBox"><summary>Tabla de tamaños a esta escala</summary>
 <table><thead><tr><th>Objeto</th><th>Diámetro</th><th>Perihelio</th><th>Afelio</th></tr></thead><tbody id="tabla"></tbody></table>
@@ -342,13 +346,13 @@ if(alguno)ctx.fill();
 ctx.restore();
 }
 ctx.font='600 11px system-ui';ctx.textAlign='center';
-if(R>12&&R<h*.42)escribir('La Tierra (tamaño real)',cx,cy+R+16,'#cfe0ff');
-if(L>30&&L<Math.hypot(w,h)){
+if(R>12&&R<h*.42)escribir('Nuestro planeta, donde está apoyado el modelo',cx,cy+R+16,'#cfe0ff');
+if(document.getElementById('lunaReal').checked&&L>30&&L<Math.hypot(w,h)){
 ctx.strokeStyle='rgba(220,220,220,.6)';ctx.lineWidth=1;ctx.setLineDash([2,5]);
 ctx.beginPath();ctx.arc(cx,cy,L,0,7);ctx.stroke();ctx.setLineDash([]);
 const x=cx+L*Math.cos(2.2),y=cy+L*Math.sin(2.2);
 ctx.fillStyle='#d9d9d9';ctx.beginPath();ctx.arc(x,y,Math.max(2.5,LUNA_R/state.mpp),0,7);ctx.fill();
-escribir('La Luna (distancia real)',x,y+16,'#d9d9d9');
+escribir('La Luna real (sin escalar)',x,y+16,'#d9d9d9');
 }
 ctx.textAlign='start';
 }
@@ -379,7 +383,7 @@ const x=cx+q*Math.cos(-.5),y=cy+q*Math.sin(-.5);
 const g=ctx.createRadialGradient(x,y,0,x,y,12);g.addColorStop(0,'#ffd9d0');g.addColorStop(.35,PROXIMA.color);g.addColorStop(1,'transparent');
 ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();
 ctx.font='700 12px system-ui';ctx.textAlign='center';
-escribir('Próxima Centauri',x,y-28,'#ffd0c7');ctx.font='600 11px system-ui';escribir('a '+fmtLen(PROXIMA.dist*k),x,y-14,'#ffd0c7');
+escribir('Próxima Centauri',x,y-28,'#ffd0c7');ctx.font='600 11px system-ui';escribir('a escala: '+fmtLen(PROXIMA.dist*k),x,y-14,'#ffd0c7');
 ctx.textAlign='start';
 hitList.unshift({x,y,r:12,proxima:true,k});
 }
@@ -445,6 +449,7 @@ const so=metersOffset(state.lat-state.vlat,state.lon-state.vlon,state.vlat),cx=m
 ctx.clearRect(0,0,w,h);
 hitList=[];
 const espacio=state.mpp>ESPACIO;
+document.getElementById('lunaFila').hidden=!espacio;
 halo=espacio?'#05070f':css('--land');
 if(espacio)dibujarEspacio(w,h,cx,cy);else dibujarMapa(w,h,mx,my);
 const text=espacio?'#e8ecf5':css('--text'),muted=css('--muted'),accent=espacio?'#ffd166':css('--accent');
@@ -525,6 +530,7 @@ const r=canvas.getBoundingClientRect(),half=Math.min(r.width,r.height)/2*0.85;
 centrarEnSol();
 setMpp(km*1000*state.sunDiaM/(SUN_D_KM*1000)/half);
 }
+document.getElementById('lunaReal').onchange=()=>render();
 document.getElementById('fitBtn').onclick=()=>ajustar(PLANETS[7].afe);
 document.getElementById('oortBtn').onclick=()=>ajustar(OORT.afe);
 document.getElementById('proxBtn').onclick=()=>ajustar(PROXIMA.dist);
