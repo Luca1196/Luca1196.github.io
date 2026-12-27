@@ -20,6 +20,10 @@ canvas:active{cursor:grabbing;}
 #controls h1{font-size:13px;margin:0 0 8px;color:var(--accent);font-weight:700;}
 .row{margin-bottom:8px;}
 label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:3px;}
+.conNumero{align-items:center;}
+#sunDiaNum{width:84px;font:600 16px system-ui,sans-serif;color:var(--text);background:transparent;border:1px solid var(--muted);border-radius:6px;padding:3px 6px;text-align:right;}
+#sunDiaNum:focus{outline:2px solid var(--accent);outline-offset:1px;}
+#sunDiaNum.mal{border-color:#e8543f;}
 input[type=range]{width:100%;accent-color:var(--accent);}
 button{background:var(--accent);border:none;color:#1b2333;font-weight:700;padding:6px 9px;border-radius:8px;font-size:11px;cursor:pointer;margin-right:5px;margin-top:2px;}
 button.secondary{background:transparent;border:1px solid var(--muted);color:var(--text);}
@@ -45,8 +49,8 @@ td i,#clave i{display:inline-block;width:8px;height:8px;border-radius:50%;margin
 <div class="panel" id="controls">
 <a href="../" class="volver">← Juegos</a>
 <h1>☀️ Sistema Solar a Escala</h1>
-<div class="row"><label for="sunDia"><span>Diámetro del Sol</span><span id="sunDiaLabel"></span></label>
-<input type="range" id="sunDia" min="0" max="100" step="0.1"></div>
+<div class="row"><label for="sunDiaNum" class="conNumero"><span>Diámetro del Sol</span><span><input type="text" inputmode="decimal" id="sunDiaNum" autocomplete="off"> m</span></label>
+<input type="range" id="sunDia" aria-label="Diámetro del Sol" min="0" max="100" step="0.1"></div>
 <div class="row"><label for="zoom"><span>Zoom</span><span id="zoomLabel"></span></label>
 <input type="range" id="zoom" min="0" max="100" step="0.1"></div>
 <div class="row">
@@ -100,6 +104,7 @@ fing:{color:'#e8543f',nombre:'Facultad de Ingeniería'},
 planetario:{color:'#f2a900',nombre:'Planetario'},
 };
 const LUGARES_DESDE=15,NOMBRES_DESDE=5; // metros por píxel a partir de los que aparecen puntos y nombres
+const FUERA_DESDE=260,FUERA_NOMBRES=14; // lo mismo, fuera de Montevideo
 const LANDMARKS=[
 {name:'Pl. Independencia',lat:-34.9065,lon:-56.1996},
 {name:'Est. Centenario',lat:-34.8945,lon:-56.1528},
@@ -110,12 +115,13 @@ const DEFAULT={lat:-34.90188,lon:-56.14453,vlat:-34.90188,vlon:-56.14453,sunDiaM
 let state={...DEFAULT};
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 const sunDiaEl=document.getElementById('sunDia'),zoomEl=document.getElementById('zoom');
-const sunDiaLabel=document.getElementById('sunDiaLabel'),zoomLabel=document.getElementById('zoomLabel');
+const sunDiaNum=document.getElementById('sunDiaNum'),zoomLabel=document.getElementById('zoomLabel');
 const latlonEl=document.getElementById('latlon'),scaleInfoEl=document.getElementById('scaleInfo');
 const tooltip=document.getElementById('tooltip'),mapInfo=document.getElementById('mapInfo');
 let dpr=Math.max(1,window.devicePixelRatio||1);
 let hitList=[];
 
+const DIA_MIN=0.01,DIA_MAX=10000; // límites al escribir el diámetro, en metros
 const SD_MIN=1,SD_MAX=2000,SD_MINE=Math.log10(SD_MIN),SD_MAXE=Math.log10(SD_MAX);
 const MPP_MIN=0.3,MPP_MAX=5e8,MPP_MINE=Math.log10(MPP_MIN),MPP_MAXE=Math.log10(MPP_MAX);
 function sliderToVal(s,mine,maxe){return Math.pow(10,mine+(s/100)*(maxe-mine));}
@@ -382,23 +388,25 @@ hitList.unshift({x,y,r:12,proxima:true,k});
 let aDibujar=[];
 function ubicarLugares(w,h,ex,ey,sx,sy){
 aDibujar=[];const ocupados=[];
-if(state.mpp>LUGARES_DESDE)return ocupados;
+if(state.mpp>FUERA_DESDE)return ocupados;
 const cajas=[];
 for(const l of lugares){
+if(state.mpp>(l.fuera?FUERA_DESDE:LUGARES_DESDE))continue;
 const x=ex+l.x*sx,y=ey-l.y*sy;
 if(x<-10||x>w+10||y<-10||y>h+10)continue;
 aDibujar.push({l,x,y});cajas.push([x-6,y-6,x+6,y+6]);
-if(state.mpp<=NOMBRES_DESDE)ocupados.push([x,y]);
+if(state.mpp<=(l.fuera?FUERA_NOMBRES:NOMBRES_DESDE))ocupados.push([x,y,6]);
 }
-if(state.mpp>NOMBRES_DESDE)return ocupados;
+if(state.mpp>FUERA_NOMBRES)return ocupados;
 ctx.font='600 11px system-ui';
 for(const d of aDibujar){
+if(state.mpp>(d.l.fuera?FUERA_NOMBRES:NOMBRES_DESDE))continue;
 const tw=ctx.measureText(d.l.nombre).width;
 for(const [bx,by] of [[d.x+9,d.y-7],[d.x-9-tw,d.y-7],[d.x-tw/2,d.y+8],[d.x-tw/2,d.y-22]]){
 const c=[bx,by,bx+tw,by+14];
 if(cajas.some(k=>c[0]<k[2]&&c[2]>k[0]&&c[1]<k[3]&&c[3]>k[1]))continue;
 cajas.push(c);d.tx=bx;d.ty=by+11;
-for(let q=bx;q<=bx+tw;q+=10)ocupados.push([q,by+7]);
+for(let q=bx;q<=bx+tw;q+=10)ocupados.push([q,by+7,6]);
 break;
 }
 }
@@ -408,7 +416,7 @@ function dibujarLugares(){
 ctx.font='600 11px system-ui';
 const text=css('--text'),borde=css('--land');
 for(const {l,x,y,tx,ty} of aDibujar){
-const grande=l.tipo==='fing'||l.tipo==='planetario',r=(state.mpp>8?3:4.5)+(grande?1.5:0);
+const grande=l.tipo==='fing'||l.tipo==='planetario',r=(state.mpp>60?2.2:state.mpp>(l.fuera?20:8)?3:4.5)+(grande?1.5:0);
 ctx.fillStyle=TIPOS[l.tipo].color;ctx.strokeStyle=borde;ctx.lineWidth=1.5;
 ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
 if(tx!==undefined)escribir(l.nombre,tx,ty,text);
@@ -490,7 +498,7 @@ latlonEl.textContent=state.lat.toFixed(5)+', '+state.lon.toFixed(5);
 scaleInfoEl.textContent='Escala 1 : '+Math.round(sunDM/state.sunDiaM).toLocaleString('es-UY');
 }
 
-function setSunDia(m){state.sunDiaM=Math.max(SD_MIN,Math.min(SD_MAX,m));sunDiaEl.value=valToSlider(state.sunDiaM,SD_MINE,SD_MAXE);sunDiaLabel.textContent=fmtLen(state.sunDiaM);armarTabla();render();}
+function setSunDia(m){state.sunDiaM=Math.max(DIA_MIN,Math.min(DIA_MAX,m));sunDiaEl.value=valToSlider(state.sunDiaM,SD_MINE,SD_MAXE);sunDiaNum.value=state.sunDiaM.toLocaleString('es-UY',{maximumFractionDigits:state.sunDiaM<1?3:2,useGrouping:false});sunDiaNum.classList.remove('mal');armarTabla();render();}
 function armarTabla(){
 const k=state.sunDiaM/SUN_D_KM; // metros a escala por km real
 const fila=o=>`<tr><td><i style="background:${o.color}"></i>${o.name}</td><td>${o.d?fmtLen(o.d*k):'–'}</td><td>${o.peri?fmtLen(o.peri*k):'–'}</td><td>${o.afe?fmtLen(o.afe*k):'–'}</td></tr>`;
@@ -500,6 +508,12 @@ document.getElementById('tabla').innerHTML=fila({name:'Sol',color:'#ffd166',d:SU
 document.getElementById('clave').innerHTML=Object.values(TIPOS).map(t=>`<span><i style="background:${t.color}"></i>${t.nombre}</span>`).join('');
 function setMpp(v){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));if(state.mpp>ESPACIO)centrarEnSol();zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';render();}
 sunDiaEl.addEventListener('input',e=>setSunDia(sliderToVal(+e.target.value,SD_MINE,SD_MAXE)));
+// Acepta 13,5 o 13.5; con coma, los puntos se toman como separador de miles
+function leerNumero(t){t=t.replace(/[^\d.,]/g,'');return t?+(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t):NaN;}
+sunDiaNum.addEventListener('focus',()=>sunDiaNum.select());
+sunDiaNum.addEventListener('input',()=>sunDiaNum.classList.toggle('mal',!(leerNumero(sunDiaNum.value)>0)));
+sunDiaNum.addEventListener('change',()=>{const v=leerNumero(sunDiaNum.value);setSunDia(v>0?v:state.sunDiaM);});
+sunDiaNum.addEventListener('keydown',e=>{if(e.key==='Enter')sunDiaNum.blur();});
 zoomEl.addEventListener('input',e=>setMpp(sliderToVal(+e.target.value,MPP_MINE,MPP_MAXE)));
 
 document.getElementById('resetBtn').onclick=()=>{state={...DEFAULT};setSunDia(state.sunDiaM);setMpp(state.mpp);};
@@ -581,7 +595,7 @@ traer('mundo.json').then(d=>{mundo=d;render();}),
 traer('mapa.json').then(d=>{armarTierra(d);render();}),traer('calles.json').then(d=>{armarCalles(d);render();}),
 traer('lugares.json').then(d=>{
 const orden=['planetario','fing','facultad','liceo','privado'];
-lugares=d.map(([tipo,nombre,x,y])=>({tipo,nombre,x,y})).sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo));render();
+lugares=d.map(([tipo,nombre,x,y,fuera])=>({tipo,nombre,x,y,fuera})).sort((a,b)=>orden.indexOf(a.tipo)-orden.indexOf(b.tipo));render();
 })])
 .then(()=>{mapInfo.innerHTML='Mapa: Intendencia de Montevideo, INE, AGESIC, Natural Earth. Ciudades y lugares: © <a href="https://www.openstreetmap.org/copyright" style="color:inherit">colaboradores de OpenStreetMap</a>, DGES';})
 .catch(e=>{console.error(e);mapInfo.textContent='No se pudo cargar el mapa. Recargá la página.';});
