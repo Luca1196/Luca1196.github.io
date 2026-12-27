@@ -553,7 +553,7 @@ document.getElementById('tabla').innerHTML=fila({name:'Sol',color:'#ffd166',d:SU
 +`<tr><td><i style="background:${PROXIMA.color}"></i>${PROXIMA.name}</td><td>${fmtLen(PROXIMA.d*k)}</td><td colspan="2">${fmtLen(PROXIMA.dist*k)}</td></tr>`;
 }
 document.getElementById('clave').innerHTML=Object.values(TIPOS).map(t=>`<span><i style="background:${t.color}"></i>${t.nombre}</span>`).join('');
-function setMpp(v){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));if(state.mpp>ESPACIO)centrarEnSol();zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';render();}
+function setMpp(v,dibujar=render){state.mpp=Math.max(MPP_MIN,Math.min(MPP_MAX,v));if(state.mpp>ESPACIO)centrarEnSol();zoomEl.value=valToSlider(state.mpp,MPP_MINE,MPP_MAXE);zoomLabel.textContent=fmtLen(state.mpp)+'/px';dibujar();}
 sunDiaEl.addEventListener('input',e=>setSunDia(sliderToVal(+e.target.value,SD_MINE,SD_MAXE)));
 // Acepta 13,5 o 13.5; con coma, los puntos se toman como separador de miles
 function leerNumero(t){t=t.replace(/[^\d.,]/g,'');return t?+(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t):NaN;}
@@ -600,8 +600,49 @@ if(innerWidth<=640)mostrarPanel(false);
 document.getElementById('lunaReal').onchange=()=>render();
 let dragging=null,lastX=0,lastY=0,pendiente=false;
 function renderPronto(){if(!pendiente){pendiente=true;requestAnimationFrame(()=>{pendiente=false;render();});}}
+// Cambia el zoom dejando quieto el punto (px,py), medido desde el centro del mapa
+function zoomEn(px,py,mpp,dibujar){
+if(state.mpp<=ESPACIO){ // en el espacio la vista queda fija en el Sol
+const dif=state.mpp-Math.max(MPP_MIN,Math.min(MPP_MAX,mpp));
+state.vlon+=px*dif/(111320*Math.cos(state.vlat*Math.PI/180));
+state.vlat=Math.max(-80,Math.min(80,state.vlat-py*dif/111320));
+}
+setMpp(mpp,dibujar);
+}
+// Pellizco: con dos dedos se hace zoom y se mueve el mapa a la vez
+const dedos=new Map();
+let pellizco=null,solAntes=null;
+function medirDedos(){
+const [a,b]=[...dedos.values()],r=canvas.getBoundingClientRect();
+return {d:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2-r.left-r.width/2,y:(a.y+b.y)/2-r.top-r.height/2};
+}
+function moverVista(dx,dy){
+state.vlon-=dx*state.mpp/(111320*Math.cos(state.vlat*Math.PI/180));
+state.vlat=Math.max(-80,Math.min(80,state.vlat+dy*state.mpp/111320));
+}
+function soltarDedo(e){
+dedos.delete(e.pointerId);
+dragging=null;
+if(pellizco&&dedos.size===1){ // el dedo que queda sigue moviendo el mapa, nunca el Sol
+const [q]=dedos.values();lastX=q.x;lastY=q.y;
+if(state.mpp<=ESPACIO)dragging='mapa';
+}
+if(dedos.size<2)pellizco=null;
+}
 canvas.addEventListener('pointerdown',e=>{
 document.getElementById('hint').classList.add('visto');
+if(e.pointerType==='touch'){
+dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(dedos.size>=2){
+canvas.setPointerCapture(e.pointerId);
+if(dedos.size===2){
+if(dragging==='sol'){state.lat=solAntes.lat;state.lon=solAntes.lon;} // el primer dedo no quería mover el Sol
+dragging=null;pellizco=medirDedos();pellizco.fijo=state.mpp>ESPACIO;tooltip.style.display='none';renderPronto();
+}
+return;
+}
+}
+solAntes={lat:state.lat,lon:state.lon};
 const sol=hitList.find(h=>h.sun),b=canvas.getBoundingClientRect();
 const margen=e.pointerType==='touch'?12:4;
 dragging=sol&&Math.hypot(sol.x-(e.clientX-b.left),sol.y-(e.clientY-b.top))<sol.r+margen?'sol':'mapa';
@@ -629,26 +670,32 @@ tooltip.style.top=Math.max(4,Math.min(my+14,r.height-tooltip.offsetHeight-4))+'p
 }else{canvas.style.cursor='grab';tooltip.style.display='none';}
 }
 canvas.addEventListener('pointermove',e=>{
+if(dedos.has(e.pointerId))dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pellizco){
+if(dedos.size!==2)return;
+const m=medirDedos();
+m.fijo=pellizco.fijo; // si el gesto empezó en el espacio, baja derecho hacia el Sol
+if(state.mpp<=ESPACIO&&!m.fijo)moverVista(m.x-pellizco.x,m.y-pellizco.y);
+zoomEn(m.fijo?0:m.x,m.fijo?0:m.y,state.mpp*pellizco.d/m.d,renderPronto);
+pellizco=m;
+return;
+}
 if(!dragging){mostrarDatos(e);return;}
 const dx=e.clientX-lastX,dy=e.clientY-lastY;
 if(!dx&&!dy)return;
-const dLon=dx*state.mpp/(111320*Math.cos(state.vlat*Math.PI/180)),dLat=dy*state.mpp/111320,lim=v=>Math.max(-80,Math.min(80,v));
-if(dragging==='sol'){state.lon+=dLon;state.lat=lim(state.lat-dLat);}
-else{state.vlon-=dLon;state.vlat=lim(state.vlat+dLat);}
+if(dragging==='sol'){
+state.lon+=dx*state.mpp/(111320*Math.cos(state.vlat*Math.PI/180));
+state.lat=Math.max(-80,Math.min(80,state.lat-dy*state.mpp/111320));
+}else moverVista(dx,dy);
 lastX=e.clientX;lastY=e.clientY;
 renderPronto();tooltip.style.display='none';
 });
-canvas.addEventListener('pointerup',()=>{dragging=null;});
-canvas.addEventListener('pointercancel',()=>{dragging=null;});
+canvas.addEventListener('pointerup',soltarDedo);
+canvas.addEventListener('pointercancel',soltarDedo);
 canvas.addEventListener('pointerleave',()=>{tooltip.style.display='none';});
 canvas.addEventListener('wheel',e=>{e.preventDefault();
-// El punto bajo el cursor queda quieto al hacer zoom
-const b=canvas.getBoundingClientRect(),px=e.clientX-b.left-b.width/2,py=e.clientY-b.top-b.height/2;
-if(state.mpp>ESPACIO){setMpp(state.mpp*(e.deltaY>0?1.15:1/1.15));return;}
-const antes=state.mpp,nuevo=Math.max(MPP_MIN,Math.min(MPP_MAX,antes*(e.deltaY>0?1.15:1/1.15)));
-state.vlon+=px*(antes-nuevo)/(111320*Math.cos(state.vlat*Math.PI/180));
-state.vlat=Math.max(-80,Math.min(80,state.vlat-py*(antes-nuevo)/111320));
-setMpp(nuevo);
+const b=canvas.getBoundingClientRect();
+zoomEn(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2,state.mpp*(e.deltaY>0?1.15:1/1.15));
 },{passive:false});
 window.addEventListener('resize',resize);
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',render);
