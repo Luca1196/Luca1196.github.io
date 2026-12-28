@@ -24,6 +24,13 @@ with sync_playwright() as p:
     if a.muestra:g.add_script_tag(path=str(R/"herramientas/prog4/muestra.js"));g.evaluate("siguiente()")
     n=g.evaluate("PAT.length");print("patrones",n)
     if n and not a.muestra:
+        # CLAVE (27/12): la clave marcada tiene que estar en la letra y ser una parte, no la línea entera. Antes había un respaldo que
+        # marcaba la última línea, así que este control no podía fallar (Luca: «teóricamente teníamos mecanismos para evitarlo»).
+        cl=g.evaluate("""()=>{const sin=new Set(),ent=new Set();PAT.filter(p=>!RETIRADAS[p.id]).forEach(p=>{for(let s=1;s<=4;s++){let i;try{i=instancia(p,s)}catch(e){continue}
+          const d=(i.dato||'').trim(),L=(i.contexto||[]).map(l=>l.replace(/^▶ /,'').trim());if(!d||!L.join(' ').includes(d))sin.add(p.id);else if(L.some(l=>l==d))ent.add(p.id)}});
+          return {sin:[...sin],ent:[...ent].filter(x=>!sin.has(x))}}""")
+        print("claves: no están en la letra",len(cl["sin"]),cl["sin"][:40]);print("claves: marcan la línea entera",len(cl["ent"]),cl["ent"][:40])
+    if n and not a.muestra:
         k=g.evaluate("""()=>{const f=[],X=Object.values(ARBOL).flatMap(t=>t.flatMap(q=>q[1]));X.forEach(c=>{if(!PID[c[3]])f.push('camino sin tarjeta '+c[3]);if(c[2]!='*'&&c[2]&&c[2].split(' ').some(e=>!PRUEBAS[e]))f.push('prueba rara '+c[0])});
          PAT.forEach(p=>{if(p.tipo=='camino'&&!X.some(c=>c[3]==p.id))f.push('no está en el árbol de decisiones '+p.id);if(!ES_EX(p)&&!NOMBRE[p.id])f.push('sin nombre '+p.id);p.usa.forEach(u=>{if(!PID[u])f.push('previa inexistente '+p.id)})});
          const ok=new Set();for(let c=1;c;){c=0;PAT.forEach(p=>{if(!ok.has(p.id)&&p.usa.every(u=>ok.has(u))){ok.add(p.id);c=1}})}PAT.forEach(p=>{if(!ok.has(p.id))f.push('bloqueada para siempre '+p.id)});
