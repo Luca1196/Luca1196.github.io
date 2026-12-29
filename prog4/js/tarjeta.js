@@ -61,7 +61,8 @@ function terminar(bien,el,nose,h){const era=aprendida(T.p);T.fin={bien,el};if(!O
  if(!bien){h+=contraste(T.p,T.ins);if(!nose&&repetido(T.p,el)>=2)h+=`<div class="mt">Es la ${repetido(T.p,el)}.ª vez que elegís «${esc(el)}». Puede que la letra lo induzca: queda en Errores para revisar la tarjeta (dejá una nota si ves por qué).</div>`}
  if(bien)h+=`<div class="mt">${era?"Repaso: ya la habías aprendido, no suma a la meta.":`＋1 a la meta (${hechasHoy()}/${metaHoy()}).`}</div>`;T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
-function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k),falta=x=>x.partes?x.partes[T.puestas[x.k]||0]:x.t;
+/* i.libre: el orden no existe (los elementos de un DCD; Luca, 29/12: «¿pero por qué tienen orden?»). La ficha correcta va sola a su lugar. */
+function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),falta=x=>x.partes?x.partes[T.puestas[x.k]||0]:x.t,li=i.libre&&H.find(x=>x.t!=null&&falta(x)===o.t),k=li?li.k:T.sel||H[0].k,h=i.huecos.find(x=>x.k==k);
  if(h.t!=null&&falta(h)===o.t){cuenta(CON(h),1);T.puestas[k]=(T.puestas[k]||0)+1;T.usadas.push(j);if((T.puestas[k]||0)>=nP(h))T.sel=null;T.aviso=null;if(!faltan().length)return terminar(!T.err,T.pe||"",0,T.err?`<b>Vuelve en un rato.</b>${regla()}`:`<b>¡Bien!</b>${regla()}`)}
  /* en las de ordenar pasos (i.orden) el lugar ES lo que se practica: un paso en otro lugar es error de orden (23/12).
     ficha correcta de otro casillero: no es error (en el examen el orden da igual), salvo que el casillero elegido vaya vacío */
