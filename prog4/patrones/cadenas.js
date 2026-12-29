@@ -67,6 +67,11 @@ const NEC={
  crear:d=>`Ya encontraste ${d.la}. Tenés que registrar ${d.ub} nuev${G(d)} en ${d.la}, que quede guardado.`,
  baja:d=>`${d.lb[0].toUpperCase()+d.lb.slice(1)} con ${d.bk} = y ${d.da} deja de existir. No tiene nada colgado.`,
  cascada:d=>`Ya encontraste ${d.la} con ${d.ak} = x. Deja de existir, y con es${d.la.startsWith('la ')?'a':'e'} tod${G(d)}s sus ${d.pb}.`};
+/* PISTA de la necesidad (29/12): la parte que elige el algoritmo. Sin señal, la letra entera: lo marca el control. */
+const SALG={buscar:/que llega como parámetro/,delegar:/con [\wáéíóúñ]+ = y/,encontrar:/no se guardan por ese dato/,existe:/Si no l[oa] tiene/,singleton:/solo conoce ese [\wáéíóúñ]+/,
+ asociado:/que es uno solo/,mismo:/lo guarda (él|ella)/,sumar:/de tod[oa]s l[oa]s/,filtrar:/pero solo de sus [^.]+/,niveles:/está en las piezas/,accion:/No se devuelve nada/,
+ armar:/de cada un[oa]/,subtipo:/a su manera/,crear:/registrar/,baja:/No tiene nada colgado/,cascada:/tod[oa]s sus [\wáéíóúñ]+/};
+const pistaALG=(k,t)=>{const m=SALG[k]&&t.match(SALG[k]);return m?m[0]:t};
 const FAM={buscar:["conseguir un objeto",["buscar","delegar","encontrar","existe","singleton","asociado","mismo"],["com-clave","paq-delegar-sigue"]],
  recorrer:["calcular o revisar sobre varios",["sumar","filtrar","niveles","accion","armar","subtipo"],["paq-sumar-sigue","paq-filtrar-sigue"]],
  cambiar:["crear o borrar",["crear","baja","cascada","existe","mismo"],["paq-crear-sigue","paq-baja-sigue"]]};
@@ -75,5 +80,5 @@ Object.entries(FAM).forEach(([f,[nom,K,pre]])=>patron({id:`alg-${f}`,tema:"2a",t
  gen:r=>{const d=r.de(DM.filter(x=>x.vt)),k=r.de(K),x=DE(NEC[k](d)),ops=[k].concat(r.mez(K.filter(y=>y!=k&&PK[y][0]!=PK[k][0])).slice(0,3));
   const ord=ops.sort((a,b)=>K.indexOf(a)-K.indexOf(b));
   return Object.assign(mo([x],"¿Qué algoritmo?",PK[k][0],ord.map(y=>[PK[y][0],`«${PK[y][0]}» es para cuando ${PK[y][1]}.`]),
-   {regla:`${PK[k][1][0].toUpperCase()+PK[k][1].slice(1)} → ${PK[k][0]}.`,dato:x,lado:k,fuente:"soluciones oficiales"}),{fijo:true})}}));
+   {regla:`${PK[k][1][0].toUpperCase()+PK[k][1].slice(1)} → ${PK[k][0]}.`,dato:pistaALG(k,x),lado:k,fuente:"soluciones oficiales"}),{fijo:true})}}));
 })();

@@ -10,7 +10,7 @@ R=pathlib.Path(__file__).resolve().parents[2];a=argparse.ArgumentParser();a.add_
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*_):pass
 S=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(H,directory=str(R)));threading.Thread(target=S.serve_forever,daemon=True).start();B=f"http://127.0.0.1:{S.server_port}/"
-JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;k++){const p=T.p,i=T.ins,b=document.querySelector('.pie').getBoundingClientRect().bottom+scrollY;o.alto[p.id]=Math.max(o.alto[p.id]||0,Math.round(b));
+JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;k++){{const ah=document.querySelector('[data-a=ahora]');if(ah){o.alto['ejemplo '+ULT.id]=Math.round(ah.getBoundingClientRect().bottom+scrollY);ah.click()}}const p=T.p,i=T.ins,b=document.querySelector('.pie').getBoundingClientRect().bottom+scrollY;o.alto[p.id]=Math.max(o.alto[p.id]||0,Math.round(b));
  if(!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
  if(!i.pregunta.includes(i.dato)&&!i.contexto.some(l=>l.includes(i.dato)))o.falla.push('sin dato '+p.id);
  if(modo=='nose')c('[data-a=nose]').click();else if(i.opciones)c(`[data-o="${i.lista.findIndex(x=>modo=='mal'?x.t!=i.correcta:x.t==i.correcta)}"]`).click();
@@ -25,8 +25,9 @@ with sync_playwright() as p:
     n=g.evaluate("PAT.length");print("patrones",n)
     if n and not a.muestra:
         # CLAVE (27/12): la clave marcada tiene que estar en la letra y ser una parte, no la línea entera. Antes había un respaldo que
+        # (las definiciones no: su letra es el término, que es la pista entera)
         # marcaba la última línea, así que este control no podía fallar (Luca: «teóricamente teníamos mecanismos para evitarlo»).
-        cl=g.evaluate("""()=>{const sin=new Set(),ent=new Set();PAT.filter(p=>!RETIRADAS[p.id]).forEach(p=>{for(let s=1;s<=4;s++){let i;try{i=instancia(p,s)}catch(e){continue}
+        cl=g.evaluate("""()=>{const sin=new Set(),ent=new Set();PAT.filter(p=>!RETIRADAS[p.id]&&p.tipo!='definicion').forEach(p=>{for(let s=1;s<=4;s++){let i;try{i=instancia(p,s)}catch(e){continue}
           const d=(i.dato||'').trim(),L=(i.contexto||[]).map(l=>l.replace(/^▶ /,'').trim());if(!d||!L.join(' ').includes(d))sin.add(p.id);else if(L.some(l=>l==d))ent.add(p.id)}});
           return {sin:[...sin],ent:[...ent].filter(x=>!sin.has(x))}}""")
         print("claves: no están en la letra",len(cl["sin"]),cl["sin"][:40]);print("claves: marcan la línea entera",len(cl["ent"]),cl["ent"][:40])

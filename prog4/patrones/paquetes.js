@@ -178,6 +178,12 @@ const NOVA=(g,r)=>{const ok=new Set(g.L.map(PASO)),R=[];
  g.L.forEach(l=>{if(l.f&&l.f!=":Controlador"&&!/^:Controlador/.test(l.t))R.push([`:Controlador → ${l.t}: ${[l.r,l.o+l.p].filter(Boolean).join(" ")}`,`El Controlador no ve a ${l.t}: se lo pide ${l.f}, que lo tiene.`])});
  if(!g.L.some(l=>l.f))g.L.forEach(l=>(l.m||[]).forEach(x=>R.push(x)));
  return r.mez(R.filter(([t])=>t&&!ok.has(t))).filter((x,k,A)=>A.findIndex(y=>y[0]==x[0])==k).slice(0,2)};
+/* PISTA del paquete (29/12): la frase que lo distingue de sus vecinos, no la letra entera. Sin señal, la letra entera: el control de probar.py lo marca. */
+const W="[\\wáéíóúñ]+",SPQ={sumar:/la suma/,filtrar:/sus [^.]+(?=\.)/,niveles:/por niveles/,delegar:new RegExp(`de un ${W} del? ${W}( ${W})?`),crear:new RegExp(`Los dos guardan sus ${W}`),
+ baja:/deja de existir/,subtipo:/lo calculan distinto/,encontrar:/buscad[oa]: [\wáéíóúñ]+/,accion:/No devuelve nada/,asociado:new RegExp(`tiene un solo ${W}`),mismo:/su último código \+ 1/,
+ armar:/de todos los [^.]+/,cascada:/se le pidió eliminarLinks\(\)/,existe:/si no está, no se hace nada/,singleton:/solo tiene su id/,"1b-listar":/la lista de cada uno/,"1b-ingresar":/confirma/,
+ "1b-confirmar":/Si cancela/,"2b-flechas":/queda en el DCD/,"2b-crear":/queda en el DCD/,"2b-singleton":/queda en el DCD/,"3-sumar":/de todos/,"3-alta":/crea uno y lo guarda/,"3-baja":/lo saca y lo destruye/,"3-singleton":/siempre el mismo/};
+const pistaPQ=(id,t)=>{const re=SPQ[id.replace(/^paq-|-sigue$/g,"")],m=re&&t.match(re);return m?m[0]:t};
 function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
  patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+" · ordenar los pasos",varia:"dominio, clases, variables y claves",bordes:false,
   sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
@@ -188,7 +194,7 @@ function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigu
      aparece entero al terminar, en lugar de la lista: armándose abajo de la lista no entraba en 844 px (90 de 150 casos) */
      const ya=j=>fijo(j)||T.fin||(T.puestas||{})["s"+j]>=1,M=g.L.filter((l,j)=>l.f&&ya(j));
      return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:`<ol class="ord">${P.map((t,j)=>`<li>${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${fijo(j)?esc(t):v("s"+j)}</li>`).join("")}</ol>`/* la nota del paquete dice la respuesta: va solo al terminar (22/12) */},
-    {orden:true,regla:may(q.rot)+(g.L.some(l=>l.f)?": el diagrama de arriba.":": "+P.join(" · ")),dato:g.desc,lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
+    {orden:true,regla:may(q.rot)+(g.L.some(l=>l.f)?": el diagrama de arriba.":": "+P.join(" · ")),dato:pistaPQ(id,g.desc),lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
  NOMBRE[id]=`${corto}/ordenar`}
 /* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */
 const SUB=[["Empleado","Oficinista","Repartidor","calcularSueldo","sueldo","Entrega","ep","getMonto"],["Oferta","Remunerada","NoRemunerada","calcularBeneficio","b","Capacitacion","c","getCreditos"],["Tarea","Bug","Historia","contarHoras","horas","Subtarea","st","getHoras"],["Importacion","Pequena","Contenedor","calcularTasa","tasa","Pequena","pq","getValor"],["Vehiculo","Auto","Camion","calcularPeaje","peaje","Eje","ej","getCosto"],["Socio","Comun","Premium","calcularCuota","cuota","Beneficio","bf","getDescuento"],["Envio","Simple","Express","calcularCosto","costo","Bulto","bu","getPeso"],["Curso","Presencial","Virtual","calcularHoras","horas","Modulo","mo","getDuracion"],["Mision","Fumigacion","Relevamiento","calcularLitros","litros","Parcela","pa","getHectareas"]];

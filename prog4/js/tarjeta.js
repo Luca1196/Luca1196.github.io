@@ -46,8 +46,19 @@ const regla=()=>`<p>${esc(T.ins.regla)}</p>${T.ins.fuente?`<p class="rot">${esc(
 /* Al acertar se dice si sumó a la meta (primera vez que la acertás) o si fue un repaso, que no suma (Luca, 20/12: «tengo acertadas que no suben el contador»). */
 /* concepto de un casillero: el que declara el hueco (con) o su nombre sin número; una MO, lo que decide el patrón */
 const CON=h=>h.con||String(h.nombre||h.k).replace(/\s*\d+$/,""),cuenta=(k,ok)=>{const v=T.cc[k]||(T.cc[k]=[0,0]);v[ok?0:1]++};
+/* MEJORAS DIDÁCTICAS (29/12, análisis del historial de Luca: el acierto no subía, 55 % igual en repaso que la primera vez; después de un
+   acierto, 36 % de fallas; 18 de 29 «No sé» en la primera aparición; tres errores repetidos con la misma opción, inducidos por la letra).
+   Cada una en su función. */
+/* la respuesta de una instancia, en una línea: la opción correcta o la línea armada */
+const respDe=i=>i.opciones?esc(i.correcta):i.dibujar?i.dibujar(k=>{const h=i.huecos.find(x=>x.k==k);return h&&h.t!=null?`<b>${esc(h.t)}</b>`:""}):"";
+/* 2. CONTRASTE: al fallar, el mismo patrón del otro lado de lo que decide (confundía los dos lados: com-dueño alternaba las dos opciones malas) */
+function contraste(p,i){if(!i.lado)return"";for(let k=1;k<60;k++){let j;try{j=instancia(p,(i.semilla+k*7919)%2147483647)}catch(e){continue}
+ if(j.lado&&j.lado!=i.lado&&j.dato)return`<div class="contra"><b>Del otro lado:</b> si «${esc(j.dato)}» → ${respDe(j)}</div>`}return""}
+/* 3. ERROR REPETIDO: la misma opción mala por segunda vez. Casi siempre la induce la letra: se avisa y aparece en Errores para revisar la tarjeta */
+const repetido=(p,el)=>el?E.err.filter(e=>e.id==p.id&&e.el===el).length:0;
 function terminar(bien,el,nose,h){const era=aprendida(T.p);T.fin={bien,el};if(!Object.keys(T.cc).length)cuenta(T.p.rot||T.p.id,bien);
  responder(T.p,T.ins,bien,Date.now()-T.t0,el,nose,nose?null:T.ph,T.cc);
+ if(!bien){h+=contraste(T.p,T.ins);if(!nose&&repetido(T.p,el)>=2)h+=`<div class="mt">Es la ${repetido(T.p,el)}.ª vez que elegís «${esc(el)}». Puede que la letra lo induzca: queda en Errores para revisar la tarjeta (dejá una nota si ves por qué).</div>`}
  if(bien)h+=`<div class="mt">${era?"Repaso: ya la habías aprendido, no suma a la meta.":`＋1 a la meta (${hechasHoy()}/${metaHoy()}).`}</div>`;T.aviso={c:bien?"ok":"no",h};dibujar()}
 function elegirOpcion(j){const i=T.ins,o=i.lista[j],bien=o.t==i.correcta;terminar(bien,o.t,0,bien?`<b>¡Bien!</b>${regla()}`:`<b>No va:</b> ${esc(o.por)}${regla()}`)}
 function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i.huecos.find(x=>x.k==k),falta=x=>x.partes?x.partes[T.puestas[x.k]||0]:x.t;
@@ -58,10 +69,16 @@ function ponerFicha(j){const i=T.ins,o=i.lista[j],H=faltan(),k=T.sel||H[0].k,h=i
  else{T.err++;cuenta(CON(h),0);if(!T.pe){T.pe=o.t;T.ph=h}T.aviso={c:"no",h:h.t==null?`<b>Acá no va nada.</b> ${esc(h.por)}`:`<b>No va${i.orden&&!o.por?" en este lugar":""}:</b> ${esc(o.por||"")}${h.por?" "+esc(h.por):""}`}}
  dibujar()}
 function noSe(){const i=T.ins;if(i.huecos)i.huecos.forEach(h=>{if(h.t!=null){for(let q=T.puestas[h.k]||0;q<nP(h);q++)cuenta(CON(h),0);T.puestas[h.k]=nP(h)}});terminar(false,"",1,(i.opciones?`<p><b>${esc(i.correcta)}</b></p>`:"")+regla()+(T.p.teoria||""))}
-function siguiente(){const p=elegir();if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
+/* 1. EJEMPLO RESUELTO: la primera vez que sale un patrón que varía, primero una instancia resuelta con su regla y después otra para responder
+   (18 de 29 «No sé» eran de primera aparición). Los pasos de examen no: el ejemplo sería su propia respuesta. */
+const varia=p=>{try{const a=instancia(p,11),b=instancia(p,12345);return a.contexto.join()!=b.contexto.join()||a.pregunta!=b.pregunta}catch(e){return false}};
+function ejemplo(p){const i=instancia(p,Math.floor(Math.random()*2**31));
+ $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · 🆕 ejemplo resuelto</div><div class="ctx">${i.contexto.map(l=>`<p>${esc(l)}</p>`).join("")}</div>${i.modelo||""}${i.bloque?`<div class="paq">${i.bloque}</div>`:""}<div class="preg">${esc(i.pregunta)}</div><div class="av ok"><p>${respDe(i)}</p>${i.dato?`<p>La clave: <mark>${esc(i.dato)}</mark></p>`:""}<p>${esc(i.regla||"")}</p></div><button class="pri" data-a="ahora">Ahora vos, con otro caso</button>`;
+ conectar($("#tarjeta"));cabecera();(E.ej||(E.ej={}))[p.id]=Date.now();guardar();ULT=p}
+function siguiente(){const p=elegir();if(p&&nueva(p)&&!(E.ej&&E.ej[p.id])&&p.tipo!="ejercicio"&&varia(p))ejemplo(p);else if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
 $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
- else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();
+ else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();else if(d.a=="ahora")abrir(ULT);
  else if(d.a=="todos"){E.tema="";guardar();siguiente()}else if(d.a=="marca"){const m=E.marca[T.p.id];E.marca[T.p.id]={t:Date.now(),si:m&&m.si?0:1};guardar();dibujar()}
  else if(d.a=="nota"){/* una nota por aparición (20/12): antes la nota era del patrón, se abría con la de otra instancia y la pisaba */
   const k=T.nk||(T.nk=T.p.id+"~"+Date.now()),n=E.nota[k],w=document.createElement("div"),t=document.createElement("textarea"),
