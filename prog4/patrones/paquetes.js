@@ -184,8 +184,18 @@ const W="[\\wáéíóúñ]+",SPQ={sumar:/la suma/,filtrar:/sus [^.]+(?=\.)/,nive
  armar:/de todos los [^.]+/,cascada:/se le pidió eliminarLinks\(\)/,existe:/si no está, no se hace nada/,singleton:/solo tiene su id/,"1b-listar":/la lista de cada uno/,"1b-ingresar":/confirma/,
  "1b-confirmar":/Si cancela/,"2b-flechas":/queda en el DCD/,"2b-crear":/queda en el DCD/,"2b-singleton":/queda en el DCD/,"3-sumar":/de todos/,"3-alta":/crea uno y lo guarda/,"3-baja":/lo saca y lo destruye/,"3-singleton":/siempre el mismo/};
 const pistaPQ=(id,t)=>{const re=SPQ[id.replace(/^paq-|-sigue$/g,"")],m=re&&t.match(re);return m?m[0]:t};
+/* DCD del paquete en UML: cada clase una caja con sus operaciones adentro; las flechas entre las cajas que unen. Cada elemento en su lugar,
+   como casillero hasta que se pone. Un elemento es «Clase +op(…)» o «A → B *» / «A ⇢ B». */
+function dcdPQ(P,cel,ok){const C=[],ops={},fl=[];const cl=n=>{if(!C.includes(n))C.push(n);return n};
+ P.forEach((t,j)=>{let m;if(m=t.match(/^(\S+) (→|⇢) (\S+)( \*)?$/)){cl(m[1]);cl(m[3]);fl.push({a:m[1],b:m[3],j,p:m[2]=="⇢",mu:m[4]?"*":""})}else if(m=t.match(/^(\S+) (\+.*)$/))(ops[cl(m[1])]=ops[m[1]]||[]).push(j)});
+ /* en vertical (pantalla angosta): cada clase, y abajo la flecha a la siguiente; la flecha se dibuja recién cuando se pone (antes, su casillero) */
+ const caja=n=>`<span class="mc"><b>${esc(n)}</b>${(ops[n]||[]).map(j=>`<i>${cel(j)}</i>`).join("")}</span>`,
+  lin=f=>ok(f.j)?`<div class="vfl${f.p?" pt":""}"><span></span><b>▼</b><em>${f.mu}</em></div>`:`<div class="vfl"><span class="fcel">${cel(f.j)}</span></div>`;
+ const usadas=new Set(),col=[];C.forEach((n,i)=>{col.push(caja(n));const f=fl.find(x=>x.a==n&&x.b==C[i+1]);if(f){usadas.add(f);col.push(lin(f))}});
+ const otras=fl.filter(f=>!usadas.has(f)).map(f=>`<div class="mr">${esc(f.a)} → ${esc(f.b)}: ${ok(f.j)?esc(f.p?"⇢":"→")+" "+f.mu:cel(f.j)}</div>`).join("");
+ return`<div class="modelo dcdpq">${col.join("")}${otras}</div>`}
 function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
- patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+" · ordenar los pasos",varia:"dominio, clases, variables y claves",bordes:false,
+ patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+(/^paq-2b-/.test(id)?" · elegir los elementos":" · ordenar los pasos"),varia:"dominio, clases, variables y claves",bordes:false,
   sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
   gen:r=>{const g=q.gen(r),P=g.L.map(PASO),FJ=r.mez(P.map((_,j)=>j)).slice(0,P.length>=5?2:1),fijo=j=>FJ.includes(j),/* concepto de cada paso: el paquete y qué hace el paso (find, next, remove…), para saber qué paso puntual falla (23/12) */
    H=P.map((t,j)=>[`s${j}`,`paso ${j+1}`,t,PORQUE(g.L,j),`${q.rot} · ${g.L[j].o||String(g.L[j].x||"").trim().split(/[ (]/)[0]}`]).filter((_,j)=>!fijo(j));
@@ -193,6 +203,7 @@ function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigu
    return fDib([g.op,g.desc],/^paq-2b-/.test(id)?"Elegí lo que queda en el DCD (sobran algunos; el orden da igual)":"Ordená los pasos (sobran algunos)",H,NOVA(g,r).slice(0,P.length>=5?1:2),v=>{/* Luca 22/12: «que los números se vayan poniendo y se vaya armando el diagrama». Cada paso colocado muestra su número; el diagrama
      aparece entero al terminar, en lugar de la lista: armándose abajo de la lista no entraba en 844 px (90 de 150 casos) */
      const ya=j=>fijo(j)||T.fin||(T.puestas||{})["s"+j]>=1,M=g.L.filter((l,j)=>l.f&&ya(j));
+     if(/^paq-2b-/.test(id))return dcdPQ(P,j=>fijo(j)||ya(j)||T.fin?esc(P[j].replace(/^\S+ /,"")):v("s"+j),j=>fijo(j)||ya(j)||T.fin);/* 2b: en UML (Luca, 30/12: «le falta UML a estas tarjetas») */
      return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:`<${/^paq-2b-/.test(id)?"ul":"ol"} class="ord">${P.map((t,j)=>`<li>${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${fijo(j)?esc(t):v("s"+j)}</li>`).join("")}</${/^paq-2b-/.test(id)?"ul":"ol"}>`/* la nota del paquete dice la respuesta: va solo al terminar (22/12) */},
     {orden:!/^paq-2b-/.test(id),libre:/^paq-2b-/.test(id),regla:may(q.rot)+(g.L.some(l=>l.f)?": el diagrama de arriba.":": "+P.join(" · ")),dato:pistaPQ(id,g.desc),lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
  NOMBRE[id]=`${corto}/ordenar`}

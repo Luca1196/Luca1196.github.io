@@ -106,3 +106,12 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 #tarjeta:has(.mex) .banco button{font-size:13px;padding:2px 7px;min-height:28px}#tarjeta:has(.mex) .ctx p{margin:1px 0;line-height:1.3}#tarjeta:has(.mex) .preg{margin:4px 0}
 .pgs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:3px;font:10.5px/1.2 var(--m);opacity:.9}.pg{display:inline-flex;flex-direction:column;border:1px solid currentColor;border-radius:3px;padding:0 3px}.pg i{font-style:normal;opacity:.8}.pgs b{font-weight:400}
 .contra{margin-top:.4em;font-size:.92em;border-left:3px solid #c9a227;padding-left:.5em}
+/* 30/12 (nota de Luca: «no se ve bien el act, lo tapa la punta de la flecha»): la sangría francesa de .paq div (para las líneas de texto)
+   alcanzaba a las cajas del diagrama dentro del paquete y corría el nombre a la izquierda, debajo de la flecha. */
+.paq .ctree div,.paq .uml div{text-indent:0;padding-left:0}.paq .ctree .uc .h{padding:2px 6px}.paq .uml .uc .h{padding:3px 8px}.paq .uml .uc .a{padding:2px 6px}
+.dcdpq .fdcd{display:inline-flex;flex-direction:column;align-items:center;margin:6px 2px 0;font-size:11px}.dcdpq .fdcd .ml{min-width:40px;width:100%}.dcdpq .fcel{font:10.5px var(--m)}.dcdpq .ml.pt span{border-top-style:dashed}.dcdpq .mc i{white-space:nowrap}
+.dcdpq .ml .pta{font-size:11px;line-height:0;margin-left:-3px}
+.dcdpq{display:flex;flex-direction:column;align-items:flex-start}.dcdpq .vfl{display:flex;flex-direction:column;align-items:center;margin-left:24px;min-height:30px}.dcdpq .vfl span:not(.fcel){width:0;height:18px;border-left:1.5px solid var(--fg)}.dcdpq .vfl.pt span{border-left-style:dashed}.dcdpq .vfl b{font-size:10px;line-height:1;margin-top:-3px}.dcdpq .vfl em{font:11px var(--m);font-style:normal;position:relative;left:10px;top:-12px;height:0}.dcdpq .vfl .fcel{margin:3px 0}
+.modelo .ml span[data-l]{position:relative}.modelo .ml span[data-l]::before{content:attr(data-l);position:absolute;left:50%;transform:translateX(-50%);top:-13px;font:10px var(--m);white-space:nowrap;color:var(--mut)}.modelo .mh{font-size:13px;margin:6px 3px 0}.mex .modelo .mr{margin:6px 0}.mex .modelo .mc small{font:9.5px var(--m);color:var(--mut)}
+.mex .modelo .ml{min-width:58px;flex:0 0 auto}.mex .modelo .ml em{font-size:11px}
+pre.codl{font-size:12.5px;line-height:1.75}pre.codl div{white-space:pre-wrap}
