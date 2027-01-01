@@ -115,3 +115,4 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .modelo .ml span[data-l]{position:relative}.modelo .ml span[data-l]::before{content:attr(data-l);position:absolute;left:50%;transform:translateX(-50%);top:-13px;font:10px var(--m);white-space:nowrap;color:var(--mut)}.modelo .mh{font-size:13px;margin:6px 3px 0}.mex .modelo .mr{margin:6px 0}.mex .modelo .mc small{font:9.5px var(--m);color:var(--mut)}
 .mex .modelo .ml{min-width:58px;flex:0 0 auto}.mex .modelo .ml em{font-size:11px}
 pre.codl{font-size:12.5px;line-height:1.75}pre.codl div{white-space:pre-wrap}
+.dsub{margin-top:8px;border-top:1px dashed var(--li);padding-top:6px}.dsubh{font:600 12px var(--m);margin-bottom:2px}

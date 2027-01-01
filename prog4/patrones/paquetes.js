@@ -194,6 +194,12 @@ function dcdPQ(P,cel,ok){const C=[],ops={},fl=[];const cl=n=>{if(!C.includes(n))
  const usadas=new Set(),col=[];C.forEach((n,i)=>{col.push(caja(n));const f=fl.find(x=>x.a==n&&x.b==C[i+1]);if(f){usadas.add(f);col.push(lin(f))}});
  const otras=fl.filter(f=>!usadas.has(f)).map(f=>`<div class="mr">${esc(f.a)} → ${esc(f.b)}: ${ok(f.j)?esc(f.p?"⇢":"→")+" "+f.mu:cel(f.j)}</div>`).join("");
  return`<div class="modelo dcdpq">${col.join("")}${otras}</div>`}
+/* Lista de pasos con la forma de la respuesta de examen (Luca, 01/01: «no se parece estructuralmente a una respuesta de examen»): el
+   diagrama principal, y aparte un diagrama por subclase con su encabezado («op() en :Sub»), como en P26 y Feb26. Los pasos «en :Sub · …»
+   van en el bloque de su subclase, sin el prefijo. */
+function listaPQ(P,g,li){const sub=j=>(P[j].match(/^en (:\S+) · /)||[])[1],S=[...new Set(P.map((_,j)=>sub(j)).filter(Boolean))],op=g.op.split("(")[0]+"()";
+ const ol=J=>`<ol class="ord">${J.map(j=>`<li>${li(j)}</li>`).join("")}</ol>`;
+ return ol(P.map((_,j)=>j).filter(j=>!sub(j)))+S.map(x=>`<div class="dsub"><div class="dsubh">${esc(op)} en ${esc(x)}</div>${ol(P.map((_,j)=>j).filter(j=>sub(j)==x))}</div>`).join("")}
 function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigue`;
  patron({id,tema,tipo:"paquete",ex:q.ex,usa:q.usa,rot:q.rot+(/^paq-2b-/.test(id)?" · elegir los elementos":" · ordenar los pasos"),varia:"dominio, clases, variables y claves",bordes:false,
   sale:"Soluciones oficiales de las 7 pruebas",decide:"qué pasos van, cuáles no y en qué orden",trampas:"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",resp:"Los pasos del paquete en orden",
@@ -204,7 +210,7 @@ function formas(k,q,tema,corto){const id=`paq-${tema=="2a"?"":tema+"-"}${k}-sigu
      aparece entero al terminar, en lugar de la lista: armándose abajo de la lista no entraba en 844 px (90 de 150 casos) */
      const ya=j=>fijo(j)||T.fin||(T.puestas||{})["s"+j]>=1,M=g.L.filter((l,j)=>l.f&&ya(j));
      if(/^paq-2b-/.test(id))return dcdPQ(P,j=>fijo(j)||ya(j)||T.fin?esc(P[j].replace(/^\S+ /,"")):v("s"+j),j=>fijo(j)||ya(j)||T.fin);/* 2b: en UML (Luca, 30/12: «le falta UML a estas tarjetas») */
-     return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:`<${/^paq-2b-/.test(id)?"ul":"ol"} class="ord">${P.map((t,j)=>`<li>${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${fijo(j)?esc(t):v("s"+j)}</li>`).join("")}</${/^paq-2b-/.test(id)?"ul":"ol"}>`/* la nota del paquete dice la respuesta: va solo al terminar (22/12) */},
+     return T.fin&&M.length==g.L.length?`<div class="paqd">${dCom(M)}</div>${g.nota?`<div class="nt">nota: ${esc(g.nota)}</div>`:""}`:listaPQ(P,g,j=>`${ya(j)&&g.L[j].n?`<b class="nu">${esc(g.L[j].n)}</b> `:""}${fijo(j)?esc(P[j].replace(/^en :\S+ · /,"")):v("s"+j)}`)/* la nota del paquete dice la respuesta: va solo al terminar (22/12) */},
     {orden:!/^paq-2b-/.test(id),libre:/^paq-2b-/.test(id),regla:may(q.rot)+(g.L.some(l=>l.f)?": el diagrama de arriba.":": "+P.join(" · ")),dato:pistaPQ(id,g.desc),lado:q.rot,fuente:"Paquete "+q.rot,codigo:!!g.code})}});
  NOMBRE[id]=`${corto}/ordenar`}
 /* jerarquías para «un diagrama por subclase»: [abstracta, sub simple, sub que recorre, operación, resultado, colección, var, getter] */
