@@ -46,6 +46,7 @@ const ARBOL={
  ["¿Quién tiene lo que necesito?",[
   ["El Controlador, y llega la clave","buscar por clave: find","*","com-clave"],
   ["Otro objeto que lo guarda","buscar y delegar: se lo pido a ese, que busca por dentro","p5 d5 f6 p6 j6","com-dueño"],
+  ["¿Quién le manda a quién?","quien tiene la referencia → quien tiene lo que se pide","*","com-quien"],
   ["El único objeto asociado","dato de un asociado: sin * ni find, «association»","f5 d5 f6 p6","paq-asociado-sigue"],
   ["El mismo objeto","mensaje a sí mismo","d5 j6","paq-mismo-sigue"],
   ["Solo el Controlador, y no tengo flecha","pedir al singleton: cont := getInstance() «global»","f5 j5 f6","com-id"],
@@ -128,7 +129,7 @@ const ARBOL={
 /* Nombre corto de cada tarjeta en el árbol de progreso (dos renglones de 13 letras como mucho; «/» corta el renglón) */
 const NOMBRE=Object.fromEntries(`com-clave:find/o next|com-dueño:pedir/al dueño|com-cual:preguntar/a cada uno|com-todos:uno, todos/o algunos|com-nivel:sumar por/niveles|com-subtipo:subtipo/o condición|com-id:pedir/el id|com-lados:vincular/dos lados|com-baja:dar/de baja|com-orden:qué va/primero
 not-hijo:hermano/o hijo|not-ast:el * del/recorrido|not-puntos:nombre:/Clase|not-colec:mensaje a/colección|not-var:guardar/el resultado|not-vis:estereotipo|not-par:parámetros|not-cond:[condición]|not-next:el next/aparte|not-col:la colección/qué entiende
-msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|not-yo:create/¿me paso?|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
+com-quien:¿quién a/quién?|msj-find:armar/find|msj-pedir:armar/un pedido|msj-next:armar/next|msj-cada:armar a/cada uno|msj-create:armar/create|not-yo:create/¿me paso?|msj-add:armar/add|msj-inst:armar/getInstance|msj-baja:armar/la baja|ver-error:encontrar/el error|ver-quien:quién/manda|def-2a:términos
 dom-tipos:subclase o/enumerado|dom-dato:clase o/atributo|dom-par:dato/del par|dom-repite:par que/se repite|dom-orden:{ordered}|dom-roles:dos/motivos|dom-comp:compuesto|dom-restr:tipo de/restricción|dom-unic:unicidad|dom-abs:abstracta|dom-mult:multipli-/cidades|dom-clase:dibujar/la clase|dom-jer:dibujar/la jerarquía|dom-asoc:dibujar/asociación|def-1a:términos
 dss-msj:mensaje o/retorno|dss-frag:loop, alt/u opt|dss-dentro:dentro/del loop|dss-mem:qué/recuerda|dss-param:parámetros|dss-ret:qué/devuelve|dss-dther:DataType con/herencia|dss-linea:armar/el mensaje|dss-cierre:armar/el cierre|dss-dt:armar el/DataType|def-1b:términos
 dcd-flecha:qué/flecha|dcd-solo:¿va al/DCD?|dcd-tipo:qué/devuelve|dom-ciclo:los dos/caminos|alg-buscar:algoritmo/conseguir|alg-recorrer:algoritmo/sobre varios|alg-cambiar:algoritmo/crear, borrar|dcd-donde:dónde va la/operación|dcd-abs:operación/abstracta|dcd-asocclase:clase de/asociación|dcd-doble:flecha/doble|dcd-sing:«singleton»|dcd-dib:dibujar/la flecha|dcd-op:declarar la/operación|dcd-jer:dibujar/la jerarquía|def-2b:términos
