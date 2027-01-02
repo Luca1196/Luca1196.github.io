@@ -2,7 +2,7 @@
    para irlos asentando en la memoria»). Las cajas son HTML (así los huecos siguen siendo botones); las líneas, flechas y triángulos
    los dibuja conectar() en un SVG encima, después de que la tarjeta está en pantalla. Las multiplicidades se ubican pegadas a la caja.
    Tipos de línea: aso (sin flecha) · nav (flecha abierta) · doble · dep (punteada con flecha: «local», «parameter») · gen (herencia,
-   triángulo hueco) · ac (clase de asociación, punteada a la mitad de otra línea) · q (todavía no se eligió). */
+   triángulo hueco) · ac (clase de asociación, punteada a la mitad de otra línea) · q (todavía no se eligió) · comp y agr (rombo lleno o hueco, del lado de a). */
 const VIS=s=>String(s).replace(/^([+\-#~])\s*/,'<b class="vis">$1</b> ');
 const dClase=(n,{st,at,op,abs}={})=>`<div class="uc"><div class="h">${st?`<i>${st}</i>`:""}<span${abs?' class="abs"':""}>${n}</span></div>${at||op?`<div class="a">${(at||[]).map(x=>`<div>${VIS(x)}</div>`).join("")}</div>`:""}${op?`<div class="a">${op.map(x=>`<div>${VIS(x)}</div>`).join("")}</div>`:""}</div>`;
 /* F = filas de cajas [[id, html], …]; L = líneas {a, b, t, ma, mb, m}. ma, mb y m son HTML (pueden ser huecos). */
@@ -52,12 +52,12 @@ function conectar(raiz){(raiz||document).querySelectorAll(".uml").forEach(U=>{co
   if(l.t=="gen"){p=[a.x+a.w/2,a.y];q=[b.x+b.w/2,b.y+b.h];const y=(b.y+b.h+14+a.y)/2;s+=`<path d="M${p}L${p[0]},${y}L${q[0]},${y}L${q[0]},${q[1]+14}"/>`;if(!ya.has(l.b)){ya.add(l.b);s+=`<path class="tri" d="M${q}L${q[0]-9},${q[1]+14}L${q[0]+9},${q[1]+14}Z"/>`}seg[i]=[p,q];return}
   if(a.x+a.w<=b.x+2||b.x+b.w<=a.x+2){const iz=a.x<b.x,[ya_,yb]=mid(a.y,a.y+a.h,b.y,b.y+b.h);p=[iz?a.x+a.w:a.x,ya_];q=[iz?b.x:b.x+b.w,yb]}
   else{const ar=a.y<b.y,[xa,xb]=mid(a.x,a.x+a.w,b.x,b.x+b.w);p=[xa,ar?a.y+a.h:a.y];q=[xb,ar?b.y:b.y+b.h]}
-  seg[i]=[p,q];s+=linea(p,q,l.t=="dep"?"6 4":l.t=="q"?"2 5":"",l.t=="q"?"q":"");if(/nav|dep|doble/.test(l.t))s+=punta(q,p);if(l.t=="msg"){const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,hor=Math.abs(ux)>=Math.abs(uy),nx=hor?0:(q[0]-p[0]<-4?-1:1),ny=hor?-1:0,c=[(p[0]+q[0])/2+nx*7,(p[1]+q[1])/2+ny*7],a=[c[0]-ux*11,c[1]-uy*11],b=[c[0]+ux*11,c[1]+uy*11];s+=`<path d="M${a}L${b}"/>`+punta(b,a)}if(l.t=="doble")s+=punta(p,q)});
+  seg[i]=[p,q];s+=linea(p,q,l.t=="dep"?"6 4":l.t=="q"?"2 5":"",l.t=="q"?"q":"");if(/nav|dep|doble/.test(l.t))s+=punta(q,p);if(l.t=="msg"){const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,hor=Math.abs(ux)>=Math.abs(uy),nx=hor?0:(q[0]-p[0]<-4?-1:1),ny=hor?-1:0,c=[(p[0]+q[0])/2+nx*7,(p[1]+q[1])/2+ny*7],a=[c[0]-ux*11,c[1]-uy*11],b=[c[0]+ux*11,c[1]+uy*11];s+=`<path d="M${a}L${b}"/>`+punta(b,a)}if(l.t=="doble")s+=punta(p,q);if(l.t=="comp"||l.t=="agr"){const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,x=(q[0]-p[0])/d,y=(q[1]-p[1])/d;s+=`<path style="fill:var(--${l.t=="comp"?"fg":"card"})" d="M${p}l${8*x-5*y},${8*y+5*x}l${8*x+5*y},${8*y-5*x}l${-8*x+5*y},${-8*y-5*x}Z"/>`}});
  L.forEach((l,i)=>{if(l.t!="ac"||!seg[l.b])return;const[p,q]=seg[l.b],m=[(p[0]+q[0])/2,(p[1]+q[1])/2],x=bx(l.a);s+=linea(m,[x.x+x.w/2,x.y],"6 4");seg[i]=[m,[x.x+x.w/2,x.y]]});
  S.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`);S.setAttribute("width",R.width);S.setAttribute("height",R.height);S.innerHTML=s;
  /* multiplicidades: pegadas a su caja. La de a, arriba de la línea (o a la derecha); la de b, abajo (o a la izquierda): así no se pisan aunque la línea sea corta */
  U.querySelectorAll(".mu").forEach(e=>{const g=seg[+e.dataset.i];if(!g)return;let[p,q]=g;if(e.dataset.e=="mb")[p,q]=[q,p];const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/d,uy=(q[1]-p[1])/d,w=e.offsetWidth,h=e.offsetHeight,hor=Math.abs(ux)>=Math.abs(uy);let x,y;
   if(e.dataset.e=="m"){const c=[(p[0]+q[0])/2,(p[1]+q[1])/2],k=U.classList.contains("com")?12:0,kv=k?22:0;[x,y]=hor?[c[0]-w/2,c[1]-h-3-k]:q[0]-p[0]<-4?[c[0]-6-kv-w,c[1]-h/2]:[c[0]+6+kv,c[1]-h/2]}
-  else{const A=[p[0]+ux*5,p[1]+uy*5];const o=e.dataset.e=="ma";[x,y]=hor?[ux>0?A[0]:A[0]-w,o?A[1]-h-2:A[1]+3]:[o?A[0]+5:A[0]-w-5,uy>0?A[1]:A[1]-h]}
+  else{const rb=/comp|agr/.test(JSON.parse(U.dataset.l)[+e.dataset.i].t)&&e.dataset.e=="ma"?19:5,A=[p[0]+ux*rb,p[1]+uy*rb];const o=e.dataset.e=="ma";[x,y]=hor?[ux>0?A[0]:A[0]-w,o?A[1]-h-2:A[1]+3]:[o?A[0]+5:A[0]-w-5,uy>0?A[1]:A[1]-h]}
   if(e.dataset.e=="m")e.style.textAlign=hor?"center":q[0]-p[0]<-4?"right":"left";e.style.left=Math.round(x)+"px";e.style.top=Math.round(y)+"px";e.style.visibility="visible"})})}
 addEventListener("resize",()=>conectar());

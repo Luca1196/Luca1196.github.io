@@ -48,9 +48,12 @@ function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d
     un ejercicio empezado sigue antes que uno nuevo */
  const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio"&&!PID[id].serie).length,NE=NU.filter(p=>p.tipo=="ejercicio"&&!(p.serie&&E.n<(E.ejp||0))),/* ejp: salió de un ejercicio de comunicación; no se empieza otro enseguida */
   emp=NE.find(p=>{const b=p.id.replace(/-(t\d+-\d+|\d+)$/,"");return PAT.some(q=>q!==p&&est(q)&&q.id.startsWith(b))}),
-  /* un ejercicio de comunicación completo por día: con 14 enteros y ~20 días, mezclado con las demás nuevas no salía en 80 respuestas */
-  ser=PAT.some(p=>p.serie&&est(p)&&hoy(new Date(est(p).t))==hoy())?null:NE.find(p=>p.serie&&PAT.some(q=>q.e===p.e&&est(q)))||NE.find(p=>p.serie), /* el empezado, antes que otro */
-  nu=ser&&faltaMeta()?ser:NE.length&&exH*4<apH.length+1?(emp||NE[0]):NU.find(p=>p.tipo!="ejercicio")||NE[0];
+  /* por día, un ejercicio completo de comunicación y una parte del ejercicio 1 (modelo o DSS): mezclados con las demás nuevas no salían en 80 respuestas.
+     El empezado va antes que otro */
+  hoyS=new Set(PAT.filter(p=>p.serie&&est(p)&&hoy(new Date(est(p).t))==hoy()).map(p=>p.tema=="2a")),NS=NE.filter(p=>p.serie&&!hoyS.has(p.tema=="2a")),
+  emz=p=>PAT.some(q=>q.e===p.e&&est(q)),NX=NE.filter(p=>!p.serie||emz(p)), /* hechos los del día, no arranca otro entero */
+  ser=NS.find(emz)||NS.sort((a,b)=>PAT.indexOf(a)-PAT.indexOf(b))[0], /* en el orden de la prueba: el modelo antes que el DSS */
+  nu=ser&&faltaMeta()?ser:NX.length&&exH*4<apH.length+1?(emp||NX[0]):NU.find(p=>p.tipo!="ejercicio")||NX[0];
  /* INSISTIR EN LO FLOJO (23-24/12): cada 5 respuestas sale una tarjeta ya vista que practica uno de los 3 conceptos más flojos
     (casillero o paso que falla en varias tarjetas, ver errores.js). Gana la de turno más cercano: así se refuerza el concepto, no la tarjeta */
  if(E.n%5==4&&typeof conceptos=="function"){const C=conceptos().slice(0,3),ids=new Set(C.flatMap(z=>[...z.ids])),f=L.filter(p=>ids.has(p.id)&&est(p)&&!nueva(p)).sort(ord)[0];if(f)return f}

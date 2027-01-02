@@ -44,38 +44,6 @@ dom-jer,1a,dibujo,Completá la jerarquía,el dato es de todos o de un tipo,"la r
 dom-asoc,1a,dibujo,Completá la asociación,el par es único o se repite,"la realidad, las clases y los datos",,"El dato del par, en la clase de asociación; lo de cada vez, en otra",el dato en una de las clases; 1 de un lado,P26 1a · P25 1a,dom-par;dom-mult,6
 dom-ciclo,1a,camino,¿Qué dos caminos tienen que llegar a lo mismo?,qué camino es directo y cuál pasa por la tercera clase,"la realidad, las clases y los datos",sí,El directo y el que pasa por la otra clase llegan a lo mismo,las dos mitades de un mismo camino; el mismo camino de ida y vuelta,P25 1a · Jul26 1a · Feb26 1a,dom-restr,6
 def-1a,1a,definicion,¿Cómo se llama?,concepto o definición,el término y el sentido,,Cada término con su definición,los términos vecinos,Uso en las 7 soluciones oficiales,,7
-p25-1a-1,1a,ejercicio,¿Cómo se modelan las favoritas?,,,,"Otra asociación, «Favorita»",Un atributo en Mascota; La misma que la consulta,P25 · 1a,dom-roles,1
-p25-1a-2,1a,ejercicio,¿Cómo se modelan los tipos?,,,,Tres subclases de Mascota,Un enumerado en Mascota; Tres clases separadas,P25 · 1a,dom-tipos,1
-p25-1a-3,1a,ejercicio,¿Cómo se modela el tamaño?,,,,Un enumerado Tam,Tres subclases de Gato; Una clase Tamaño,P25 · 1a,dom-tipos,1
-p25-1a-4,1a,ejercicio,¿Dónde van fecha y dosis?,,,,"En otra clase, Aplicacion",En la clase de asociación; En la clase Vacuna,P25 · 1a,dom-repite,1
-p25-1a-5,1a,ejercicio,¿Qué restricción se escribe?,,,,Integridad circular,Unicidad de atributos; Ninguna: está dibujada,P25 · 1a,dom-restr;dom-ciclo,1
-feb25-1a-1,1a,ejercicio,¿Qué restricción se escribe?,,,,Única en su proyecto,Única en el sistema; Una regla de negocio,Feb25 · 1a,dom-unic,1
-feb25-1a-2,1a,ejercicio,¿Con quién se asocia Historia?,,,,"Con Tarea, la base",Con Bug y Funcionalidad; Con Historia solamente,Feb25 · 1a,dom-comp,1
-feb25-1a-3,1a,ejercicio,¿Dónde va el tiempo?,,,,En una de asociación,En la clase Tarea; En la clase Usuario,Feb25 · 1a,dom-par,1
-feb25-1a-4,1a,ejercicio,¿Cuántas asociaciones van?,,,,"Dos, con sus nombres","Una sola, sin nombre; Ninguna: dos atributos",Feb25 · 1a,dom-roles,1
-feb25-1a-5,1a,ejercicio,¿Qué va del lado de Usuario?,,,,0..10,1..10; * y una regla,Feb25 · 1a,dom-mult,1
-jul25-1a-1,1a,ejercicio,¿Qué es el país?,,,,"Una clase, Pais",Un atributo de Agencia; Un enumerado,Jul25 · 1a,dom-dato,1
-jul25-1a-2,1a,ejercicio,¿Dónde van esos datos?,,,,"En Contrato, de asociación",En la clase PaqueteTuristico; En la clase Cliente,Jul25 · 1a,dom-par,1
-jul25-1a-3,1a,ejercicio,¿Cómo se modela?,,,,Un enumerado ETipo,Dos subclases de Paquete; Dos asociaciones,Jul25 · 1a,dom-tipos,1
-jul25-1a-4,1a,ejercicio,¿Se escribe como restricción?,,,,Sí: el dibujo no lo dice,No: ya lo dice el enumerado; No: ya lo dice la multiplicidad,Jul25 · 1a,dom-restr,1
-jul25-1a-5,1a,ejercicio,¿Qué va del lado de Destino?,,,,1..*,*; 1,Jul25 · 1a,dom-mult,1
-dic25-1a-1,1a,ejercicio,¿Qué es el proveedor?,,,,"Una clase, Proveedor",Un atributo de Agente; Un enumerado,Dic25 · 1a,dom-dato,1
-dic25-1a-2,1a,ejercicio,¿Dónde van los datos de la sesión?,,,,"En otra clase, SesionDeUso",En la clase de asociación; En la clase Agente,Dic25 · 1a,dom-repite,1
-dic25-1a-3,1a,ejercicio,¿Cómo se escribe?,,,,Una sola sesión activa por pareja,Una sola sesión por pareja; Una sola sesión por agente,Dic25 · 1a,dom-restr,1
-dic25-1a-4,1a,ejercicio,¿Qué va del lado de Evaluacion?,,,,0..1,1; *,Dic25 · 1a,dom-mult,1
-feb26-1a-1,1a,ejercicio,¿Qué se agrega?,,,,{ordered} en el extremo Paso,Un atributo orden en Proceso; Nada: ya está el 1..*,Feb26 · 1a,dom-orden,1
-feb26-1a-2,1a,ejercicio,¿Cómo se modela?,,,,Un enumerado TipoAccion,Tres subclases de TareaManual; Una clase Accion,Feb26 · 1a,dom-tipos,1
-feb26-1a-3,1a,ejercicio,¿Qué es la asignación?,,,,"De asociación, con Paso",Un atributo de Paso; Un atributo de Usuario,Feb26 · 1a,dom-par,1
-feb26-1a-4,1a,ejercicio,¿Se escribe como restricción?,,,,Sí: el dibujo no lo dice,No: ya está el atributo rol; No: ya está la asociación,Feb26 · 1a,dom-restr,1
-p26-1a-1,1a,ejercicio,¿Dónde van esos datos?,,,,En una de asociación,En la clase Estacion; En la clase Ruta,P26 · 1a,dom-par,1
-p26-1a-2,1a,ejercicio,¿Qué se agrega?,,,,{ordered} en ese extremo,Un atributo en Estacion; Nada: alcanza con el *,P26 · 1a,dom-orden,1
-p26-1a-3,1a,ejercicio,¿Dónde va la fecha de la revisión?,,,,"En otra clase, Revision",En la clase de asociación; En la clase Tren,P26 · 1a,dom-repite,1
-p26-1a-4,1a,ejercicio,¿Qué restricción es?,,,,Integridad circular,Unicidad de atributos; Ninguna: está dibujada,P26 · 1a,dom-restr;dom-ciclo,1
-jul26-1a-1,1a,ejercicio,¿Dónde va la cantidad máxima?,,,,En una clase de asociación,En la clase Equipamento; En la clase Espacio,Jul26 · 1a,dom-par,1
-jul26-1a-2,1a,ejercicio,¿Qué es Reserva?,,,,Una clase común y corriente,Una clase de asociación; Un atributo de Cliente,Jul26 · 1a,dom-repite,1
-jul26-1a-3,1a,ejercicio,¿Qué restricción se escribe?,,,,Único en su centro,Único en el sistema; Ninguna: está dibujado,Jul26 · 1a,dom-unic,1
-jul26-1a-4,1a,ejercicio,¿Qué restricción es?,,,,Integridad circular,Unicidad de atributos; Regla de negocio,Jul26 · 1a,dom-restr;dom-ciclo,1
-jul26-1a-5,1a,ejercicio,¿Qué se hace con el precio total?,,,,Atributo y regla,Solo el atributo; Nada: se calcula,Jul26 · 1a,dom-restr,1
 dss-msj,1b,camino,¿Qué es en el DSS?,lo hace el actor o el Sistema,"el caso de uso, el actor y los datos",sí,Lo que da o pide el actor es mensaje. Lo que muestra el Sistema es retorno,hacer un mensaje de lo que el Sistema muestra,Las 7 soluciones de 1b,,7
 dss-frag,1b,camino,¿Qué fragmento va?,"se repite, son caminos distintos, o puede no pasar","el caso de uso, el actor y los datos",sí,"Se repite, loop. Dos caminos, alt. Puede no pasar, opt",alt en algo que se repite (error de Luca); opt en algo que puede repetirse,Las 7 soluciones de 1b,dss-msj,7
 dss-dentro,1b,camino,¿Qué va adentro del loop?,qué se vuelve a hacer en cada vuelta,"el caso de uso, el actor y los datos",sí,"Adentro, solo lo que se vuelve a hacer",meter el ingreso inicial o la confirmación (error de Luca),Jul26 1b · P26 1b,dss-frag,7
@@ -87,23 +55,6 @@ dss-linea,1b,dibujo,Completá el mensaje,muestra algo o no; se recuerda o no,"el
 dss-cierre,1b,dibujo,Completá el cierre,cancelar tiene su mensaje o no,"el caso de uso, el actor y los datos",,Confirma o cancela: alt. Solo confirma: opt,confirmar con datos que ya recuerda; alt cuando no hay otro mensaje,Jul26 1b · Jul25 1b,dss-frag;dss-mem,7
 dss-dt,1b,dibujo,¿Qué lleva DTMascota?,qué datos dice la letra que muestra,"el caso de uso, el actor y los datos",,Solo los datos que la letra dice que muestra,agregar datos que la letra no muestra; meter objetos,Las 7 soluciones de 1b,dss-ret,6
 def-1b,1b,definicion,¿Cómo se llama?,concepto o definición,el término y el sentido,,Cada término con su definición,los términos vecinos,Uso en las 7 soluciones oficiales,,7
-p25-1b-1,1b,ejercicio,Completá el mensaje,,,,DatosDueño(cedula: String): Set(DTMascota),DTMascota; chip: Int,P25 · 1b,dss-linea;paq-1b-listar-sigue,1
-p25-1b-2,1b,ejercicio,Completá el mensaje,,,,"SeleccionarTurno(turno: DTTurno, motivo: String): DTConsulta",Set(DTConsulta); libera la memoria,P25 · 1b,dss-linea,1
-p25-1bf-1,1b,ejercicio,¿Qué fragmento va?,,,,loop,opt; alt,P25 · 1b,dss-frag;paq-1b-ingresar-sigue,1
-feb25-1b-1,1b,ejercicio,Completá el mensaje,,,,listarProyectosUsuario(email: String): Set(String),Set(Proyecto); libera la memoria,Feb25 · 1b,dss-linea;paq-1b-listar-sigue,1
-feb25-1b-2,1b,ejercicio,Completá el mensaje,,,,"crearHistoria(descripcion: String, estimado: Int)",idProy: String; h: Historia,Feb25 · 1b,dss-linea,1
-feb25-1bf-1,1b,ejercicio,¿Qué fragmento va?,,,,alt,opt; loop,Feb25 · 1b,dss-frag;paq-1b-confirmar-sigue,1
-jul25-1b-1,1b,ejercicio,Completá el mensaje,,,,contratarPaquete(nomAgencia: String): Set(DTPaquete),DTPaquete; nomPaquete: String,Jul25 · 1b,dss-linea;paq-1b-listar-sigue,1
-jul25-1b-2,1b,ejercicio,Completá el mensaje,,,,"seleccionarActividad(nomActividad: String, cant: Int): int",Set(DTActividad); nomPaquete: String,Jul25 · 1b,dss-linea,1
-jul25-1bf-2,1b,ejercicio,¿Qué fragmento va?,,,,opt,loop; alt,Jul25 · 1b,dss-frag;paq-1b-confirmar-sigue,1
-dic25-1b-1,1b,ejercicio,Completá el mensaje,,,,"registrarSesion(inicio: DTFecha, desc: String)",nomAgent: String; s: SesionDeUso,Dic25 · 1b,dss-linea,1
-dic25-1b-2,1b,ejercicio,Completá el mensaje,,,,"evaluar(calif, volveria, comen)",fechaFin; lo recuerda,Dic25 · 1b,dss-linea,1
-feb26-1b-1,1b,ejercicio,Completá el mensaje,,,,iniciarExpediente(codProceso: String),email: String; DTProceso,Feb26 · 1b,dss-linea,1
-feb26-1b-2,1b,ejercicio,Completá el mensaje,,,,asignacionUsuario(email: String): DTAsignacion,Set(DTUsuario); codProceso: String,Feb26 · 1b,dss-linea,1
-p26-1b-1,1b,ejercicio,Completá el mensaje,,,,IngresarRuta(cod: String): Set(DTTren),Set(Tren); mat: String,P26 · 1b,dss-linea;paq-1b-listar-sigue,1
-p26-1b-2,1b,ejercicio,Completá el mensaje,,,,"IngresarDatos(ci: Int, fechaS: Date): DTResumenViaje",mat: String; Set(DTConductor),P26 · 1b,dss-linea,1
-jul26-1b-1,1b,ejercicio,Completá el mensaje,,,,SeleccionarCentro(codigo: string): Set(DTEspacio),Set(DTCentro); fecha: DTFecha,Jul26 · 1b,dss-linea;paq-1b-listar-sigue,1
-jul26-1b-2,1b,ejercicio,Completá el mensaje,,,,"AñadirEquipamento(codigo: string, cant: int): float",numero: int; Set(DTEquipamento),Jul26 · 1b,dss-linea,1
 dcd-flecha,2b,camino,¿Qué flecha agrega al DCD?,"cómo lo conoce: colección, uno solo, o de paso",las clases y los mensajes,sí,"association, llena. local o parameter, punteada",asociación en uno «local» (error de Luca),Las 7 soluciones de 2b,not-vis,7
 dcd-donde,2b,camino,¿Dónde se declara la operación?,es propia o genérica de la colección,las clases y los mensajes,sí,En la que recibe. Las genéricas no se declaran,ponerla en quien la manda; declarar find o next,Las 7 soluciones de 2b,,7
 dcd-abs,2b,camino,¿Dónde va calcularSueldo()?,"cambia en cada subtipo, es igual en todos, o es de uno solo",las clases y los mensajes,sí,Cambia: abstracta arriba y en cada hija. Igual: solo arriba,ponerla solo en la base,P26 calcularBeneficio · Jul25 calcularTasa,dcd-donde,5
@@ -378,3 +329,80 @@ feb25-2a-genpaq-m-21,2a,ejercicio,Mensaje 9,,,,9: :Controlador → :Paquete * : 
 feb25-2a-genpaq-m-22,2a,ejercicio,Mensaje 1,,,,1*: pq → :PaqueteProducto * : [foreach] pp := next() «association»,quién manda; el número del nivel de arriba; el «:» y el «*»; la variable,Feb25 · genPaq · 1,com-clave;not-hijo,1
 feb25-2a-genpaq-m-23,2a,ejercicio,Mensaje 2,,,,2*: pq → pp:PaqueteProducto : volT := obtenerVolumenTotal() «local»,quién manda; el número del nivel de arriba; el «:» y el «*»; la variable,Feb25 · genPaq · 2,com-clave;not-hijo,1
 feb25-2a-genpaq-m-24,2a,ejercicio,Mensaje 2.1,,,,2.1*: pp → :Producto : v := getVolumen() «association»,quién manda; el número del nivel de arriba; el «:» y el «*»; la variable,Feb25 · genPaq · 2.1,com-clave;not-hijo,1
+p26-dom-1,1a,ejercicio,Empleados: ¿Va una clase Empresa?,,,,Empleados,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-2,1a,ejercicio,Ciudades: ¿Qué atributos lleva Ciudad?,,,,Ciudades,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-3,1a,ejercicio,Trenes: ¿Qué atributos lleva Tren?,,,,Trenes,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-4,1a,ejercicio,Rutas y estaciones: ¿Qué atributos lleva Ruta?,,,,Rutas y estaciones,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-5,1a,ejercicio,Revisiones: ¿Dónde va la fecha de la revisión?,,,,Revisiones,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-6,1a,ejercicio,Viajes: ¿Cómo se representa el viaje?,,,,Viajes,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dom-7,1a,ejercicio,Restricciones: ¿Qué datos son únicos en el sistema?,,,,Restricciones,las de cada idea,P26 · modelo de dominio,dom-tipos,1
+p26-dss-1,1b,ejercicio,Ingresar la ruta: ¿Qué dos líneas de vida van?,,,,Ingresar la ruta,las de cada idea,P26 · DSS,dss-msj,1
+p26-dss-2,1b,ejercicio,Seleccionar el tren: ¿Qué parámetros lleva seleccionarTren?,,,,Seleccionar el tren,las de cada idea,P26 · DSS,dss-msj,1
+p26-dss-3,1b,ejercicio,Conductor y fecha: ¿Qué parámetros lleva ingresarDatos?,,,,Conductor y fecha,las de cada idea,P26 · DSS,dss-msj,1
+p26-dss-4,1b,ejercicio,Confirmar y repetir: ¿En qué fragmento va?,,,,Confirmar y repetir,las de cada idea,P26 · DSS,dss-msj,1
+feb26-dom-1,1a,ejercicio,Procesos: ¿Qué atributos lleva Proceso?,,,,Procesos,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dom-2,1a,ejercicio,Pasos: ¿Cómo se escribe ese atributo?,,,,Pasos,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dom-3,1a,ejercicio,Usuarios y certificados: ¿Qué atributos lleva Usuario?,,,,Usuarios y certificados,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dom-4,1a,ejercicio,Expedientes: ¿Qué atributos lleva Expediente?,,,,Expedientes,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dom-5,1a,ejercicio,Asignaciones: ¿Dónde va quién es el responsable?,,,,Asignaciones,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dom-6,1a,ejercicio,Restricciones: ¿Qué datos son únicos en el sistema?,,,,Restricciones,las de cada idea,Feb26 · modelo de dominio,dom-tipos,1
+feb26-dss-1,1b,ejercicio,Iniciar: ¿Qué dos líneas de vida van?,,,,Iniciar,las de cada idea,Feb26 · DSS,dss-msj,1
+feb26-dss-2,1b,ejercicio,Mostrar cada paso: ¿En qué fragmento va?,,,,Mostrar cada paso,las de cada idea,Feb26 · DSS,dss-msj,1
+feb26-dss-3,1b,ejercicio,Asignar el usuario: ¿Qué parámetros lleva asignarUsuario?,,,,Asignar el usuario,las de cada idea,Feb26 · DSS,dss-msj,1
+feb26-dss-4,1b,ejercicio,Confirmar o cancelar: ¿En qué fragmento va?,,,,Confirmar o cancelar,las de cada idea,Feb26 · DSS,dss-msj,1
+dic25-dom-1,1a,ejercicio,Programador y agente: ¿Qué atributos lleva Programador?,,,,Programador y agente,las de cada idea,Dic25 · modelo de dominio,dom-tipos,1
+dic25-dom-2,1a,ejercicio,Sesiones de uso: ¿Cuántos agentes puede usar un programador?,,,,Sesiones de uso,las de cada idea,Dic25 · modelo de dominio,dom-tipos,1
+dic25-dom-3,1a,ejercicio,Interacciones: ¿Cómo se dibuja esa relación?,,,,Interacciones,las de cada idea,Dic25 · modelo de dominio,dom-tipos,1
+dic25-dom-4,1a,ejercicio,Evaluación: ¿A qué clase se une Evaluacion?,,,,Evaluación,las de cada idea,Dic25 · modelo de dominio,dom-tipos,1
+dic25-dom-5,1a,ejercicio,Restricciones: ¿Qué datos son únicos en el sistema?,,,,Restricciones,las de cada idea,Dic25 · modelo de dominio,dom-tipos,1
+dic25-dss-1,1b,ejercicio,Elegir el agente: ¿Qué dos líneas de vida van?,,,,Elegir el agente,las de cada idea,Dic25 · DSS,dss-msj,1
+dic25-dss-2,1b,ejercicio,Abrir la sesión: ¿En qué fragmento va?,,,,Abrir la sesión,las de cada idea,Dic25 · DSS,dss-msj,1
+dic25-dss-3,1b,ejercicio,Ingresar interacciones: ¿En qué fragmento va?,,,,Ingresar interacciones,las de cada idea,Dic25 · DSS,dss-msj,1
+dic25-dss-4,1b,ejercicio,Cerrar y evaluar: ¿En qué fragmento va?,,,,Cerrar y evaluar,las de cada idea,Dic25 · DSS,dss-msj,1
+jul25-dom-1,1a,ejercicio,Agencias y países: ¿Qué atributos lleva Agencia?,,,,Agencias y países,las de cada idea,Jul25 · modelo de dominio,dom-tipos,1
+jul25-dom-2,1a,ejercicio,Paquetes y destinos: ¿Cómo se representan los tipos de paquete?,,,,Paquetes y destinos,las de cada idea,Jul25 · modelo de dominio,dom-tipos,1
+jul25-dom-3,1a,ejercicio,Actividades: ¿Cuántas actividades ofrece un paquete?,,,,Actividades,las de cada idea,Jul25 · modelo de dominio,dom-tipos,1
+jul25-dom-4,1a,ejercicio,Clientes y contratos: ¿Qué atributos lleva Cliente?,,,,Clientes y contratos,las de cada idea,Jul25 · modelo de dominio,dom-tipos,1
+jul25-dom-5,1a,ejercicio,Restricciones: ¿Qué datos son únicos en el sistema?,,,,Restricciones,las de cada idea,Jul25 · modelo de dominio,dom-tipos,1
+jul25-dss-1,1b,ejercicio,Elegir la agencia: ¿Qué dos líneas de vida van?,,,,Elegir la agencia,las de cada idea,Jul25 · DSS,dss-msj,1
+jul25-dss-2,1b,ejercicio,Elegir el paquete: ¿Qué parámetros lleva seleccionarPaquete?,,,,Elegir el paquete,las de cada idea,Jul25 · DSS,dss-msj,1
+jul25-dss-3,1b,ejercicio,Agregar actividades: ¿En qué fragmento va?,,,,Agregar actividades,las de cada idea,Jul25 · DSS,dss-msj,1
+jul25-dss-4,1b,ejercicio,Cliente y cierre: ¿Qué parámetros lleva ingresarCliente?,,,,Cliente y cierre,las de cada idea,Jul25 · DSS,dss-msj,1
+p25-dom-1,1a,ejercicio,Dueños y mascotas: ¿Va una clase Clinica?,,,,Dueños y mascotas,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-2,1a,ejercicio,Tipos de mascota: ¿Cómo se representan los tipos?,,,,Tipos de mascota,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-3,1a,ejercicio,Veterinarios y turnos: ¿De qué tipo es la especialidad?,,,,Veterinarios y turnos,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-4,1a,ejercicio,Favoritas: ¿Cómo se representan las favoritas?,,,,Favoritas,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-5,1a,ejercicio,Vacunas: ¿Qué atributos lleva Vacuna?,,,,Vacunas,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-6,1a,ejercicio,Consultas: ¿Entre qué clases va la consulta?,,,,Consultas,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dom-7,1a,ejercicio,Restricciones: ¿Qué datos son únicos en el sistema?,,,,Restricciones,las de cada idea,P25 · modelo de dominio,dom-tipos,1
+p25-dss-1,1b,ejercicio,Ingresar el dueño: ¿Qué dos líneas de vida van?,,,,Ingresar el dueño,las de cada idea,P25 · DSS,dss-msj,1
+p25-dss-2,1b,ejercicio,Elegir la mascota: ¿Qué parámetros lleva seleccionarMascota?,,,,Elegir la mascota,las de cada idea,P25 · DSS,dss-msj,1
+p25-dss-3,1b,ejercicio,Elegir el veterinario: ¿Qué parámetros lleva seleccionarVeterinario?,,,,Elegir el veterinario,las de cada idea,P25 · DSS,dss-msj,1
+p25-dss-4,1b,ejercicio,Elegir el turno: ¿Cómo se indica cuál turno?,,,,Elegir el turno,las de cada idea,P25 · DSS,dss-msj,1
+p25-dss-5,1b,ejercicio,Confirmar y repetir: ¿En qué fragmento va?,,,,Confirmar y repetir,las de cada idea,P25 · DSS,dss-msj,1
+feb25-dom-1,1a,ejercicio,Proyectos e iteraciones: ¿Qué es un proyecto en el modelo?,,,,Proyectos e iteraciones,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dom-2,1a,ejercicio,Tareas: ¿Cómo se representan los tipos?,,,,Tareas,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dom-3,1a,ejercicio,Historias compuestas: ¿Con qué clase se une Historia?,,,,Historias compuestas,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dom-4,1a,ejercicio,Usuarios: ¿Cuántos usuarios puede tener un proyecto?,,,,Usuarios,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dom-5,1a,ejercicio,Restricciones: unicidad: ¿Qué datos son únicos en el sistema?,,,,Restricciones: unicidad,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dom-6,1a,ejercicio,Restricciones: reglas: ¿Qué iteraciones no se pueden superponer?,,,,Restricciones: reglas,las de cada idea,Feb25 · modelo de dominio,dom-tipos,1
+feb25-dss-1,1b,ejercicio,Elegir el proyecto: ¿Qué dos líneas de vida van?,,,,Elegir el proyecto,las de cada idea,Feb25 · DSS,dss-msj,1
+feb25-dss-2,1b,ejercicio,Elegir o crear la iteración: ¿En qué fragmento va?,,,,Elegir o crear la iteración,las de cada idea,Feb25 · DSS,dss-msj,1
+feb25-dss-3,1b,ejercicio,Crear la historia: ¿Qué parámetros lleva crearHistoria?,,,,Crear la historia,las de cada idea,Feb25 · DSS,dss-msj,1
+feb25-dss-4,1b,ejercicio,Agregar tareas: ¿En qué fragmento va?,,,,Agregar tareas,las de cada idea,Feb25 · DSS,dss-msj,1
+feb25-dss-5,1b,ejercicio,Mostrar y confirmar: ¿Cómo llega el sistema a mostrar los detalles?,,,,Mostrar y confirmar,las de cada idea,Feb25 · DSS,dss-msj,1
+jul26-dom-1,1a,ejercicio,Clases y centro: ¿Va una clase Empresa?,,,,Clases y centro,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-2,1a,ejercicio,Espacio: ¿Cómo se relacionan Centro y Espacio?,,,,Espacio,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-3,1a,ejercicio,Tipos de espacio: ¿Cómo se representan los tipos?,,,,Tipos de espacio,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-4,1a,ejercicio,Equipamiento: ¿Qué es el equipamiento?,,,,Equipamiento,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-5,1a,ejercicio,Equipamiento en espacio: ¿En cuántos espacios puede usarse un equipamiento?,,,,Equipamiento en espacio,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-6,1a,ejercicio,Cliente y reserva: ¿Qué atributos lleva Cliente?,,,,Cliente y reserva,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-7,1a,ejercicio,Datos de la reserva: ¿Cómo se representa la fecha?,,,,Datos de la reserva,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-8,1a,ejercicio,Equipamiento en reserva: ¿Cuántos equipamientos tiene una reserva?,,,,Equipamiento en reserva,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-9,1a,ejercicio,Restricciones: unicidad: ¿Esto se escribe como restricción?,,,,Restricciones: unicidad,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dom-10,1a,ejercicio,Restricciones: ciclos y límites: ¿Qué permite el dibujo y la letra no?,,,,Restricciones: ciclos y límites,las de cada idea,Jul26 · modelo de dominio,dom-tipos,1
+jul26-dss-1,1b,ejercicio,Mensaje 1: ¿Qué dos líneas de vida van?,,,,Mensaje 1,las de cada idea,Jul26 · DSS,dss-msj,1
+jul26-dss-2,1b,ejercicio,Mensaje 2: ¿Qué parámetros lleva?,,,,Mensaje 2,las de cada idea,Jul26 · DSS,dss-msj,1
+jul26-dss-3,1b,ejercicio,Mensaje 3: ¿Qué parámetros lleva?,,,,Mensaje 3,las de cada idea,Jul26 · DSS,dss-msj,1
+jul26-dss-4,1b,ejercicio,Agregar equipamiento: ¿En qué fragmento va?,,,,Agregar equipamiento,las de cada idea,Jul26 · DSS,dss-msj,1
+jul26-dss-5,1b,ejercicio,Confirmar o cancelar: ¿En qué fragmento va?,,,,Confirmar o cancelar,las de cada idea,Jul26 · DSS,dss-msj,1

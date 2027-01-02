@@ -11,13 +11,16 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 | `js/tarjeta.js` | Cómo se ve y se responde una tarjeta |
 | `patrones/2a-ejercicios.js` | Datos de los 14 ejercicios de comunicación completos (167 mensajes): letra, diagramas y una línea por mensaje |
 | `js/ejercicio.js` | Motor de esos ejercicios: parte cada mensaje en ideas (una pantalla cada una), los sigue en orden hasta el final, repite adentro lo fallado y en los repasos pide el mensaje completo |
+| `patrones/1-moldes.js` | Moldes de las ideas y los dibujos del ejercicio 1 (modelo de dominio y DSS). Para cambiar un formato se toca acá o en `js/ejercicio1.js` |
+| `patrones/1-<prueba>.js` | Datos del ejercicio 1 completo de cada prueba: letra, grupos de ideas, restricciones, solución dibujada y DataTypes |
+| `js/ejercicio1.js` | Patrones, intro, tarjeta y cierre del ejercicio 1. El recorrido es el de `js/ejercicio.js` |
 | `js/arboles.js` | Las secciones (Practicar, Árbol de progreso, Árbol de decisiones, Errores) y el dibujo de los dos árboles |
 | `js/errores.js` | Sección Errores: estadística por día y por tema, lo más flojo, confusiones repetidas, historial y «Copiar para Claude» |
 | `patrones/cadenas.js` | Cada ejercicio de examen como cadena de paquetes unidos por decisiones: tarjetas «¿qué paquete sigue?» |
 | `patrones/paquetes.js` | Paquetes que se repiten entre ejercicios (sumar, filtrar, niveles, delegar, crear, baja, singleton): ¿qué sigue?, ¿qué falta?, ¿qué está mal? |
 | `patrones/arbol.js` | El árbol de decisiones (condición → método → tarjeta) y el nombre corto de cada tarjeta. Un patrón nuevo lleva su nombre; si es de tipo «camino», también su rama |
 | `js/sync.js` | Rama `datos`, archivo `prog4.json` |
-| `patrones/<tema>.js` | Las tarjetas (379). Cada patrón declara qué decide, qué varía, sus trampas y de dónde sale |
+| `patrones/<tema>.js` | Las tarjetas (407). Cada patrón declara qué decide, qué varía, sus trampas y de dónde sale |
 
 Se arma todo el proyecto de una y después se retoca (Luca, 17/12). Para retocar: se cambia el patrón en `patrones/<tema>.js`, se sube el `?v=` en `index.html` y se regenera la tabla con `probar.py --tabla herramientas/prog4/tabla.csv`. La tabla se exporta, no se edita.
 

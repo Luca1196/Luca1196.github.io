@@ -14,7 +14,7 @@ JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;
  if(T&&!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
  if(c('[data-ej=ir]')){c('[data-ej=ir]').click();continue}
  if(p.serie){let hubo=0;for(let z=0;z<40&&!T.fin;z++){const d=T.Q[T.k],b=q=>c(q).click(),pz=x=>b(`[data-pz="${x}"]`);if(d.k=='todo')CAS2.forEach(([k])=>{const q=quiere(p.m,k);b(`[data-cas="${k}"]`);(k=='p'?trozar(p.m.p):k=='n'?q.split(''):k=='t'||k=='f'?trozos(q):q?[q]:[]).forEach(x=>{if(T.cs!=k)b(`[data-cas="${k}"]`);pz(x)})}),b('[data-chk]');
-   else if(!hubo&&modo=='nose'){b('[data-ns]');hubo=1}else if(d.ops){const mal=!hubo&&modo=='mal';hubo=hubo||mal;b(`[data-op="${T.O.indexOf(d.ops[mal?1:0])}"]`)}else{d.ok.forEach(pz);b('[data-chk]')}
+   else if(!hubo&&modo=='nose'){b('[data-ns]');hubo=1}else if(d.ops){const mal=!hubo&&modo=='mal';hubo=hubo||mal;b(`[data-op="${T.O.indexOf(d.ops[mal?1:0])}"]`)}else{(d.ok||d.set).forEach(pz);b('[data-chk]')}
    if(d.k!='todo'&&!c('#tarjeta mark'))o.falla.push('sin marca '+p.id+' '+d.k);o.alto[p.id+' '+d.k]=Math.round(c('.pie').getBoundingClientRect().bottom+scrollY);if(!T.fin)b('[data-sig]')}
   if(T.fin.bien!=!hubo)o.falla.push(modo+' mal contado '+p.id);c('[data-sig]').click();const f=c('.pri[data-a=seguir]');if(f)f.click();continue}
  if(!i.pregunta.includes(i.dato)&&!i.contexto.some(l=>l.includes(i.dato)))o.falla.push('sin dato '+p.id);
