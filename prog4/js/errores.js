@@ -1,5 +1,5 @@
 /* errores repetidos (29/12): la misma opción mala elegida 2+ veces en una tarjeta. En el historial eran inducidos por la letra (not-cond, DSS Jul25). */
-const REP=()=>{const m={};E.err.forEach(e=>{if(!e.el||e.nose||RETIRADAS[e.id])return;const k=e.id+"\u0001"+e.el;(m[k]||(m[k]={id:e.id,el:e.el,ok:e.ok,n:0})).n++});return Object.values(m).filter(z=>z.n>=2).sort((a,b)=>b.n-a.n)};
+const REP=()=>{const m={};E.err.forEach(e=>{if(!e.el||e.nose||!PID[e.id])return;const k=e.id+"\u0001"+e.el;(m[k]||(m[k]={id:e.id,el:e.el,ok:e.ok,n:0})).n++});return Object.values(m).filter(z=>z.n>=2).sort((a,b)=>b.n-a.n)};
 /* SECCIÓN ERRORES: estadística e historial (pedido de Luca, 17/12; en Lógica era la pestaña «Errores»).
    Lee E.log (todas las respuestas, desde el 17/12), E.err (el detalle de cada fallo), E.dia y E.c. No guarda nada propio.
    De Lógica se conserva: «No sé» va aparte de las confusiones (falta teoría, no es una confusión), y «Copiar para Claude». */

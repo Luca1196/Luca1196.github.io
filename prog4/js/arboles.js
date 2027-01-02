@@ -1,5 +1,7 @@
 /* SECCIONES (Errores está en errores.js): Practicar (la cola) · Progreso (árbol de progreso: las tarjetas con sus previas) · Decisiones (árbol de decisiones: condición → método).
    Pedido de Luca, 17/12: «No está la sección árbol de progreso, ni el árbol de decisiones». Las aristas se calculan de `usa`; acá no se escriben. */
+/* Camino del árbol que se practica en un ejercicio completo: «@tema concepto» (o «@tema prueba|concepto») es la primera parte que tiene una idea de ese concepto */
+Object.values(ARBOL).forEach(R=>R.forEach(([,C])=>C.forEach(c=>{const m=c[3].match(/^@(\w+) (?:(\w+)\|)?(.+)$/);if(!m)return;const p=PAT.find(p=>p.serie&&p.tema==m[1]&&(!m[2]||p.id.startsWith(m[2]+"-"))&&(p.m?ideasDe(p.m):p.g.I).some(i=>i.con==m[3]));if(p)c[3]=p.id})));
 const SERIE=p=>p.id.replace(/(-t\d+)?-\d+$/,""),ES_EX=p=>p.tipo=="ejercicio";
 /* fallada = la última vez salió mal. Se avisa aunque antes se haya aprendido. */
 const estado=p=>est(p)&&(est(p).b==0||!aprendida(p))?"mal":aprendida(p)?est(p).b==4?"fija":"bien":disponible(p)?"libre":"trabada";
@@ -9,7 +11,7 @@ const nom=id=>(NOMBRE[id]||id).replace("-/","").replace(":/",":").replace("/"," 
 /* --- lugar de cada nodo: fila = después de todas sus previas, 4 por fila; dentro de la fila, el orden con menos cruces --- */
 const COL=90,FIL=86,PLANO={};
 /* Un tema largo se parte en tramos. Las previas de otro tramo no se dibujan (en un solo dibujo, 2a tenía 13 cruces): se marcan al tocar y las dice la ficha. */
-const TRAMOS={"2a":[["¿Por dónde?",/^com-/],["Paquetes: recorrer",/^paq-(sumar|filtrar|niveles|encontrar|accion|armar|asociado)-/],["Paquetes: buscar, crear y borrar",/^paq-(delegar|crear|baja|cascada|singleton|mismo|existe|subtipo)-/],["Cómo se escribe",/^not-/],["Armar el mensaje",/^(msj|ver|def)-/]],"3":[["C++",/^(cpp|cod|def)-/],["Patrones de diseño",/^pat-/],["Paquetes que se repiten",/^paq-/]],"1b":[["",/^(?!paq-)/],["Paquetes que se repiten",/^paq-/]],"2b":[["",/^(?!paq-)/],["Paquetes que se repiten",/^paq-/]]},tramos=t=>TRAMOS[t]||[["",/./]];
+const TRAMOS={"2a":[["Elegir el algoritmo",/^alg-/],["Paquetes: recorrer",/^paq-(sumar|filtrar|niveles|encontrar|accion|armar|asociado)-/],["Paquetes: buscar, crear y borrar",/^paq-(delegar|crear|baja|cascada|singleton|mismo|existe|subtipo)-/]],"2b":[["",/^(?!paq-)/],["Paquetes que se repiten",/^paq-/]]},tramos=t=>TRAMOS[t]||[["",/./]];
 function cruces(N,A){const pt=id=>[N[id].c*COL+45,N[id].f*FIL+22],g=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);let x=0,tapa=0,largo=0;
  const S=A.map(([a,b])=>[a,b,pt(a),pt(b)]);
  S.forEach(([a,b,p,q],i)=>{largo+=Math.abs(p[0]-q[0])/COL;for(let j=0;j<i;j++){const[c,d,r,s]=S[j];if(a==c||a==d||b==c||b==d)continue;if(g(p,q,r)*g(p,q,s)<0&&g(r,s,p)*g(r,s,q)<0)x++}
@@ -35,7 +37,7 @@ function verProgreso(){const v=$("#progreso"),c=[0,0,0,0,0];PAT.forEach(p=>est(p
  v.innerHTML=`<p class="rot">${c.map((n,i)=>`📦${i}: ${n}`).join(" · ")} · faltan ${dias(hoy(),EXAMEN)} días</p><p class="ley">${["libre","trabada","mal","bien","fija"].map(s=>`<span><i class="${s}">${SIMB[s]}</i>${DICE[s]}</span>`).join("")}</p>
  ${Object.keys(TEMAS).sort().map(t=>{const L=PAT.filter(p=>p.tema==t);
   const toca=id=>SEL&&(SEL==id||(PID[SEL]&&PID[SEL].usa.includes(id))||(PID[id].usa.includes(SEL))||(series(t).get(SEL)||[]).some(p=>p.usa.includes(id)));
-  return`<section class="zona z${t}"><h2>${t} · ${TEMAS[t]}<small>${L.filter(aprendida).length}/${L.length}</small></h2>${tramos(t).map(([tit,re])=>{const{N,A,filas}=plano(t,re);return`${tit?`<h3>${tit}</h3>`:""}<svg viewBox="0 0 360 ${filas*FIL}" role="group" aria-label="Tarjetas de ${TEMAS[t]} ${tit}">
+  return`<section class="zona z${t}"><h2>${t} · ${TEMAS[t]}<small>${L.filter(aprendida).length}/${L.length}</small></h2>${tramos(t).map(([tit,re])=>{const{N,A,filas}=plano(t,re);return!filas?"":`${tit?`<h3>${tit}</h3>`:""}<svg viewBox="0 0 360 ${filas*FIL}" role="group" aria-label="Tarjetas de ${TEMAS[t]} ${tit}">
   ${A.map(([a,b])=>`<line x1="${N[a].c*COL+45}" y1="${N[a].f*FIL+22}" x2="${N[b].c*COL+45}" y2="${N[b].f*FIL+22}" class="${SEL==a||SEL==b?"si":aprendida(PID[a])?"ya":""}"/>`).join("")}
   ${Object.keys(N).map(id=>{const s=estado(PID[id]),x=N[id].c*COL+45,y=N[id].f*FIL+22;return`<g class="nodo ${s}${SEL==id?" sel":toca(id)?" cerca":""}" data-n="${id}" tabindex="0" role="button" aria-label="${esc(nom(id))}, ${DICE[s]}"><rect x="${x-44}" y="${y-22}" width="88" height="${FIL-4}" fill="transparent"/><circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y+5}" class="sim">${SIMB[s]}</text>${(NOMBRE[id]||id).split("/").map((l,i)=>`<text x="${x}" y="${y+30+i*12}">${esc(l)}</text>`).join("")}</g>`}).join("")}</svg>`}).join("")}
   <h3>Ejercicios de examen</h3><div class="sers">${[...series(t)].map(([k,S])=>{const n=S.filter(aprendida).length;return`<button data-n="${k}" class="${n==S.length?"bien":S.some(p=>est(p)&&estado(p)=="mal")?"mal":""}${SEL==k?" sel":""}">${esc(nomSerie(S))} <small>${n}/${S.length}</small></button>`}).join("")}</div></section>`}).join("")}

@@ -96,7 +96,7 @@ function ideasDe(m){const G=m.goal,I=[],C=candidatos(m),M=m.d.M,j=M.indexOf(m),f
  return I}
 
 /* ---------- patrones ---------- */
-EJ2A.forEach(e=>e.M.forEach((m,k)=>patron({id:`${e.base}-m-${k+1}`,tema:"2a",tipo:"ejercicio",serie:1,rot:e.g,ex:0,usa:["com-clave","not-hijo"],resp:lineaMsj(m),sale:e.g+" · "+num(m),trampas:"quién manda; el número del nivel de arriba; el «:» y el «*»; la variable",m,e,
+EJ2A.forEach(e=>e.M.forEach((m,k)=>patron({id:`${e.base}-m-${k+1}`,tema:"2a",tipo:"ejercicio",serie:1,rot:e.g,ex:0,usa:[],resp:lineaMsj(m),sale:e.g+" · "+num(m),trampas:"quién manda; el número del nivel de arriba; el «:» y el «*»; la variable",m,e,
  gen:()=>({ideas:ideasDe(m),huecos:[],extra:[],contexto:[e.op+(m.d.tit?" · "+m.d.tit:""),sinE(m.goal)],pregunta:`Mensaje ${num(m)}`,dato:pista(m.goal),correcta:lineaMsj(m),regla:lineaMsj(m),lado:"",fuente:e.g+" · "+num(m),dibujar:()=>esc(lineaMsj(m))})})));
 /* e.u1 = ejercicio 1 (A modelo de dominio, B DSS: js/ejercicio1.js) o ejercicio 3 (C, C++: js/ejercicio3.js): mismo recorrido, otra tarjeta */
 const serieDe=b=>PAT.filter(p=>p.serie&&p.e.base==b),pen=p=>(est(p)&&est(p).pen)||[];

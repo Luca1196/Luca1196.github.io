@@ -4,7 +4,7 @@
 const MU1=["0","1","..","*"],jun1=(d,P)=>P.join(d.set?", ":d.mu?"":" ").replace(/ : /,": ").replace(/Set \( (.+?)( \))/,"Set($1)");
 EJ1.forEach(x=>[["A","1a","dom","modelo de dominio"],["B","1b","dss","DSS"]].forEach(([p,tema,cod,nom])=>{const G=x.G.filter(g=>g.p==p),e={u1:p,ex:x.ex,x,G,base:`${x.ex.toLowerCase()}-${cod}`,g:`${x.ex} · ${nom}`};
  G.forEach((g,k)=>{const ideas=g.I.map((i,z)=>Object.assign(i,{k:"i"+z,con:i.c,x:i.l,va:jun1(i,i.ops?[i.ops[0][0]]:i.ok||i.set)})),f=ideas[0];
-  patron({id:`${e.base}-${k+1}`,tema,tipo:"ejercicio",serie:1,rot:e.g,ex:0,usa:p=="A"?["dom-tipos"]:["dss-msj"],resp:g.n,sale:e.g,trampas:"las de cada idea",e,g,
+  patron({id:`${e.base}-${k+1}`,tema,tipo:"ejercicio",serie:1,rot:e.g,ex:0,usa:[],resp:g.n,sale:e.g,trampas:"las de cada idea",e,g,
    gen:()=>({ideas,huecos:[],extra:[],contexto:f.l.map(sinE),pregunta:`${g.n}: ${f.q}`,dato:pista(f.l.find(t=>/‹/.test(t))||f.l[0]),correcta:g.n,regla:g.n,lado:"",fuente:e.g,dibujar:()=>esc(g.n)})})})}));
 /* qué está mal: una razón por pieza de más, y lo que falta */
 function corrige1(d,P){if(d.ok||d.mu){const s=P.join("|");if([d.ok,...(d.tb||[])].some(o=>o.join("|")==s))return"";return P.map(p=>d.bank[p]).find(Boolean)||d.def}

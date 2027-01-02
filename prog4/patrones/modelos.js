@@ -1,4 +1,4 @@
-/* MODELO DE CADA EXAMEN para los pasos de comunicación y las cadenas (notas de Luca, 23/12: «necesito el dcd, sin conexiones visibles
+/* MODELO DE CADA EXAMEN para los ejercicios de comunicación (notas de Luca, 23/12: «necesito el dcd, sin conexiones visibles
    solo estoy adivinando»). Es lo que da el ENUNCIADO del problema 2: el modelo de dominio (figura de la letra) y la consigna sobre el
    controlador. NO el DCD de la solución 2b: sus flechas dicen quién guarda a quién, que es la decisión que se practica.
    Fuente: examenes/Prog4_*.md del proyecto, «Figuras de la letra · P2 dominio» y la consigna de la parte a. */
@@ -52,4 +52,3 @@ const herEx=t=>{const[p,h]=t.split(/\s*◁\s*/);return h?`${cajaEx(p)}<span clas
 const filaEx=l=>{const m=l.match(/^(.+?)\s+(\S+)\s+(◆?)—(?:([^—]+)—)?\s+(\S+)\s+(.+?)(?:\s+\[(.+)\])?$/);
  if(!m)return/◁/.test(l)?`<div class="mr">${herEx(l)}</div>`:`<div>${esc(l)}</div>`;
  const[,A,ma,co,rol,mb,Bt,X]=m;return`<div class="mr">${herEx(A)}<span class="ml"><em>${co?"◆ ":""}${esc(ma)}</em><span${rol?` data-l="${esc(rol.trim())}"`:""}></span><em>${esc(mb)}</em></span>${herEx(Bt)}${X?`<span class="mx">┆ ${cajaEx(X)}</span>`:""}</div>`};
-const modeloEx=id=>{const x=MODEX[id.replace(/^cad-/,"").split("-")[0]];return x?`<details class="mex"><summary>${esc(x.ctl)} · <u>modelo</u></summary><div class="modelo">${x.m.map(filaEx).join("")}</div><div class="un">El controlador solo tiene esas colecciones globales. Únicos: ${esc(x.u)}</div></details>`:""};

@@ -19,11 +19,11 @@ App de estudio de Programación 4, código nuevo (17/12/2026). Método: skill `p
 | `js/ejercicio3.js` | Patrones, intro, tarjeta y cierre del ejercicio 3. El recorrido es el de `js/ejercicio.js` |
 | `js/arboles.js` | Las secciones (Practicar, Árbol de progreso, Árbol de decisiones, Errores) y el dibujo de los dos árboles |
 | `js/errores.js` | Sección Errores: estadística por día y por tema, lo más flojo, confusiones repetidas, historial y «Copiar para Claude» |
-| `patrones/cadenas.js` | Cada ejercicio de examen como cadena de paquetes unidos por decisiones: tarjetas «¿qué paquete sigue?» |
+| `patrones/cadenas.js` | Elegir el algoritmo: la letra dice qué hace falta y se elige el paquete (3 tarjetas `alg-`) |
 | `patrones/paquetes.js` | Paquetes que se repiten entre ejercicios (sumar, filtrar, niveles, delegar, crear, baja, singleton): ¿qué sigue?, ¿qué falta?, ¿qué está mal? |
-| `patrones/arbol.js` | El árbol de decisiones (condición → método → tarjeta) y el nombre corto de cada tarjeta. Un patrón nuevo lleva su nombre; si es de tipo «camino», también su rama |
+| `patrones/arbol.js` | El árbol de decisiones (condición → método → tarjeta) y el nombre corto de cada tarjeta. Un patrón nuevo lleva su nombre; si es de tipo «camino», también su rama. `@tema concepto` apunta a la primera parte de un ejercicio que practica ese concepto |
 | `js/sync.js` | Rama `datos`, archivo `prog4.json` |
-| `patrones/<tema>.js` | Las tarjetas (458). Cada patrón declara qué decide, qué varía, sus trampas y de dónde sale |
+| `patrones/2b.js`, `patrones/3.js` | Tarjetas sueltas que quedan: DCD y reconocer el patrón de diseño. Total de la app: 381. El 02/01/2027 se borraron las 77 que ya hacían los ejercicios completos (1a, 1b y 2a enteras, casi todo 3) |
 
 Se arma todo el proyecto de una y después se retoca (Luca, 17/12). Para retocar: se cambia el patrón en `patrones/<tema>.js`, se sube el `?v=` en `index.html` y se regenera la tabla con `probar.py --tabla herramientas/prog4/tabla.csv`. La tabla se exporta, no se edita.
 
