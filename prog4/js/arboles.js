@@ -56,7 +56,7 @@ $("#decisiones").addEventListener("toggle",e=>{const z=e.target.dataset.z;if(z)A
 const VISTAS=["tarjeta","progreso","decisiones","errores"],ALTURA={};let VISTA="tarjeta";
 function ver(v){ALTURA[VISTA]=scrollY;VISTA=v;VISTAS.forEach(x=>{$("#"+x).hidden=x!=v;document.querySelector(`nav [data-v=${x}]`).setAttribute("aria-current",x==v)});if(v=="progreso")verProgreso();if(v=="decisiones")verDecisiones();if(v=="errores")verErrores();ficha();scrollTo(0,ALTURA[v]||0)}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ver(b.dataset.v)});
-const irA=id=>{if(!T||T.p.id!=id||T.fin)abrir(PID[id]);ALTURA.tarjeta=0;ver("tarjeta")};
+const irA=id=>{if(PID[id].serie&&nueva(PID[id])){ALTURA.tarjeta=0;ver("tarjeta");return ejEmpezar(PID[id].e.base)}if(!T||T.p.id!=id||T.fin)abrir(PID[id]);ALTURA.tarjeta=0;ver("tarjeta")};
 const tocar=e=>{const i=e.target.closest("[data-ir]"),n=e.target.closest("[data-n]");if(i)return irA(i.dataset.ir);if(e.target.closest("[data-cerrar]"))SEL=null;else if(n)SEL=SEL==n.dataset.n?null:n.dataset.n;else return;const y=scrollY;verProgreso();scrollTo(0,y)};
 ["#progreso","#decisiones","#ficha"].forEach(q=>$(q).addEventListener("click",tocar));
 $("#progreso").addEventListener("keydown",e=>{if((e.key=="Enter"||e.key==" ")&&e.target.dataset.n&&e.target.tagName=="g"){e.preventDefault();tocar(e)}});

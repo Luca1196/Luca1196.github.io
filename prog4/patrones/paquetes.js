@@ -224,6 +224,6 @@ const QUE={"2a":[[/getInstance/,"paq-singleton"],[/eliminarLink|quitar\w+\(/,"pa
  "1b":[[/loop/,"paq-1b-ingresar"],[/\balt\b|onfirmar|ancelar/,"paq-1b-confirmar"],[/Set\(|eleccionar/,"paq-1b-listar"]],
  "2b":[[/singleton|getInstance/,"paq-2b-singleton"],[/⇢|punteada/,"paq-2b-crear"],[/→|\*/,"paq-2b-flechas"]],
  "3":[[/getInstance|instance/,"paq-3-singleton"],[/erase|delete/,"paq-3-baja"],[/\bnew\b/,"paq-3-alta"],[/\bfor\b/,"paq-3-sumar"]]};
-PAT.filter(p=>p.tipo=="ejercicio"&&QUE[p.tema]).forEach(p=>{let t="";try{const i=instancia(p,1);t=[...i.contexto,i.pregunta,i.correcta||"",...(i.huecos||[]).map(h=>h.t||""),...(i.lista||[]).filter(o=>!o.por).map(o=>o.t)].join("\n")}catch(_){return}
+PAT.filter(p=>p.tipo=="ejercicio"&&!p.serie&&QUE[p.tema]).forEach(p=>{let t="";try{const i=instancia(p,1);t=[...i.contexto,i.pregunta,i.correcta||"",...(i.huecos||[]).map(h=>h.t||""),...(i.lista||[]).filter(o=>!o.por).map(o=>o.t)].join("\n")}catch(_){return}
  const q=QUE[p.tema].find(([re])=>typeof re=="function"?re(t):re.test(t));if(q&&PID[q[1]+"-sigue"]&&!p.usa.includes(q[1]+"-sigue"))p.usa.push(q[1]+"-sigue")});
 })();

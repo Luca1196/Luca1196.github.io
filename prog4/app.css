@@ -116,3 +116,8 @@ pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;line-heigh
 .mex .modelo .ml{min-width:58px;flex:0 0 auto}.mex .modelo .ml em{font-size:11px}
 pre.codl{font-size:12.5px;line-height:1.75}pre.codl div{white-space:pre-wrap}
 .dsub{margin-top:8px;border-top:1px dashed var(--li);padding-top:6px}.dsubh{font:600 12px var(--m);margin-bottom:2px}
+/* EJERCICIOS DE COMUNICACIÓN (js/ejercicio.js) */
+.hz{display:inline-block;border:2px solid var(--ac);border-radius:6px;padding:0 6px;color:var(--ac);font-weight:700;min-width:24px;text-align:center}.ya2{color:var(--ok)}.no2{color:var(--no)}.no2 s{opacity:.7;font-weight:400}
+.paq .uml.nuevo{margin:6px 0 0}.paq .etq{text-indent:0;padding:0;line-height:2.1}.paq .hu{min-height:30px}.paq .hu.ya{border:1.5px solid var(--li);color:var(--ac)}.paq .hu.ya.sel{background:var(--ac);color:#fff}
+.mex p{margin:3px 0;font-family:system-ui,sans-serif;font-size:13px;line-height:1.35}.av .mex{margin-top:6px}.dsubh{font:600 13px var(--m);margin:4px 0}
+.ej .ops{gap:6px}.ej .ops button{padding:7px 11px;min-height:42px;line-height:1.25}.ej .preg{margin:5px 0;font-size:17px}.ej .ctx p{margin:1px 0;line-height:1.3}.ej .pie{margin-top:7px}.ej .av{margin:6px 0;padding:7px 10px;font-size:15px;line-height:1.35}.ej .pri{padding:8px 12px}.ej .paq{padding:4px 7px;margin:4px 0}.ej .paq .uml.nuevo{margin:2px 0 0}.ej .mex{margin:2px 0 3px}.ej .paq .etq{line-height:1.8}

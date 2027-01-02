@@ -46,9 +46,11 @@ function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d
  const NU=L.filter(p=>nueva(p)&&disponible(p)).sort((a,b)=>(ult[a.tema]||0)-(ult[b.tema]||0)||b.ex-a.ex);
  /* 22/12: los ejercicios de examen casi no salían (4 de 156 pasos). Si hay disponibles, 1 de cada 4 nuevas es un paso de examen o una cadena;
     un ejercicio empezado sigue antes que uno nuevo */
- const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio").length,NE=NU.filter(p=>p.tipo=="ejercicio"),
+ const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio"&&!PID[id].serie).length,NE=NU.filter(p=>p.tipo=="ejercicio"&&!(p.serie&&E.n<(E.ejp||0))),/* ejp: salió de un ejercicio de comunicación; no se empieza otro enseguida */
   emp=NE.find(p=>{const b=p.id.replace(/-(t\d+-\d+|\d+)$/,"");return PAT.some(q=>q!==p&&est(q)&&q.id.startsWith(b))}),
-  nu=NE.length&&exH*4<apH.length+1?(emp||NE[0]):NU.find(p=>p.tipo!="ejercicio")||NU[0];
+  /* un ejercicio de comunicación completo por día: con 14 enteros y ~20 días, mezclado con las demás nuevas no salía en 80 respuestas */
+  ser=PAT.some(p=>p.serie&&est(p)&&hoy(new Date(est(p).t))==hoy())?null:NE.find(p=>p.serie&&PAT.some(q=>q.e===p.e&&est(q)))||NE.find(p=>p.serie), /* el empezado, antes que otro */
+  nu=ser&&faltaMeta()?ser:NE.length&&exH*4<apH.length+1?(emp||NE[0]):NU.find(p=>p.tipo!="ejercicio")||NE[0];
  /* INSISTIR EN LO FLOJO (23-24/12): cada 5 respuestas sale una tarjeta ya vista que practica uno de los 3 conceptos más flojos
     (casillero o paso que falla en varias tarjetas, ver errores.js). Gana la de turno más cercano: así se refuerza el concepto, no la tarjeta */
  if(E.n%5==4&&typeof conceptos=="function"){const C=conceptos().slice(0,3),ids=new Set(C.flatMap(z=>[...z.ids])),f=L.filter(p=>ids.has(p.id)&&est(p)&&!nueva(p)).sort(ord)[0];if(f)return f}

@@ -76,7 +76,7 @@ const varia=p=>{try{const a=instancia(p,11),b=instancia(p,12345);return a.contex
 function ejemplo(p){const i=instancia(p,Math.floor(Math.random()*2**31));
  $("#tarjeta").innerHTML=`<div class="rot"><b>${esc(p.tema+" · "+(p.rot||TEMAS[p.tema]))}</b> · 🆕 ejemplo resuelto</div><div class="ctx">${i.contexto.map(l=>`<p>${esc(l)}</p>`).join("")}</div>${i.modelo||""}${i.bloque?`<div class="paq">${i.bloque}</div>`:""}<div class="preg">${esc(i.pregunta)}</div><div class="av ok"><p>${respDe(i)}</p>${i.dato?`<p>La clave: <mark>${esc(i.dato)}</mark></p>`:""}<p>${esc(i.regla||"")}</p></div><button class="pri" data-a="ahora">Ahora vos, con otro caso</button>`;
  conectar($("#tarjeta"));cabecera();(E.ej||(E.ej={}))[p.id]=Date.now();guardar();ULT=p}
-function siguiente(){const p=elegir();if(p&&nueva(p)&&!(E.ej&&E.ej[p.id])&&p.tipo!="ejercicio"&&varia(p))ejemplo(p);else if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
+function siguiente(p=elegir()){if(p&&nueva(p)&&!(E.ej&&E.ej[p.id])&&p.tipo!="ejercicio"&&varia(p))ejemplo(p);else if(p)abrir(p);else{$("#tarjeta").innerHTML=`<div class="preg">No hay tarjetas</div><p>No se cargaron. Recargá la página.</p>`;cabecera()}}
 $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.o!=null)elegirOpcion(+d.o);else if(d.f!=null)ponerFicha(+d.f);else if(d.h){T.sel=d.h;T.aviso=null;dibujar()}
  else if(d.a=="nose")noSe();else if(d.a=="seguir")siguiente();else if(d.a=="ahora")abrir(ULT);
@@ -85,4 +85,4 @@ $("#tarjeta").addEventListener("click",e=>{const b=e.target.closest("button");if
   const k=T.nk||(T.nk=T.p.id+"~"+Date.now()),n=E.nota[k],w=document.createElement("div"),t=document.createElement("textarea"),
    viejas=notasDe(T.p.id).filter(([kk])=>kk!=k);
   w.innerHTML=viejas.length?`<div class="nv">Notas anteriores de esta tarjeta (otro ejemplo):${viejas.map(([,v])=>`<div>· ${esc(v.x)}</div>`).join("")}</div>`:"";
-  t.value=n?n.x:"";t.placeholder="¿Qué no te cierra?";t.oninput=()=>{E.nota[k]={t:Date.now(),x:t.value,s:T.ins.semilla,id:T.p.id};guardar()};w.append(t);b.replaceWith(w);t.focus()}});
+  t.value=n?n.x:"";t.placeholder="¿Qué no te cierra?";t.oninput=()=>{E.nota[k]={t:Date.now(),x:t.value,s:T.ins.semilla,id:T.p.id,...(T.Q?{idea:T.Q[T.k].con}:{})};guardar()};w.append(t);b.replaceWith(w);t.focus()}});

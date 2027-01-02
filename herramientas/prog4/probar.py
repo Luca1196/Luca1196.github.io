@@ -10,8 +10,13 @@ R=pathlib.Path(__file__).resolve().parents[2];a=argparse.ArgumentParser();a.add_
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*_):pass
 S=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(H,directory=str(R)));threading.Thread(target=S.serve_forever,daemon=True).start();B=f"http://127.0.0.1:{S.server_port}/"
-JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;k++){{const ah=document.querySelector('[data-a=ahora]');if(ah){o.alto['ejemplo '+ULT.id]=Math.round(ah.getBoundingClientRect().bottom+scrollY);ah.click()}}const p=T.p,i=T.ins,b=document.querySelector('.pie').getBoundingClientRect().bottom+scrollY;o.alto[p.id]=Math.max(o.alto[p.id]||0,Math.round(b));
- if(!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
+JUGAR="""([n])=>{const o={alto:{},falla:[],nuevas:[],vistas:{}};for(let k=0;k<n;k++){{const ah=document.querySelector('[data-a=ahora]');if(ah){o.alto['ejemplo '+ULT.id]=Math.round(ah.getBoundingClientRect().bottom+scrollY);ah.click()}}if(!T){const q=document.querySelector('[data-ej=ir]')||document.querySelector('.pri[data-a=seguir]');q.click();if(!T)continue}const p=T.p,i=T.ins,b=document.querySelector('.pie').getBoundingClientRect().bottom+scrollY;o.alto[p.id]=Math.max(o.alto[p.id]||0,Math.round(b));
+ if(T&&!est(p))o.nuevas.push(p.id);o.vistas[p.id]=(o.vistas[p.id]||0)+1;const c=q=>document.querySelector(q),modo=k%9==4?'nose':k%5==3?'mal':'bien';
+ if(c('[data-ej=ir]')){c('[data-ej=ir]').click();continue}
+ if(p.serie){let hubo=0;for(let z=0;z<40&&!T.fin;z++){const d=T.Q[T.k],b=q=>c(q).click(),pz=x=>b(`[data-pz="${x}"]`);if(d.k=='todo')CAS2.forEach(([k])=>{const q=quiere(p.m,k);b(`[data-cas="${k}"]`);(k=='p'?trozar(p.m.p):k=='n'?q.split(''):k=='t'||k=='f'?trozos(q):q?[q]:[]).forEach(x=>{if(T.cs!=k)b(`[data-cas="${k}"]`);pz(x)})}),b('[data-chk]');
+   else if(!hubo&&modo=='nose'){b('[data-ns]');hubo=1}else if(d.ops){const mal=!hubo&&modo=='mal';hubo=hubo||mal;b(`[data-op="${T.O.indexOf(d.ops[mal?1:0])}"]`)}else{d.ok.forEach(pz);b('[data-chk]')}
+   if(d.k!='todo'&&!c('#tarjeta mark'))o.falla.push('sin marca '+p.id+' '+d.k);o.alto[p.id+' '+d.k]=Math.round(c('.pie').getBoundingClientRect().bottom+scrollY);if(!T.fin)b('[data-sig]')}
+  if(T.fin.bien!=!hubo)o.falla.push(modo+' mal contado '+p.id);c('[data-sig]').click();const f=c('.pri[data-a=seguir]');if(f)f.click();continue}
  if(!i.pregunta.includes(i.dato)&&!i.contexto.some(l=>l.includes(i.dato)))o.falla.push('sin dato '+p.id);
  if(modo=='nose')c('[data-a=nose]').click();else if(i.opciones)c(`[data-o="${i.lista.findIndex(x=>modo=='mal'?x.t!=i.correcta:x.t==i.correcta)}"]`).click();
  else{if(modo=='mal'){const need=new Set(i.huecos.filter(h=>h.t!=null).flatMap(h=>h.partes||[h.t]));c(`[data-f="${i.lista.findIndex(x=>x.por&&!need.has(x.t))}"]`).click()}/* orden al revés: no debe contar como error */
