@@ -48,11 +48,13 @@ function elegir(){const L=PAT.filter(p=>delTema(p)&&p!==ULT),ord=(a,b)=>est(a).d
     un ejercicio empezado sigue antes que uno nuevo */
  const apH=(E.dia[hoy()]||{}).ap||[],exH=apH.filter(id=>PID[id]&&PID[id].tipo=="ejercicio"&&!PID[id].serie).length,NE=NU.filter(p=>p.tipo=="ejercicio"&&!(p.serie&&E.n<(E.ejp||0))),/* ejp: salió de un ejercicio de comunicación; no se empieza otro enseguida */
   emp=NE.find(p=>{const b=p.id.replace(/-(t\d+-\d+|\d+)$/,"");return PAT.some(q=>q!==p&&est(q)&&q.id.startsWith(b))}),
-  /* por día, un ejercicio completo de comunicación y una parte del ejercicio 1 (modelo o DSS): mezclados con las demás nuevas no salían en 80 respuestas.
-     El empezado va antes que otro */
-  hoyS=new Set(PAT.filter(p=>p.serie&&est(p)&&hoy(new Date(est(p).t))==hoy()).map(p=>p.tema=="2a")),NS=NE.filter(p=>p.serie&&!hoyS.has(p.tema=="2a")),
+  /* por día, hasta DOS ejercicios completos, de tipos distintos: comunicación, ejercicio 1 (modelo o DSS) y C++. Va primero el tipo que hace más que no sale.
+     Son 35 en ~20 días. Cuenta el día de la PRIMERA respuesta de cada parte (log): los repasos no gastan el ejercicio del día. El empezado va antes que otro */
+  kS=p=>p.tema=="2a"?"com":p.tema=="3"?"cod":"ej1",pri={},ulS={},
+  _=(E.log.forEach(l=>{if(!(l.id in pri))pri[l.id]=l.t}),PAT.forEach(p=>{if(p.serie&&pri[p.id])ulS[kS(p)]=Math.max(ulS[kS(p)]||0,pri[p.id])})),
+  hoyS=Object.keys(ulS).filter(k=>hoy(new Date(ulS[k]))==hoy()),NS=hoyS.length>1?[]:NE.filter(p=>p.serie&&!hoyS.includes(kS(p))).sort((a,b)=>(ulS[kS(a)]||0)-(ulS[kS(b)]||0)||PAT.indexOf(a)-PAT.indexOf(b)),
   emz=p=>PAT.some(q=>q.e===p.e&&est(q)),NX=NE.filter(p=>!p.serie||emz(p)), /* hechos los del día, no arranca otro entero */
-  ser=NS.find(emz)||NS.sort((a,b)=>PAT.indexOf(a)-PAT.indexOf(b))[0], /* en el orden de la prueba: el modelo antes que el DSS */
+  ser=NE.find(p=>p.serie&&emz(p))||NS[0], /* en el orden de la prueba: el modelo antes que el DSS */
   nu=ser&&faltaMeta()?ser:NX.length&&exH*4<apH.length+1?(emp||NX[0]):NU.find(p=>p.tipo!="ejercicio")||NX[0];
  /* INSISTIR EN LO FLOJO (23-24/12): cada 5 respuestas sale una tarjeta ya vista que practica uno de los 3 conceptos más flojos
     (casillero o paso que falla en varias tarjetas, ver errores.js). Gana la de turno más cercano: así se refuerza el concepto, no la tarjeta */

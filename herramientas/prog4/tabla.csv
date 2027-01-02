@@ -113,27 +113,6 @@ pat-cual,3,camino,¿Qué patrón es?,qué problema resuelve,"las clases, los dat
 cpp-ptr,3,camino,¿Cómo se declara el atributo?,"es de una clase abstracta, es otro objeto, o es un dato propio","las clases, los datos y los nombres",sí,Abstracta u otro objeto: puntero. Dato propio: por valor.,por valor una clase abstracta; puntero a un string,Feb25 3 · P26 3 · Jul26 3,cpp-virtual,4
 pat-sing,3,camino,¿Tiene que ser Singleton?,guarda las colecciones o solo coordina,"las clases, los datos y los nombres",sí,Singleton si varias instancias duplicarían los datos,poner Singleton a todo lo que sea único,Feb25 3a,pat-cual,4
 def-3,3,definicion,¿Cómo se llama?,concepto o definición,el término y el sentido,,Cada término con su definición,los términos vecinos,Uso en las 7 soluciones oficiales,,7
-p25-3-1,3,ejercicio,Completá el código,,,,->setEstado · .erase(nro),.setEstado; .remove(nro),P25 · 3,cod-pedir;paq-3-baja-sigue,1
-p25-3-2,3,ejercicio,Completá el código,,,,virtual · = 0,static; {},P25 · 3,pat-cual,1
-p25-3-3,3,ejercicio,Completá el código,,,,Pedido*  · new PreparacionOlla,new Pedido; PreparacionOlla* ,P25 · 3,cod-tipo;paq-3-alta-sigue,1
-feb25-3-1,3,ejercicio,Completá el código,,,,virtual · = 0 · virtual,static; private,Feb25 · 3,cod-h,1
-feb25-3-2,3,ejercicio,Completá el código,,,,Algoritmo* · Algoritmo*,Actuador*; Algoritmo,Feb25 · 3,cpp-ptr,1
-feb25-3-3,3,ejercicio,Completá el código,,,,.begin() · (*it)->,it.; [0],Feb25 · 3,cpp-punto,1
-jul25-3-1,3,ejercicio,Completá el código,,,,[idItem] · ->liberar(),.liberar(); .at,Jul25 · 3,cod-pedir,1
-jul25-3-2,3,ejercicio,Completá el código,,,,suscTipo1 · s1->notificar,s1.notificar; items,Jul25 · 3,pat-cual,1
-jul25-3-3,3,ejercicio,Completá el código,,,,"DataNotif(fh, cc) · nomProfe(np)","fechaHora(fh); new DataNotif(fh, cc)",Jul25 · 3,cod-inic,1
-dic25-3-1,3,ejercicio,Completá el código,,,,InstrumentoInversion::cobrarGanancia · ganancia -=,this->cobrarGanancia; ganancia =,Dic25 · 3,cpp-base,1
-dic25-3-2,3,ejercicio,Completá el código,,,,new Transaccion · .push_back(t),[t]; Transaccion,Dic25 · 3,cod-alta;paq-3-alta-sigue,1
-dic25-3-3,3,ejercicio,Completá el código,,,,InstrumentoInversion(codigo) · nombre(nombre),codigo(codigo); Bono(codigo),Dic25 · 3,cod-inic,1
-feb26-3-1,3,ejercicio,Completá el código,,,,.size() · cant + · ->cantArticulos(),.cantArticulos(); 0 +,Feb26 · 3,cod-for,1
-feb26-3-2,3,ejercicio,Completá el código,,,,delete · partes[i],partes; erase,Feb26 · 3,cod-del;paq-3-baja-sigue,1
-feb26-3-3,3,ejercicio,Completá el código,,,,partes.size() == 1 · new Simple · [idPaq],new Paquete; partes == 1,Feb26 · 3,cod-tipo;paq-3-alta-sigue,1
-p26-3-1,3,ejercicio,Completá el código,,,,: public Viaje · vector<Viaje *>,vector<Directo *>; Viaje *,P26 · 3,cod-h,1
-p26-3-2,3,ejercicio,Completá el código,,,,NULL · Controlador::,static ; new Controlador(),P26 · 3,cod-sing,1
-p26-3-3,3,ejercicio,Completá el código,,,,ultIdViaje++ · new Directo,new Viaje; nuevoId++,P26 · 3,cod-alta;paq-3-alta-sigue,1
-jul26-3-1,3,ejercicio,Completá el código,,,,IRepartidor * · new RepartidorBicicleta · new RepartidorMoto,new IRepartidor; RepartidorMoto *,Jul26 · 3,cod-tipo;paq-3-alta-sigue,1
-jul26-3-2,3,ejercicio,Completá el código,,,,->calcularTiempoTotal(datos) · delete rep,rep = NULL; .calcularTiempoTotal(datos),Jul26 · 3,cod-pedir;paq-3-baja-sigue,1
-jul26-3-3,3,ejercicio,Completá el código,,,,tiempoTotal + · .getDistanciaDesdeAnterior(),->getDistanciaDesdeAnterior(); 0 +,Jul26 · 3,cod-for,1
 paq-sumar-sigue,2a,paquete,Ordená los pasos (sobran algunos),"qué pasos van, cuáles no y en qué orden","dominio, clases, variables y claves",,Los pasos del paquete en orden,"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",Soluciones oficiales de las 7 pruebas,com-todos;not-ast;not-var,5
 paq-filtrar-sigue,2a,paquete,Ordená los pasos (sobran algunos),"qué pasos van, cuáles no y en qué orden","dominio, clases, variables y claves",,Los pasos del paquete en orden,"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",Soluciones oficiales de las 7 pruebas,paq-sumar-sigue;com-subtipo;not-next,4
 paq-niveles-sigue,2a,paquete,Ordená los pasos (sobran algunos),"qué pasos van, cuáles no y en qué orden","dominio, clases, variables y claves",,Los pasos del paquete en orden,"un paso que no va (el Controlador lo hace él mismo, el paso de otro paquete); el orden cambiado",Soluciones oficiales de las 7 pruebas,com-todos;paq-sumar-sigue,3
@@ -406,3 +385,75 @@ jul26-dss-2,1b,ejercicio,Mensaje 2: ¿Qué parámetros lleva?,,,,Mensaje 2,las d
 jul26-dss-3,1b,ejercicio,Mensaje 3: ¿Qué parámetros lleva?,,,,Mensaje 3,las de cada idea,Jul26 · DSS,dss-msj,1
 jul26-dss-4,1b,ejercicio,Agregar equipamiento: ¿En qué fragmento va?,,,,Agregar equipamiento,las de cada idea,Jul26 · DSS,dss-msj,1
 jul26-dss-5,1b,ejercicio,Confirmar o cancelar: ¿En qué fragmento va?,,,,Confirmar o cancelar,las de cada idea,Jul26 · DSS,dss-msj,1
+p26-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesita el controlador y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-2,3,ejercicio,Viaje: ¿Qué piezas hacen un Composite?,,,,Viaje,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-3,3,ejercicio,ConEscalas: ¿Cómo se escribe la línea?,,,,ConEscalas,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-4,3,ejercicio,Controlador: Singleton: ¿Qué tres piezas hacen un Singleton?,,,,Controlador: Singleton,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-5,3,ejercicio,Controlador: operaciones: ¿Cómo se escribe la línea?,,,,Controlador: operaciones,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-6,3,ejercicio,Constructores: ¿Cómo se escribe la línea?,,,,Constructores,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-7,3,ejercicio,darCostoTotal: ¿Cómo responde el compuesto? Ordená.,,,,darCostoTotal,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-8,3,ejercicio,Singleton en el .cpp: ¿Qué hace getInstance? Ordená.,,,,Singleton en el .cpp,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-9,3,ejercicio,agregarViaje: ¿Qué hace la operación? Ordená.,,,,agregarViaje,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-10,3,ejercicio,componerViaje: ¿Qué hace la operación? Ordená.,,,,componerViaje,las de cada idea,P26 · C++,pat-cual,1
+p26-cod-11,3,ejercicio,calcularCostoViaje: ¿Cómo se escribe la línea?,,,,calcularCostoViaje,las de cada idea,P26 · C++,pat-cual,1
+jul25-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesitan los socios y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-2,3,ejercicio,ManejadorAgenda: ¿Qué tres piezas hacen un Singleton?,,,,ManejadorAgenda,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-3,3,ejercicio,ItemAgenda: ¿Cómo se escribe la línea?,,,,ItemAgenda,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-4,3,ejercicio,Clase: ¿Qué piezas necesita el sujeto?,,,,Clase,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-5,3,ejercicio,Las notificaciones: ¿Por qué DataNotifProf hereda de DataNotif?,,,,Las notificaciones,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-6,3,ejercicio,Constructores: ¿Cómo se escribe la línea?,,,,Constructores,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-7,3,ejercicio,Singleton en el .cpp: ¿Qué hace getInstance? Ordená.,,,,Singleton en el .cpp,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-8,3,ejercicio,liberarLugar y liberar: ¿Cómo llega el aviso a la clase? Ordená.,,,,liberarLugar y liberar,las de cada idea,Jul25 · C++,pat-cual,1
+jul25-cod-9,3,ejercicio,Suscribir y notificar: ¿Qué hace infoNotificar? Ordená.,,,,Suscribir y notificar,las de cada idea,Jul25 · C++,pat-cual,1
+feb25-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesita GestorDeColecciones y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-2,3,ejercicio,Algoritmo y Actuador: ¿Qué piezas hacen un Strategy?,,,,Algoritmo y Actuador,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-3,3,ejercicio,AgenteIA: ¿De qué tipo es el atributo estrategia?,,,,AgenteIA,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-4,3,ejercicio,Proyecto: ¿Cómo se escribe la línea?,,,,Proyecto,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-5,3,ejercicio,GestorDeColecciones: ¿Qué tres piezas hacen un Singleton?,,,,GestorDeColecciones,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-6,3,ejercicio,ejecutarEstrategias: ¿Qué hace la operación? Ordená.,,,,ejecutarEstrategias,las de cada idea,Feb25 · C++,pat-cual,1
+feb25-cod-7,3,ejercicio,ejecutarEstrategiaAgentes: ¿Qué hace la operación? Ordená.,,,,ejecutarEstrategiaAgentes,las de cada idea,Feb25 · C++,pat-cual,1
+p25-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesita preparar() y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-2,3,ejercicio,Mesero: ¿Qué colección conviene para paraEntregar?,,,,Mesero,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-3,3,ejercicio,Pedido: ¿Qué piezas hacen un Template Method?,,,,Pedido,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-4,3,ejercicio,PreparacionParrilla: ¿Cómo se escribe la línea?,,,,PreparacionParrilla,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-5,3,ejercicio,crearPedido: ¿Qué hace la operación? Ordená.,,,,crearPedido,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-6,3,ejercicio,Entregar: ¿Qué hace entregarPedido? Ordená.,,,,Entregar,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-7,3,ejercicio,Pedido.cpp: ¿Qué hace preparar()? Ordená.,,,,Pedido.cpp,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-8,3,ejercicio,disponerRecursos: ¿Qué hace este paso en la parrilla? Ordená.,,,,disponerRecursos,las de cada idea,P25 · C++,pat-cual,1
+p25-cod-9,3,ejercicio,planificarCocina: ¿Qué hace este paso en la parrilla? Ordená.,,,,planificarCocina,las de cada idea,P25 · C++,pat-cual,1
+feb26-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesitan los paquetes y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-2,3,ejercicio,Paquete: ¿Qué piezas hacen este Composite?,,,,Paquete,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-3,3,ejercicio,Simple y Multiparte: ¿Cómo se escribe la línea?,,,,Simple y Multiparte,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-4,3,ejercicio,Controlador: ¿Qué colecciones convienen para artículos y paquetes?,,,,Controlador,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-5,3,ejercicio,Constructores y destructores: ¿Cómo se escribe la línea?,,,,Constructores y destructores,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-6,3,ejercicio,Contar y agregar: ¿Cómo responde Multiparte? Ordená.,,,,Contar y agregar,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-7,3,ejercicio,Destructor de Multiparte: ¿Cómo se escribe la línea?,,,,Destructor de Multiparte,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-8,3,ejercicio,altaPaquete: simple: ¿Qué hace la operación? Ordená.,,,,altaPaquete: simple,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-9,3,ejercicio,altaPaquete: multiparte: ¿Cómo se escribe la línea?,,,,altaPaquete: multiparte,las de cada idea,Feb26 · C++,pat-cual,1
+feb26-cod-10,3,ejercicio,cantArticulosPaquete: ¿Cómo se escribe la línea?,,,,cantArticulosPaquete,las de cada idea,Feb26 · C++,pat-cual,1
+dic25-cod-1,3,ejercicio,Diseño: ¿Qué hace falta acá?,,,,Diseño,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-2,3,ejercicio,InstrumentoInversion: ¿Cómo se escribe la línea?,,,,InstrumentoInversion,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-3,3,ejercicio,FondoInversion y Bono: ¿Cómo se escribe la línea?,,,,FondoInversion y Bono,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-4,3,ejercicio,Cliente: ¿Qué colecciones necesita Cliente?,,,,Cliente,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-5,3,ejercicio,Constructores: ¿Cómo se escribe la línea?,,,,Constructores,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-6,3,ejercicio,Operaciones del instrumento: ¿Cómo se escribe la línea?,,,,Operaciones del instrumento,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-7,3,ejercicio,Cobrar en un fondo: ¿Cómo se redefine sin repetir lo de arriba? Ordená.,,,,Cobrar en un fondo,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-8,3,ejercicio,Cliente: invertir: ¿Qué hace la operación? Ordená.,,,,Cliente: invertir,las de cada idea,Dic25 · C++,pat-cual,1
+dic25-cod-9,3,ejercicio,Cliente: cobrar y calcular: ¿Qué hace calcularGanancia? Ordená.,,,,Cliente: cobrar y calcular,las de cada idea,Dic25 · C++,pat-cual,1
+jul26-cod-1,3,ejercicio,Patrones de diseño: ¿Qué necesita el controlador y qué patrón lo da?,,,,Patrones de diseño,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-2,3,ejercicio,Atributos: ¿Qué tiene que guardar ControladorRepartos?,,,,Atributos,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-3,3,ejercicio,Singleton: ¿Qué tres piezas hacen un Singleton?,,,,Singleton,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-4,3,ejercicio,Operaciones: ¿Cómo se escribe la línea?,,,,Operaciones,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-5,3,ejercicio,Generador: ¿Cómo es la operación de una fábrica?,,,,Generador,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-6,3,ejercicio,Interfaz y subclase: ¿Qué piezas hacen un Strategy?,,,,Interfaz y subclase,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-7,3,ejercicio,Instancia y constructor: ¿Qué hay que dejar preparado? Ordená.,,,,Instancia y constructor,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-8,3,ejercicio,getInstancia: ¿Qué hace getInstancia? Ordená.,,,,getInstancia,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-9,3,ejercicio,registrarArticulo: ¿Qué hace la operación? Ordená.,,,,registrarArticulo,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-10,3,ejercicio,registrarTanda: los pedidos: ¿Qué hace la operación? Ordená.,,,,registrarTanda: los pedidos,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-11,3,ejercicio,registrarTanda: los artículos: ¿De qué tipo es lo que devuelve getIdsArticulos()?,,,,registrarTanda: los artículos,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-12,3,ejercicio,registrarTanda: crear: ¿Dónde se crea el Pedido?,,,,registrarTanda: crear,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-13,3,ejercicio,calcularTiempoTotal: ¿Qué hace la operación? Ordená.,,,,calcularTiempoTotal,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-14,3,ejercicio,calcularMontosPorPedido: ¿Qué hace la operación? Ordená.,,,,calcularMontosPorPedido,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-15,3,ejercicio,Destructor de IRepartidor: ¿Cuáles se escriben en IRepartidor.cpp?,,,,Destructor de IRepartidor,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-16,3,ejercicio,obtenerRepartidor: ¿Qué hace la fábrica por dentro? Ordená.,,,,obtenerRepartidor,las de cada idea,Jul26 · C++,pat-cual,1
+jul26-cod-17,3,ejercicio,RepartidorMoto: ¿Qué hace esta estrategia? Ordená.,,,,RepartidorMoto,las de cada idea,Jul26 · C++,pat-cual,1
